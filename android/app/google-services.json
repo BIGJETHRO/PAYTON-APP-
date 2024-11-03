@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "216384918962",
+    "project_id": "pushnotifications-ad0eb",
+    "storage_bucket": "pushnotifications-ad0eb.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:216384918962:android:f29f7821ac31b89e4200ab",
+        "android_client_info": {
+          "package_name": "com.example.payton"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIjLUQm9nnK_cYYsq8sz60oRuehBJcAko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
