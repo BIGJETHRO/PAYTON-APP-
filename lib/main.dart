@@ -1,9 +1,7 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payment_app/api/firebase_api.dart';
 import 'package:payment_app/screens/splash_screen.dart';
 import 'package:payment_app/theme/theme.dart';
 
@@ -32,6 +30,7 @@ class MyApp extends StatelessWidget {
         home: const SplashScren(),
         theme: lightMode,
         darkTheme: darkMode,
+        
         // routes: {
         //   '/homepage1': (context) => HomeScreen(),
         // },

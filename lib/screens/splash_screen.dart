@@ -38,13 +38,13 @@ class _SplashScrenState extends State<SplashScren>
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
+        decoration: BoxDecoration(color: Colors.white),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
-              'assets/images/logo.png',
-              height: 300,
+              'assets/images/mini logo.png',
+              height: 100,
               width: 300,
             ),
 

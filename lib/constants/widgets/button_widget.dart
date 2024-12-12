@@ -40,7 +40,8 @@ class ButtonWidget extends StatelessWidget {
         child: ProjectText(
           text: text!,
           textColor: textColor!,
-          fontSize: 16,
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

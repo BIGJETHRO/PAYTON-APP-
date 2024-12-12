@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,7 +11,6 @@ import 'package:payment_app/constants/widgets/app_snackbar.dart';
 import 'package:payment_app/constants/widgets/button_widget.dart';
 import 'package:payment_app/constants/widgets/text_field_widget.dart';
 import 'package:payment_app/models/authentication/items/verify_email.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:payment_app/screens/onboarding/set_pin.dart';
 import 'package:payment_app/state/authentication/auth_state.dart';
 import 'package:payment_app/providers/state_notifier_provider/auth_provider.dart';

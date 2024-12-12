@@ -112,6 +112,7 @@ class AuthProvider with ChangeNotifier {
   // Function to sign in an existing user
   Future<dynamic> signInUser(
       String email, String password, WidgetRef ref) async {
+
     final response = await http.post(
       Uri.parse('http://paytonapi.live:2020/auth/user/signin'),
       headers: {
@@ -122,7 +123,7 @@ class AuthProvider with ChangeNotifier {
         'password': password,
       }),
     );
-
+print(response);
     final responseBody = jsonDecode(response.body);
 
     if (response.statusCode == 200) {

@@ -45,3 +45,7 @@ Color greenBorder = const Color(0xFF02C62D);
 Color lightIconsColor = const Color(0xFF94A3B8);
 
 Color redIcon = const Color(0xFFBA1A1A);
+
+Color greyColor = Color(0xFF7E7E7E);
+
+Color purpleColor = Color.fromARGB(255, 73, 70, 70);

@@ -1,12 +1,15 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:payment_app/screens/home/main_page.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:payment_app/screens/onboarding/forgot.dart';
 import 'package:payment_app/screens/onboarding/signup1.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
+
+import '../../constants/color_constants.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   SignInScreen({super.key});
@@ -55,6 +58,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           _showErrorPopup(context, result);
         }
       } catch (e) {
+        print(e);
         // Handle any unexpected error that occurred during the registration process
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('An unexpected error occurred: $e')),
@@ -92,14 +96,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, constraints) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: constraints.maxHeight * 0.08),
+                SizedBox(height: constraints.maxHeight * 0.15),
                 Image.asset(
-                  'assets/images/logo.png',
-                  height: 200,
-                  width: 200,
+                  'assets/images/micro logo.png',
+                  height: 100,
+                  width: 100,
                 ),
                 Text(
                   "Sign In",
@@ -108,23 +113,40 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       .headlineSmall!
                       .copyWith(fontWeight: FontWeight.bold),
                 ),
-                SizedBox(height: constraints.maxHeight * 0.05),
+                SizedBox(height: 10),
+                Text(
+                  "Continue your experience with us",
+                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                      fontWeight: FontWeight.normal, color: greyColor),
+                ),
+                SizedBox(height: 30),
                 Form(
                   key: _formKey,
                   child: Column(
                     children: [
                       const SizedBox(height: 16.0),
+
                       TextFormField(
                         controller: _emailController,
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(FluentIcons.mail_32_regular),
-                          hintText: 'Email',
+                        decoration: InputDecoration(
+                          labelText: 'Email',
+                          floatingLabelStyle:
+                              TextStyle(color: Color(0xFF646464)),
+                          suffixIcon: Icon(FluentIcons.mail_32_regular,
+                              color: Color(0xFF646464)),
+                          fillColor: Colors.white,
                           filled: true,
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 16.0 * 1.5, vertical: 16.0),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.all(Radius.circular(50)),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xFF646464), width: 1.0),
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xFF646464), width: 2.0),
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
                           ),
                         ),
                         validator: _emailValidator,
@@ -132,19 +154,56 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       const SizedBox(height: 16.0),
                       TextFormField(
                         controller: _passwordController,
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(FluentIcons.lock_closed_32_regular),
-                          hintText: 'Password',
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          floatingLabelStyle:
+                              TextStyle(color: Color(0xFF646464)),
+                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular,
+                              color: Color(0xFF646464)),
+                          fillColor: Colors.white,
                           filled: true,
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 16.0 * 1.5, vertical: 16.0),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.all(Radius.circular(50)),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xFF646464), width: 1.0),
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xFF646464), width: 2.0),
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
                           ),
                         ),
                         obscureText: true,
                         validator: _requiredValidator,
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => ForgotScreen()),
+                            );
+                          },
+                          child: Text.rich(
+                            const TextSpan(
+                              text: "Forgot Password?",
+                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium!
+                                .copyWith(
+                                  color: Theme.of(context)
+                                      .textTheme
+                                      .bodyLarge!
+                                      .color!
+                                      .withOpacity(1),
+                                ),
+                          ),
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -154,13 +213,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 onPressed: _login,
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
-                                  backgroundColor: const Color(0xFF722F37),
-                                  foregroundColor:
-                                      Theme.of(context).colorScheme.onPrimary,
+                                  backgroundColor:
+                                      Theme.of(context).colorScheme.surface,
+                                  foregroundColor: Colors.white,
                                   minimumSize: const Size(double.infinity, 48),
-                                  shape: const StadiumBorder(),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
                                 ),
-                                child: const Text("Sign In"),
+                                child: Text(
+                                  "Sign In",
+                                  style: GoogleFonts.instrumentSans(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 24),
+                                ),
                               ),
                       ),
                       TextButton(
@@ -171,37 +237,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 builder: (context) => SignUpScreen()),
                           );
                         },
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
                         child: Text.rich(
-                          const TextSpan(
-                            text: "Don't have an account? ",
+                          TextSpan(
+                            text: "Click to ",
                             children: [
                               TextSpan(
-                                text: "Sign up",
-                                style: TextStyle(color: Color(0xFF722F37)),
+                                text: "Register",
+                                style: TextStyle(
+                                    color: purpleColor,
+                                    fontWeight: FontWeight.bold),
+                              ),
+                              TextSpan(
+                                text: " if you don't have an account",
+                                style: TextStyle(),
                               ),
                             ],
-                          ),
-                          style:
-                              Theme.of(context).textTheme.bodyMedium!.copyWith(
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge!
-                                        .color!
-                                        .withOpacity(0.64),
-                                  ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => ForgotScreen()),
-                          );
-                        },
-                        child: Text.rich(
-                          const TextSpan(
-                            text: "Forgot Password? ",
                           ),
                           style:
                               Theme.of(context).textTheme.bodyMedium!.copyWith(

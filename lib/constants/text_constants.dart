@@ -38,7 +38,7 @@ class ProjectText extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: textAlign ?? TextAlign.start,
       softWrap: softWrap ?? true,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.instrumentSans(
         textStyle: TextStyle(
           fontSize: fontSize!,
           fontStyle: fontStyle,
@@ -46,6 +46,7 @@ class ProjectText extends StatelessWidget {
           fontWeight: fontWeight ?? FontWeight.w400,
           color: textColor ?? blackText,
           letterSpacing: letterSpacing ?? 0.3,
+
         ),
       ),
     );

@@ -1,9 +1,8 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/screens/home/main_page.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/onboarding/signup1.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
@@ -81,14 +80,15 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, constraints) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(height: constraints.maxHeight * 0.08),
                 Image.asset(
-                  'assets/images/logo.png',
-                  height: 200,
-                  width: 200,
+                  'assets/images/micro logo.png',
+                  height: 100,
+                  width: 100,
                 ),
                 Text(
                   "Forgot Password",
@@ -97,7 +97,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
                       .headlineSmall!
                       .copyWith(fontWeight: FontWeight.bold),
                 ),
-                SizedBox(height: constraints.maxHeight * 0.05),
+                SizedBox(height: 10),
                 Form(
                   key: _formKey,
                   child: Column(
@@ -105,15 +105,25 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
                       const SizedBox(height: 16.0),
                       TextFormField(
                         controller: _emailController,
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(FluentIcons.mail_32_regular),
-                          hintText: 'Email',
+                        decoration: InputDecoration(
+                          labelText: 'Email',
+                          floatingLabelStyle:
+                              TextStyle(color: Color(0xFF646464)),
+                          suffixIcon: Icon(FluentIcons.mail_32_regular,
+                              color: Color(0xFF646464)),
+                          fillColor: Colors.white,
                           filled: true,
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 16.0 * 1.5, vertical: 16.0),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.all(Radius.circular(50)),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xFF646464), width: 1.0),
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xFF646464), width: 2.0),
+                            borderRadius: BorderRadius.all(Radius.circular(5)),
                           ),
                         ),
                         validator: _emailValidator,
@@ -127,13 +137,20 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
                                 onPressed: _login,
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
-                                  backgroundColor: const Color(0xFF722F37),
-                                  foregroundColor:
-                                      Theme.of(context).colorScheme.onPrimary,
+                                  backgroundColor:
+                                      Theme.of(context).colorScheme.surface,
+                                  foregroundColor: Colors.white,
                                   minimumSize: const Size(double.infinity, 48),
-                                  shape: const StadiumBorder(),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
                                 ),
-                                child: const Text("Recover Password"),
+                                child: Text(
+                                  "Recover Password",
+                                  style: GoogleFonts.instrumentSans(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 24),
+                                ),
                               ),
                       ),
                     ],
