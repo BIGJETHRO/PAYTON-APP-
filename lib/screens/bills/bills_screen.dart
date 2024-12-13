@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:payment_app/constants/color_constants.dart';
+import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/screens/airtime/airtime_screen.dart';
 import 'package:payment_app/screens/utility/betting_page.dart';
 import 'package:payment_app/screens/utility/cable_page.dart';
@@ -17,56 +21,103 @@ class BillsScreen extends StatefulWidget {
 
 class _BillsScreenState extends State<BillsScreen> {
   final List<ServiceItem> services = [
-    ServiceItem('Airtime', FluentIcons.phone_12_regular, AirtimeScreen()),
-    ServiceItem('Data', FluentIcons.wifi_1_20_regular, DataScreen()),
-    ServiceItem('CableTv', FluentIcons.tv_20_regular, CableTvPage()),
     ServiceItem(
-        'Electricity', FluentIcons.plug_connected_20_regular, UtilityPage()),
-    ServiceItem('Internet', FluentIcons.globe_20_regular, InternetPage()),
-    ServiceItem('Betting', FluentIcons.sport_soccer_20_filled, BettingPage()),
+        'Airtime',
+        Container(
+          width: 40.0,
+          height: 40.0,
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: SvgPicture.asset(
+              'assets/images/airtime.svg',
+              color: Colors.white,
+            ),
+          ),
+        ),
+        AirtimeScreen()),
     ServiceItem(
-        'Tickets', FluentIcons.ticket_diagonal_20_regular, TicketPage()),
-    ServiceItem('Gift a user', FluentIcons.gift_card_20_regular, OfflinePage()),
-    ServiceItem('Virtual Card', FluentIcons.card_ui_portrait_flip_16_regular,
+        'Data',
+        SvgPicture.asset(
+          'assets/images/antenna.svg', // Replace with the path to your SVG file
+          width: 40.0, // Set the desired width
+          height: 40.0, // Set the desired height
+          color: Colors.white,
+          fit: BoxFit.contain,
+        ),
+        DataScreen()),
+    ServiceItem(
+        'Cable',
+        SvgPicture.asset(
+          'assets/images/cable.svg', // Replace with the path to your SVG file
+          width: 40.0, // Set the desired width
+          height: 40.0, // Set the desired height
+          color: Colors.white,
+          fit: BoxFit.contain,
+        ),
+        CableTvPage()),
+    ServiceItem(
+        'Electricity',
+        SvgPicture.asset(
+          'assets/images/Light.svg', // Replace with the path to your SVG file
+          width: 40.0, // Set the desired width
+          height: 40.0, // Set the desired height
+          color: Colors.white,
+          fit: BoxFit.contain,
+        ),
+        UtilityPage()),
+    ServiceItem(
+        'Internet',
+        Icon(FluentIcons.globe_20_regular, size: 40, color: Colors.white),
+        InternetPage()),
+    ServiceItem(
+        'Betting',
+        Icon(FluentIcons.sport_soccer_20_filled, size: 40, color: Colors.white),
+        BettingPage()),
+    ServiceItem(
+        'Tickets',
+        Icon(FluentIcons.ticket_diagonal_20_regular,
+            size: 40, color: Colors.white),
+        TicketPage()),
+    ServiceItem(
+        'Gift a user',
+        Icon(FluentIcons.gift_card_20_regular, size: 40, color: Colors.white),
+        OfflinePage()),
+    ServiceItem(
+        'Virtual Card',
+        Icon(FluentIcons.card_ui_portrait_flip_16_regular,
+            size: 40, color: Colors.white),
         OfflinePage()),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: AppBar(
-          automaticallyImplyLeading: false,
-          flexibleSpace: ClipRRect(
-            //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0xFF722F37),
-                image: DecorationImage(
-                  image: AssetImage(
-                      'assets/background.png'), // Add your background image here
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20.0),
-                  child: Text(
-                    'Services',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          'Services',
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
         ),
       ),
       body: Padding(
@@ -74,16 +125,13 @@ class _BillsScreenState extends State<BillsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Services',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 8),
-            Text(
-                'Discover our range of services crafted to make your life easier.'),
-            SizedBox(height: 16),
-            Expanded(
+            Container(
+              decoration: shadowBox,
+              padding: EdgeInsets.all(16),
+              width: double.infinity,
               child: GridView.builder(
+                shrinkWrap: true, // Makes GridView fit its content
+                physics: NeverScrollableScrollPhysics(),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   crossAxisSpacing: 16,
@@ -91,19 +139,20 @@ class _BillsScreenState extends State<BillsScreen> {
                 ),
                 itemCount: services.length,
                 itemBuilder: (context, index) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .tertiary, // Background color of the tile
-                      borderRadius:
-                          BorderRadius.circular(12), // Rounded corners
-                      border: Border.all(
-                        color: Colors.transparent, // Border color
-                        width: 2, // Border width
+                  return Column(
+                    children: [
+                      ServiceTile(
+                        service: services[index],
                       ),
-                    ),
-                    child: ServiceTile(service: services[index]),
+                      SizedBox(
+                        height: 8,
+                      ),
+                      Text(
+                        services[index].name,
+                        style: TextStyle(
+                            color: Colors.black.withOpacity(0.9), fontSize: 11),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -117,7 +166,7 @@ class _BillsScreenState extends State<BillsScreen> {
 
 class ServiceItem {
   final String name;
-  final IconData icon;
+  final Widget icon;
   final Widget page;
 
   ServiceItem(this.name, this.icon, this.page);
@@ -139,13 +188,16 @@ class ServiceTile extends StatelessWidget {
           ),
         );
       },
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(service.icon, size: 30),
-          SizedBox(height: 8),
-          Text(service.name, textAlign: TextAlign.center),
-        ],
+      child: Container(
+        width: 80,
+        height: 80,
+        decoration: BoxDecoration(
+          color: basePurple, // Background color of the tile
+          borderRadius: BorderRadius.circular(20), // Rounded corners
+        ),
+        child: Center(
+          child: service.icon,
+        ),
       ),
     );
   }

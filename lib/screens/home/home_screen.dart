@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:lottie/lottie.dart';
 import 'package:pay_with_paystack/pay_with_paystack.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:payment_app/constants/asset_path.dart';
 import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/text_constants.dart';
+import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/constants/widgets/app_loading.dart';
 import 'package:payment_app/constants/widgets/button_widget.dart';
 import 'package:payment_app/constants/widgets/text_field_widget.dart';
@@ -21,6 +23,7 @@ import 'package:payment_app/screens/airtime/airtime_screen.dart';
 import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:payment_app/screens/profile/profile_screen.dart';
+import 'package:payment_app/screens/repayments/repayments_screen.dart';
 import 'package:payment_app/screens/utility/cable_page.dart';
 import 'package:payment_app/screens/utility/data_page.dart';
 import 'package:payment_app/state/paystack/paystack_state.dart';
@@ -28,6 +31,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 import 'package:uni_links/uni_links.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../constants/decorators.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final dynamic result;
@@ -156,314 +162,417 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return shouldPop ?? false;
       },
       child: Scaffold(
+          backgroundColor: Colors.white,
           body: SingleChildScrollView(
-        physics: NeverScrollableScrollPhysics(),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 10.sp),
-          height: MediaQuery.of(context).size.height,
-          width: MediaQuery.of(context).size.width,
-          color: Theme.of(context).colorScheme.surface,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(top: 40.sp, left: 30.sp, right: 30.sp),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            physics: NeverScrollableScrollPhysics(),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 10.sp),
+              height: MediaQuery.of(context).size.height,
+              width: MediaQuery.of(context).size.width,
+              color: Colors.white,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: 40.sp,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // if (widget.result !=
-                        //     null) // Check if result is not null
-                        //   ProjectText(
-                        //     text:
-                        //         "Result: ${widget.result}", // Display the result
-                        //     fontSize: 15.sp,
-                        //     textColor: purpleButton,
-                        //     fontWeight: FontWeight.w700,
-                        //   ),
-                        if (widget.result != null)
-                          ProjectText(
-                            text: "Welcome, ${widget.result.fullname}.",
-                            fontSize: 15.sp,
-                            textColor: purpleButton,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        Text("Pay a ton of bills!💸"),
-                      ],
-                    ),
-                    Container(
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      ProfileScreen(widget.result)));
-                        },
-                      ),
-                      width: 43.sp,
-                      height: 43.sp,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: purpleButton, width: 2.sp),
-                        image: DecorationImage(
-                          fit: BoxFit.cover,
-                          image: AssetImage(ImageAssetsPath.spalshOne),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: 30.sp,
-              ),
-              Container(
-                height: 160.sp,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [
-                    Color.fromARGB(255, 247, 106, 94),
-                    Color.fromARGB(255, 226, 156, 150),
-                  ]),
-                  borderRadius: BorderRadius.circular(13.sp),
-                  border: Border.all(color: purpleButton, width: 1.sp),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: 15.0.sp, vertical: 20.sp),
-                  child: Column(
-                    children: [
-                      ProjectText(
-                        fontSize: 14.sp,
-                        text: "Total Balance",
-                        fontWeight: FontWeight.w500,
-                        textColor: whiteText,
-                      ),
-                      SizedBox(
-                        height: 10.sp,
-                      ),
-                      if (widget.result != null)
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            ProjectText(
-                              fontSize: 23.sp,
-                              text: _isBalanceHidden
-                                  ? "₦****"
-                                  : "₦${widget.result.wallet}",
-                              fontWeight: FontWeight.w800,
-                              textColor: whiteText,
-                            ),
-                            //SizedBox(width: 8.sp),
-                            IconButton(
-                              icon: Icon(
-                                _isBalanceHidden
-                                    ? FluentIcons.eye_12_regular
-                                    : FluentIcons.eye_off_16_regular,
-                                color: whiteText,
+                            Container(
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              ProfileScreen(widget.result)));
+                                },
                               ),
-                              onPressed: () {
-                                setState(() {
-                                  _isBalanceHidden = !_isBalanceHidden;
-                                });
-                              },
+                              width: 33.sp,
+                              height: 33.sp,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                image: DecorationImage(
+                                  fit: BoxFit.cover,
+                                  image: AssetImage(ImageAssetsPath.spalshOne),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (widget.result != null)
+                                  ProjectText(
+                                    text:
+                                        "Hi, ${widget.result.fullname.split(" ")[0]}",
+                                    fontSize: 15.sp,
+                                    textColor: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                Text(
+                                  "Welcome Back",
+                                  style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontStyle: FontStyle.normal,
+                                      color: Colors.black.withOpacity(0.5)),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      SizedBox(
-                        height: 15.sp,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            builder: (BuildContext context) {
-                              return SingleChildScrollView(
-                                child: Container(
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color:
-                                        Theme.of(context).colorScheme.surface,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  padding: EdgeInsets.only(
-                                    bottom: MediaQuery.of(context)
-                                        .viewInsets
-                                        .bottom,
-                                  ),
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.sp,
-                                      vertical: 10.sp,
-                                    ),
-                                    child: Column(
+                        Icon(
+                          Icons.notifications_none_outlined,
+                          size: 40,
+                          color: Colors.black.withOpacity(0.5),
+                        )
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    height: 30.sp,
+                  ),
+                  Container(
+                    width: double.infinity,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 15.0.sp, vertical: 10.sp),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ProjectText(
+                                fontSize: 11.sp,
+                                text: "Wallet Balance",
+                                fontWeight: FontWeight.w400,
+                                textColor: Colors.black.withOpacity(0.5),
+                              ),
+                              SizedBox(
+                                height: 10.sp,
+                              ),
+                              if (widget.result != null)
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Row(
                                       children: [
+                                        Text(
+                                          "NGN",
+                                          textAlign: TextAlign.end,
+                                          style: GoogleFonts.instrumentSans(
+                                              fontSize: 20.sp,
+                                              letterSpacing: 0.3,
+                                              fontStyle: FontStyle.normal,
+                                              color: Colors.black
+                                                  .withOpacity(0.5)),
+                                        ),
+                                        SizedBox(
+                                          width: 5,
+                                        ),
                                         ProjectText(
-                                          fontSize: 21.sp,
-                                          text: "Fund Wallet",
-                                          fontWeight: FontWeight.w700,
+                                          fontSize: 36.sp,
+                                          text: _isBalanceHidden
+                                              ? "****"
+                                              : "${widget.result.wallet}",
+                                          fontWeight: FontWeight.w800,
+                                          textColor: faintPurpleColor,
                                         ),
-                                        Padding(
-                                          padding: EdgeInsets.only(top: 20.sp),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              ProjectText(
-                                                fontSize: 13.sp,
-                                                text: "Amount to Fund",
-                                                fontWeight: FontWeight.w700,
-                                                textColor: Theme.of(context)
-                                                    .colorScheme
-                                                    .surface,
-                                              ),
-                                              SizedBox(height: 4.sp),
-                                              TextFieldBox(
-                                                hintText: "Enter amount",
-                                                height: 50.sp,
-                                                controller: amountController,
-                                                keyboardType:
-                                                    TextInputType.number,
-                                                obscureText: false,
-                                                hintStyle: TextStyle(
-                                                    color: grayBorder,
-                                                    fontSize: 13.sp),
-                                              ),
-                                            ],
+                                        //SizedBox(width: 8.sp),
+                                        IconButton(
+                                          icon: Icon(
+                                            _isBalanceHidden
+                                                ? FluentIcons.eye_12_regular
+                                                : FluentIcons
+                                                    .eye_off_16_regular,
+                                            color: purpleColor,
                                           ),
-                                        ),
-                                        SizedBox(
-                                          height: 40.sp,
-                                        ),
-                                        if (paystackState
-                                            is PaystackLoadingState) ...[
-                                          Padding(
-                                            padding:
-                                                EdgeInsets.only(top: 50.sp),
-                                            child: const AppLoadingButton(
-                                              text: "Processing...",
-                                            ),
-                                          ),
-                                        ] else ...[
-                                          GestureDetector(
-                                            onTap: () => {
-                                              _paystackCard(
-                                                  amountController.text),
-                                            },
-                                            child: ButtonWidget(
-                                              buttonColor: purpleButton,
-                                              text: "Continue",
-                                              textColor: whiteText,
-                                            ),
-                                          ),
-                                        ],
-                                        SizedBox(
-                                          height: 40.sp,
+                                          onPressed: () {
+                                            setState(() {
+                                              _isBalanceHidden =
+                                                  !_isBalanceHidden;
+                                            });
+                                          },
                                         ),
                                       ],
                                     ),
-                                  ),
+                                  ],
                                 ),
+                            ],
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (BuildContext context) {
+                                  return SingleChildScrollView(
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(15),
+                                      ),
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(context)
+                                            .viewInsets
+                                            .bottom,
+                                      ),
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 20.sp,
+                                          vertical: 20.sp,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            ProjectText(
+                                              fontSize: 16.sp,
+                                              text: "Fund Wallet",
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  EdgeInsets.only(top: 20.sp),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  ProjectText(
+                                                    fontSize: 13.sp,
+                                                    text: "Amount to Fund",
+                                                    fontWeight: FontWeight.w300,
+                                                    textColor: Colors.black
+                                                        .withOpacity(0.8),
+                                                  ),
+                                                  SizedBox(height: 4.sp),
+                                                  TextFieldBox(
+                                                    hintText: "Enter amount",
+                                                    height: 50.sp,
+                                                    controller:
+                                                        amountController,
+                                                    keyboardType:
+                                                        TextInputType.number,
+                                                    obscureText: false,
+                                                    hintStyle: GoogleFonts
+                                                        .instrumentSans(
+                                                      color: grayBorder,
+                                                      fontSize: 13.sp,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              height: 40.sp,
+                                            ),
+                                            if (paystackState
+                                                is PaystackLoadingState) ...[
+                                              Padding(
+                                                padding:
+                                                    EdgeInsets.only(top: 50.sp),
+                                                child: const AppLoadingButton(
+                                                  text: "Processing...",
+                                                ),
+                                              ),
+                                            ] else ...[
+                                              GestureDetector(
+                                                onTap: () => {
+                                                  _paystackCard(
+                                                      amountController.text),
+                                                },
+                                                child: ButtonWidget(
+                                                  buttonColor: Theme.of(context)
+                                                      .colorScheme
+                                                      .surface,
+                                                  text: "Continue",
+                                                  textColor: Colors.white,
+                                                  radius: 5,
+                                                ),
+                                              ),
+                                            ],
+                                            SizedBox(
+                                              height: 40.sp,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
                               );
                             },
-                          );
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10.sp),
-                            border: Border.all(color: whiteText, width: 1.sp),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 8.sp, vertical: 10.sp),
-                            child: ProjectText(
-                              fontSize: 12.sp,
-                              text: "Fund Wallet",
-                              fontWeight: FontWeight.w400,
-                              textColor: whiteText,
+                            child: Container(
+                              width: 74.sp,
+                              height: 74.sp,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10.sp),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Color(0x1F000000),
+                                    // #00000012 with adjusted opacity
+                                    blurRadius: 39.4,
+                                    offset: Offset(0, 14),
+                                  ),
+                                  BoxShadow(
+                                    color: Color(0x0F000000),
+                                    // #0000000F with adjusted opacity
+                                    blurRadius: 39.4,
+                                    offset: Offset(0, 14),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SvgPicture.asset("assets/images/down-in.svg"),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.circular(10.sp),
+                                    ),
+                                    child: ProjectText(
+                                      fontSize: 11.sp,
+                                      text: "Fund",
+                                      fontWeight: FontWeight.w400,
+                                      textColor: purpleColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                      SizedBox(
-                        height: 15.sp,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [],
-                      )
-                    ],
+                    ),
                   ),
-                ),
-              ),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(9.0),
-                child: ProjectText(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w400,
-                  text: "Instant actions",
-                  textColor: Theme.of(context).colorScheme.primary,
-                ),
-              ),
+                  SizedBox(
+                    height: 36.sp,
+                  ),
 
-              //this is for the quick actions
-              Padding(
-                padding: const EdgeInsets.all(5.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    QuickActionButton(
-                      icon: FluentIcons.phone_12_regular,
-                      label: 'Airtime',
-                      page: AirtimeScreen(),
+                  //this is for the quick actions
+                  Container(
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: shadowBox,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ProjectText(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w400,
+                          text: "Services",
+                          textColor: Colors.black.withOpacity(0.5),
+                        ),
+                        SizedBox(
+                          height: 12.sp,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            QuickActionButton(
+                              icon: SvgPicture.asset(
+                                'assets/images/airtime.svg', // Replace with the path to your SVG file
+                                width: 35.0, // Set the desired width
+                                height: 35.0, // Set the desired height
+                                color: Colors.white,
+                              ),
+                              label: 'Airtime',
+                              page: AirtimeScreen(),
+                            ),
+                            QuickActionButton(
+                              icon: SvgPicture.asset(
+                                'assets/images/antenna.svg', // Replace with the path to your SVG file
+                                width: 35.0, // Set the desired width
+                                height: 35.0, // Set the desired height
+                                color: Colors.white,
+                              ),
+                              label: 'Data',
+                              page: DataScreen(),
+                            ),
+                            QuickActionButton(
+                              icon: SvgPicture.asset(
+                                'assets/images/cable.svg', // Replace with the path to your SVG file
+                                width: 35.0, // Set the desired width
+                                height: 35.0, // Set the desired height
+                                color: Colors.white,
+                              ),
+                              label: 'Cable',
+                              page: CableTvPage(),
+                            ),
+                            QuickActionButton(
+                              icon: Icon(FluentIcons.add_12_regular,
+                                  color: Colors.white, size: 35),
+                              label: 'More',
+                              page: BillsScreen(),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    QuickActionButton(
-                      icon: FluentIcons.wifi_1_20_regular,
-                      label: 'Data',
-                      page: DataScreen(),
-                    ),
-                    QuickActionButton(
-                      icon: FluentIcons.tv_20_regular,
-                      label: 'CableTV',
-                      page: CableTvPage(),
-                    ),
-                    QuickActionButton(
-                      icon: FluentIcons.more_circle_16_regular,
-                      label: 'More',
-                      page: BillsScreen(),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
 
-              SizedBox(
-                height: 10.sp,
+                  SizedBox(
+                    height: 36.sp,
+                  ),
+
+                  //This is for transactions
+                  Container(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            ProjectText(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w400,
+                              text: "Recent Transactions",
+                              textColor: Colors.black.withOpacity(0.5),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => RepaymentsScreen()),
+                                );
+                              },
+                              child: ProjectText(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
+                                text: "view more",
+                                textColor: basePurple,
+                              ),
+                            )
+                          ],
+                        ),
+                        SizedBox(
+                          height: 2.sp,
+                        ),
+                        _buildRecentActivity(),
+                      ],
+                    ),
+                  )
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.all(9.0),
-                child: ProjectText(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w400,
-                  text: "Recent Transactions",
-                  textColor: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              SizedBox(
-                height: 2.sp,
-              ),
-              _buildRecentActivity()
-            ],
-          ),
-        ),
-      )),
+            ),
+          )),
     );
   }
 
@@ -503,7 +612,7 @@ Widget _buildRecentActivity() {
 }
 
 class QuickActionButton extends StatelessWidget {
-  final IconData icon;
+  final Widget icon;
   final String label;
   final Widget page;
 
@@ -523,28 +632,23 @@ class QuickActionButton extends StatelessWidget {
         );
       },
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 70,
+            width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.tertiaryContainer,
-              borderRadius: BorderRadius.circular(25),
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(22),
             ),
-            child: Center(
-              child: Icon(
-                icon,
-                color: Color(0xFF722F37),
-                size: 30,
-              ),
-            ),
+            child: Center(child: icon),
           ),
           SizedBox(height: 7),
           Text(
             label,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontSize: 13,
+              color: Colors.black.withOpacity(0.9),
+              fontSize: 11.sp,
             ),
           ),
         ],
@@ -656,8 +760,8 @@ class TransactionList extends StatelessWidget {
     prefs = await SharedPreferences.getInstance();
     String? email = prefs.getString('email');
 
-    final response = await http
-        .get(Uri.parse('http://139.84.236.17:2020/user/transactions/$email'));
+    final response =
+        await http.get(Uri.parse('$baseUrl/user/transactions/$email'));
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body);
@@ -683,7 +787,8 @@ class TransactionList extends StatelessWidget {
             // return Center(child: Text('Error: ${snapshot.error}'));
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json', // Replace with your Lottie file
+                'assets/animation/transaction.json',
+                // Replace with your Lottie file
                 width: 200,
                 height: 200,
                 fit: BoxFit.fill,
@@ -695,7 +800,8 @@ class TransactionList extends StatelessWidget {
             // If the API returns null, show the animation
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json', // Replace with your Lottie file
+                'assets/animation/transaction.json',
+                // Replace with your Lottie file
                 width: 200,
                 height: 200,
                 fit: BoxFit.fill,

@@ -191,13 +191,16 @@ class _OtpFormState extends State<OtpForm> {
                   _verifyOtp(ref); // Call the OTP verification function
                 }
               },
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: const Color(0xFF722F37),
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                minimumSize: const Size(double.infinity, 48),
-                shape: const StadiumBorder(),
+                style: ElevatedButton.styleFrom(
+              elevation: 0,
+              backgroundColor:
+              Theme.of(context).colorScheme.surface,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(double.infinity, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
               ),
+            ),
               child: const Text("Next"),
             );
           }),
@@ -266,12 +269,13 @@ class LogoWithTitle extends StatelessWidget {
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: constraints.maxHeight * 0.1),
               Image.asset(
-                'assets/images/logo.png',
-                height: 200,
-                width: 200,
+                'assets/images/micro logo.png',
+                height: 100,
+                width: 100,
               ),
               Text(
                 title,

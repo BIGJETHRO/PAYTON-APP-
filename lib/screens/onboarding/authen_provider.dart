@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:payment_app/constants/url_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserData {
@@ -76,7 +77,7 @@ class AuthProvider with ChangeNotifier {
   Future<dynamic> registerUser(String fullName, String email,
       String phoneNumber, String password, WidgetRef ref) async {
     final response = await http.post(
-      Uri.parse('http://paytonapi.live:2020/auth/user/signup'),
+      Uri.parse('$baseUrl/auth/user/signup'),
       headers: {
         'Content-Type': 'application/json',
       },
@@ -114,7 +115,7 @@ class AuthProvider with ChangeNotifier {
       String email, String password, WidgetRef ref) async {
 
     final response = await http.post(
-      Uri.parse('http://paytonapi.live:2020/auth/user/signin'),
+      Uri.parse('$baseUrl/auth/user/signin'),
       headers: {
         'Content-Type': 'application/json',
       },
@@ -155,7 +156,7 @@ print(response);
   // Function to confirm email OTP
   Future<dynamic> confirmEmailOtp(String otp, String email) async {
     final response = await http.post(
-      Uri.parse('http://paytonapi.live:2020/auth/user/verifyotp'),
+      Uri.parse('$baseUrl/auth/user/verifyotp'),
       headers: {
         'Content-Type': 'application/json',
         'email': email,
@@ -180,7 +181,7 @@ print(response);
   // Function to sign in an existing user
   Future<dynamic> recoverPassword(String email, WidgetRef ref) async {
     final response = await http.post(
-      Uri.parse('http://paytonapi.live:2020/auth/user/reset-password'),
+      Uri.parse('$baseUrl/auth/user/reset-password'),
       headers: {
         'Content-Type': 'application/json',
       },

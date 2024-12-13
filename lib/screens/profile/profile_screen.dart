@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
+import 'package:payment_app/constants/color_constants.dart';
+import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/models/authentication/items/user_details.dart';
 import 'package:payment_app/providers/state_notifier_provider/auth_provider.dart';
 import 'package:payment_app/screens/onboarding/landing.dart';
@@ -38,25 +42,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     var isDark = MediaQuery.of(context).platformBrightness == Brightness.dark;
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        leading: IconButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            icon: const Icon(LineAwesomeIcons.angle_left_solid)),
-        title: Text("Profile", style: TextStyle(fontSize: 19)),
-        actions: [
-          IconButton(
-              onPressed: () {
-                ThemeProvider().toggleTheme();
-              },
-              icon: Icon(isDark ? LineAwesomeIcons.sun : LineAwesomeIcons.moon))
-        ],
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.white,
+        title: Text("Profile",
+            style: GoogleFonts.instrumentSans(
+                fontSize: 20, fontWeight: FontWeight.w600)),
       ),
       body: SingleChildScrollView(
         child: Container(
           padding: const EdgeInsets.all(9),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               /// -- IMAGE
               Stack(
@@ -69,120 +67,146 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: const Image(
                             image: AssetImage("assets/images/handsome.png"))),
                   ),
-                  // Positioned(
-                  //   bottom: 0,
-                  //   right: 0,
-                  //   child: Container(
-                  //     width: 35,
-                  //     height: 35,
-                  //     decoration: BoxDecoration(
-                  //         borderRadius: BorderRadius.circular(100),
-                  //         color: Colors.blueGrey),
-                  //     child: const Icon(
-                  //       LineAwesomeIcons.pencil_alt_solid,
-                  //       color: Colors.black,
-                  //       size: 20,
-                  //     ),
-                  //   ),
-                  // ),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
                 "${widget.result.fullname}",
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                "${widget.result.email}",
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w300),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    height: 44,
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: faintPurpleColorTwo,
+                    ),
+                    child: Text(
+                      "tag#678",
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: basePurple),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 10,
+                  ),
+                  Container(
+                    height: 44,
+                    width: 41,
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: faintPurpleColorTwo,
+                    ),
+                    child: SvgPicture.asset(
+                      "assets/images/copy.svg",
+                      width: 30,
+                      height: 30,
+                    ),
+                  )
+                ],
+              ),
 
               /// -- BUTTON
               SizedBox(
                 width: 200,
               ),
               const SizedBox(height: 30),
-              const Divider(),
-              const SizedBox(height: 10),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                decoration: shadowBox,
+                child: Column(
+                  children: [
+                    ProfileMenuWidget(
+                        title: "Settings",
+                        icon: LineAwesomeIcons.cog_solid,
+                        info: "Change how your app works",
+                        endIcon: false,
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => SettingPage()),
+                          );
+                        }),
+                    ProfileMenuWidget(
+                        title: "Legal",
+                        icon: LineAwesomeIcons.file_alt_solid,
+                        info: "Legal information about payton",
+                        endIcon: false,
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => LegalPage()),
+                          );
+                        }),
+                    ProfileMenuWidget(
+                        title: "User Management",
+                        info: "Manager your account and update details",
+                        endIcon: false,
+                        icon: LineAwesomeIcons.user_check_solid,
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => UserPage(widget.result)),
+                          );
+                        }),
+                  ],
+                ),
+              ),
 
-              /// -- MENU
-              ProfileMenuWidget(
-                  title: "Settings",
-                  icon: LineAwesomeIcons.cog_solid,
-                  onPress: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => SettingPage()),
-                    );
-                  }),
-              ProfileMenuWidget(
-                  title: "Legal",
-                  icon: LineAwesomeIcons.file_alt_solid,
-                  onPress: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => LegalPage()),
-                    );
-                  }),
-              ProfileMenuWidget(
-                  title: "User Management",
-                  icon: LineAwesomeIcons.user_check_solid,
-                  onPress: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => UserPage(widget.result)),
-                    );
-                  }),
-              const Divider(),
-              const SizedBox(height: 10),
-              ProfileMenuWidget(
-                  title: "About Payton",
-                  icon: LineAwesomeIcons.info_solid,
-                  onPress: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => AboutPage()),
-                    );
-                  }),
-              ProfileMenuWidget(
-                  title: "Help & Support",
-                  icon: LineAwesomeIcons.phone_volume_solid,
-                  onPress: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => HelpSupportPage()),
-                    );
-                  }),
-              ProfileMenuWidget(
-                  title: "Logout",
-                  icon: LineAwesomeIcons.sign_out_alt_solid,
-                  textColor: Colors.red,
-                  endIcon: false,
-                  onPress: () {
-                    _showLogoutDialog(context);
-                    // Get.defaultDialog(
-                    //   title: "LOGOUT",
-                    //   titleStyle: const TextStyle(fontSize: 20),
-                    //   content: const Padding(
-                    //     padding: EdgeInsets.symmetric(vertical: 15.0),
-                    //     child: Text("Are you sure, you want to Logout?"),
-                    //   ),
-                    //   confirm: Expanded(
-                    //     child: ElevatedButton(
-                    //       onPressed: () => {},
-                    //       style: ElevatedButton.styleFrom(
-                    //           backgroundColor: Colors.redAccent,
-                    //           side: BorderSide.none),
-                    //       child: const Text("Yes"),
-                    //     ),
-                    //   ),
-                    //   cancel: OutlinedButton(
-                    //       onPressed: () => {}, child: const Text("No")),
-                    // );
-                  }),
+              const SizedBox(height: 30),
+
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                decoration: shadowBox,
+                child: Column(
+                  children: [
+                    ProfileMenuWidget(
+                        title: "About Payton",
+                        icon: LineAwesomeIcons.info_solid,
+                        endIcon: false,
+                        info: "Learn about Payton",
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => AboutPage()),
+                          );
+                        }),
+                    ProfileMenuWidget(
+                        title: "Help & Support",
+                        icon: LineAwesomeIcons.phone_volume_solid,
+                        endIcon: false,
+                        info: "Contact us for help",
+                        onPress: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => HelpSupportPage()),
+                          );
+                        }),
+                    ProfileMenuWidget(
+                      title: "Logout",
+                      icon: LineAwesomeIcons.sign_out_alt_solid,
+                      textColor: Colors.red,
+                      endIcon: false,
+                      info: "Log out of your account",
+                      onPress: () {
+                        _showLogoutDialog(context);
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

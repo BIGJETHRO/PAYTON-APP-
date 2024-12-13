@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
+import 'package:payment_app/constants/color_constants.dart';
 
 class ProfileMenuWidget extends StatelessWidget {
   const ProfileMenuWidget({
@@ -9,6 +10,7 @@ class ProfileMenuWidget extends StatelessWidget {
     required this.onPress,
     this.endIcon = true,
     this.textColor,
+    this.info,
   }) : super(key: key);
 
   final String title;
@@ -16,6 +18,7 @@ class ProfileMenuWidget extends StatelessWidget {
   final VoidCallback onPress;
   final bool endIcon;
   final Color? textColor;
+  final String? info;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +34,32 @@ class ProfileMenuWidget extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(100),
-          color: iconColor.withOpacity(0.1),
+          color: Colors.black,
         ),
-        child: Icon(icon, color: iconColor),
+        child: Icon(icon, color: Colors.white),
       ),
-      title: Text(title,
-          style:
-              Theme.of(context).textTheme.bodyMedium?.apply(color: textColor)),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Colors.black,
+              fontSize: 14,
+            ),
+          ),
+          if (info != null)
+            Text(
+              info!,
+              style: TextStyle(
+                fontWeight: FontWeight.w400,
+                color: baseGrey,
+                fontSize: 11,
+              ),
+            )
+        ],
+      ),
       trailing: endIcon
           ? Container(
               width: 30,

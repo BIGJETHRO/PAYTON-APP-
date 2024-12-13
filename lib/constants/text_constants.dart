@@ -35,6 +35,7 @@ class ProjectText extends StatelessWidget {
     return Text(
       text!,
       maxLines: maxLines ?? 20,
+
       overflow: TextOverflow.ellipsis,
       textAlign: textAlign ?? TextAlign.start,
       softWrap: softWrap ?? true,

@@ -49,3 +49,13 @@ Color redIcon = const Color(0xFFBA1A1A);
 Color greyColor = Color(0xFF7E7E7E);
 
 Color purpleColor = Color.fromARGB(255, 73, 70, 70);
+
+Color basePurple = Color(0xFFA96AF6);
+
+Color faintPurpleColor = Color.fromARGB(128, 169, 106, 246);
+
+Color nonActiveIconColor = Color.fromRGBO(129, 141, 136, 0.5);
+
+Color faintPurpleColorTwo = Color(0xFFF9F5FE);
+
+Color baseGrey = Color(0x80818D88);
