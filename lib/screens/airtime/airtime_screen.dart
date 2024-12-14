@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/screens/airtime/test.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:http/http.dart' as http;
@@ -39,7 +40,7 @@ class _AirtimeScreenState extends State<AirtimeScreen> {
     setState(() {
       _isLoading = true;
     });
-    var url = Uri.parse('http://139.84.236.17:2020/phone/pay');
+    var url = Uri.parse('$baseUrl/phone/pay');
     Map<String, String> headers = {
       'phone': phone,
       'provider': networks,
@@ -350,8 +351,9 @@ class _AirtimeScreenState extends State<AirtimeScreen> {
 class NetworkOption {
   final String imagePath;
   final String label;
+  final String? index;
 
-  NetworkOption({required this.imagePath, required this.label});
+  NetworkOption({required this.imagePath, required this.label, this.index});
 }
 
 // void _showPinInputDialog(BuildContext context) {

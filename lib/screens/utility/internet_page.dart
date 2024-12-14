@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/screens/utility/data_class.dart';
 import 'package:payment_app/screens/utility/internet_receipt.dart';
 import 'package:http/http.dart' as http;
@@ -53,8 +54,8 @@ class _InternetPageState extends State<InternetPage> {
     });
 
     try {
-      final response = await http.post(
-          Uri.parse('http://139.84.236.17:2020/internet/smile/verify/$email'));
+      final response =
+          await http.post(Uri.parse('$baseUrl/internet/smile/verify/$email'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -94,8 +95,7 @@ class _InternetPageState extends State<InternetPage> {
       _isLoading = true;
     });
 
-    final response1 =
-        await http.get(Uri.parse('http://139.84.236.17:2020/internet/$net'));
+    final response1 = await http.get(Uri.parse('$baseUrl/internet/$net'));
 
     if (response1.statusCode == 200) {
       final List<dynamic> jsonResponse = json.decode(response1.body);
@@ -114,8 +114,7 @@ class _InternetPageState extends State<InternetPage> {
     setState(() {
       _isLoading = true;
     });
-    var url =
-        Uri.parse('http://139.84.236.17:2020/internet/smile/pay/$accountId');
+    var url = Uri.parse('$baseUrl/internet/smile/pay/$accountId');
     Map<String, String> headers = {
       'phone': 'payton phone',
       'amount': _displayText,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:http/http.dart' as http;
+import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/screens/utility/utility_receipt.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
@@ -105,7 +106,7 @@ class _UtilityPageState extends State<UtilityPage> {
 
     try {
       final response = await http.post(
-          Uri.parse('http://139.84.236.17:2020/util/elect/verify/$meter_no'),
+          Uri.parse('$baseUrl/util/elect/verify/$meter_no'),
           headers: headers);
 
       if (response.statusCode == 200) {
@@ -135,7 +136,7 @@ class _UtilityPageState extends State<UtilityPage> {
     setState(() {
       _isLoading = true;
     });
-    var url = Uri.parse('http://139.84.236.17:2020/util/elect/pay/$accountId');
+    var url = Uri.parse('$baseUrl/util/elect/pay/$accountId');
     Map<String, String> headers = {
       'amount': _amountController.text,
       'phone': '09133133461',

@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:payment_app/constants/url_constants.dart';
 
 import 'package:payment_app/screens/utility/data_class.dart';
 import 'package:payment_app/screens/utility/data_receipt.dart';
@@ -40,8 +43,7 @@ class _DataScreenState extends State<DataScreen> {
       _isLoading = true;
     });
 
-    final response1 = await http
-        .get(Uri.parse('http://139.84.236.17:2020/data/all/$network'));
+    final response1 = await http.get(Uri.parse('$baseUrl/data/all/$network'));
 
     if (response1.statusCode == 200) {
       final List<dynamic> jsonResponse = json.decode(response1.body);
@@ -57,33 +59,6 @@ class _DataScreenState extends State<DataScreen> {
     print(coded);
   }
 
-  // void _showBottomModal() {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     builder: (context) {
-  //       return ListView.builder(
-  //         itemCount: _dataPlans.length,
-  //         itemBuilder: (context, index) {
-  //           final dataPlan = _dataPlans[index];
-  //           coded = dataPlan.variationCode;
-  //           return ListTile(
-  //             title: Text(dataPlan.name),
-  //             onTap: () {
-  //               Navigator.pop(context,
-  //                   dataPlan.variationCode); // Pass the variation code back
-  //             },
-  //           );
-  //         },
-  //       );
-  //     },
-  //   ).then((variationCode) {
-  //     if (variationCode != null) {
-  //       print(
-  //           'Selected variation code: $variationCode'); // Handle the selected variation code
-  //     }
-  //   });
-  // }
-
   Future<http.Response> _makeRechargeRequest(
       String phone, String amount) async {
     prefs = await SharedPreferences.getInstance();
@@ -91,7 +66,7 @@ class _DataScreenState extends State<DataScreen> {
     setState(() {
       _isLoading = true;
     });
-    var url = Uri.parse('http://139.84.236.17:2020/data/all/pay/$phone');
+    var url = Uri.parse('$baseUrl/data/all/pay/$phone');
     Map<String, String> headers = {
       'provider': '$selectedProvider',
       'amount': amount,
@@ -153,39 +128,32 @@ class _DataScreenState extends State<DataScreen> {
 
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: AppBar(
-          automaticallyImplyLeading: true,
-          flexibleSpace: ClipRRect(
-            //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0xFF722F37),
-                image: DecorationImage(
-                  image: AssetImage(
-                      'assets/background.png'), // Add your background image here
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20.0),
-                  child: Text(
-                    'Data Recharge',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          'Buy Data',
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
         ),
       ),
       body: Padding(
@@ -337,37 +305,6 @@ class _DataScreenState extends State<DataScreen> {
               ),
             ),
             SizedBox(height: 10.0),
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            //   children: [
-            //     Text('Select Network:'),
-            //     DropdownButton<int>(
-            //         value: _selectedNetworkIndex,
-            //         items: _networkOptions.asMap().entries.map((entry) {
-            //           return DropdownMenuItem<int>(
-            //             value: entry.key,
-            //             child: Row(
-            //               children: [
-            //                 Image.asset(
-            //                   entry.value.imagePath,
-            //                   width: 30,
-            //                   height: 30,
-            //                 ),
-            //                 SizedBox(width: 10.0),
-            //                 Text(entry.value.label),
-            //               ],
-            //             ),
-            //           );
-            //         }).toList(),
-            //         onChanged: (value) {
-            //           setState(() {
-            //             _selectedNetworkIndex = value!;
-            //           });
-            //           //setState(() => _selectedNetworkIndex = value!; ),
-            //           _fetchDataPlans(_selectedNetworkIndex);
-            //         }),
-            //   ],
-            // ),
             Spacer(),
             Center(
                 child: _isLoading
@@ -459,31 +396,6 @@ class _DataScreenState extends State<DataScreen> {
       ),
     );
   }
-
-  // Widget _buildProviderSelection(String provider, String asset) {
-  //   return GestureDetector(
-  //     onTap: () {
-  //       setState(() {
-  //         _selectedProvider = provider;
-  //       });
-  //       _fetchDataPlans(provider);
-  //     },
-  //     child: Container(
-  //       padding: EdgeInsets.all(10),
-  //       decoration: BoxDecoration(
-  //         border: Border.all(
-  //           color: _selectedProvider == provider ? Colors.orange : Colors.grey,
-  //         ),
-  //         borderRadius: BorderRadius.circular(10),
-  //       ),
-  //       child: Image.asset(
-  //         asset,
-  //         height: 50,
-  //         width: 50,
-  //       ),
-  //     ),
-  //   );
-  // }
 }
 
 class NetworkOption {
@@ -492,204 +404,6 @@ class NetworkOption {
 
   NetworkOption({required this.imagePath, required this.label});
 }
-
-// void _showPinInputDialog(BuildContext context) {
-//   showDialog(
-//     context: context,
-//     builder: (context) => AlertDialog(
-//       title: Text('Enter PIN'),
-//       content: TextField(
-//         controller: _pinController,
-//         obscureText: true, // Hide PIN characters
-//         keyboardType: TextInputType.number,
-//         decoration: InputDecoration(
-//           hintText: 'Enter your PIN',
-//         ),
-//       ),
-//       actions: [
-//         TextButton(
-//           onPressed: () => Navigator.pop(context),
-//           child: Text('Cancel'),
-//         ),
-//         TextButton(
-//           onPressed: () async {
-//             // Make the API call
-//             var response = await _makeRechargeRequest(phone, amount);
-
-//             // Check response status code and show popup
-//             if (response.statusCode == 200) {
-//               // Assuming successful response has "success" in the body
-//               var data = jsonDecode(response.body);
-//               if (data['status'] == 'success') {
-//                 _showSuccessPopup(context);
-//               } else {
-//                 _showErrorPopup(context);
-//               }
-//             } else {
-//               _showErrorPopup(context);
-//             }
-//           },
-//           child: Text('Submit'),
-//         ),
-//       ],
-//     ),
-//   );
-// }
-
-// void _showSuccessDialog(BuildContext context) {
-//   showDialog(
-//     context: context,
-//     builder: (BuildContext context) {
-//       // Future.delayed(Duration(seconds: 5), () {
-//       //   Navigator.of(context).pop(true);
-//       // });
-
-//       return Dialog(
-//         shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(12),
-//         ),
-//         child: Padding(
-//           padding: const EdgeInsets.all(16.0),
-//           child: Column(
-//             mainAxisSize: MainAxisSize.min,
-//             children: <Widget>[
-//               Image.network(
-//                 'https://via.placeholder.com/60', // Replace with your image URL
-//                 height: 60,
-//                 width: 60,
-//               ),
-//               SizedBox(height: 20),
-//               Text(
-//                 'Success',
-//                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-//               ),
-//               SizedBox(height: 10),
-//               Text(
-//                 'Airtime Recharge Successful',
-//                 style: TextStyle(fontSize: 16, color: Colors.grey),
-//               ),
-//               SizedBox(height: 10),
-//               GestureDetector(
-//                 onTap: () {
-//                   // Add share functionality here
-//                   print('Share Details');
-//                 },
-//                 child: Row(
-//                   mainAxisAlignment: MainAxisAlignment.center,
-//                   children: [
-//                     Text(
-//                       'Share Details',
-//                       style: TextStyle(fontSize: 16, color: Colors.grey),
-//                     ),
-//                     SizedBox(width: 5),
-//                     Icon(Icons.share, color: Colors.grey),
-//                   ],
-//                 ),
-//               ),
-//               SizedBox(height: 20),
-//               ElevatedButton(
-//                 onPressed: () {
-//                   Navigator.of(context).pop();
-//                 },
-//                 style: ElevatedButton.styleFrom(
-//                   backgroundColor: Colors.brown, // Button color
-//                   shape: RoundedRectangleBorder(
-//                     borderRadius: BorderRadius.circular(12),
-//                   ),
-//                 ),
-//                 child: Padding(
-//                   padding: const EdgeInsets.symmetric(
-//                       horizontal: 32.0, vertical: 12.0),
-//                   child: Text(
-//                     'Continue',
-//                     style: TextStyle(fontSize: 16, color: Colors.white),
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       );
-//     },
-//   );
-// }
-
-// void _showSuccessDialog(BuildContext context) {
-//   showDialog(
-//     context: context,
-//     builder: (BuildContext context) {
-//       return AlertDialog(
-//         content: Screenshot(
-//           controller: screenshotController,
-//           child: Column(
-//             mainAxisSize: MainAxisSize.min,
-//             children: <Widget>[
-//               Container(
-//                 width: 60,
-//                 height: 60,
-//                 color: Colors.grey[300],
-//                 child: Center(
-//                   child: Text('60 x 60'),
-//                 ),
-//               ),
-//               SizedBox(height: 10),
-//               Text(
-//                 'Success',
-//                 style: TextStyle(
-//                   fontWeight: FontWeight.bold,
-//                   fontSize: 18,
-//                 ),
-//               ),
-//               SizedBox(height: 10),
-//               Text('Airtime Recharge Successful'),
-//               SizedBox(height: 10),
-//               ElevatedButton.icon(
-//                 onPressed: () async {
-//                   final directory = await getApplicationDocumentsDirectory();
-//                   final imagePath = await screenshotController.captureAndSave(
-//                     directory.path,
-//                     fileName: 'screenshot.png',
-//                   );
-//                   if (imagePath != null) {
-//                     await Share.shareFiles([imagePath],
-//                         text: 'Airtime Recharge Successful');
-//                   }
-//                 },
-//                 icon: Icon(Icons.share),
-//                 label: Text('Share Details'),
-//               ),
-//               SizedBox(height: 10),
-//               ElevatedButton(
-//                 onPressed: () {
-//                   Navigator.of(context).pop();
-//                 },
-//                 child: Text('Continue'),
-//                 style: ElevatedButton.styleFrom(
-//                   backgroundColor: Colors.brown,
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       );
-//     },
-//   );
-// }
-
-// void _showSuccessDialog(
-//     BuildContext context, String phoneNumber, String amount) {
-//   showDialog(
-//     context: context,
-//     builder: (BuildContext context) {
-//       return Dialog(
-//         child: TransactionReceiptPage(
-//           phone: phoneNumber,
-//           amount: amount,
-//         ),
-//       );
-//     },
-//   );
-// }
 
 void _showErrorPopup(BuildContext context, String message) {
   showTopSnackBar(

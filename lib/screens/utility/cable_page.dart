@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:payment_app/constants/url_constants.dart';
 
 import 'package:payment_app/screens/utility/cable_receipt.dart';
 import 'package:payment_app/screens/utility/data_class.dart';
@@ -64,8 +65,8 @@ class _CableTvPageState extends State<CableTvPage> {
     print("this is the main deal $cable_no $provider");
 
     try {
-      final response = await http.post(Uri.parse(
-          'http://139.84.236.17:2020/cable/$provider/verify/$cable_no'));
+      final response = await http
+          .post(Uri.parse('$baseUrl/cable/$provider/verify/$cable_no'));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -96,8 +97,7 @@ class _CableTvPageState extends State<CableTvPage> {
       _isLoading = true;
     });
 
-    final response1 =
-        await http.get(Uri.parse('http://139.84.236.17:2020/cable/$provider'));
+    final response1 = await http.get(Uri.parse('$baseUrl/cable/$provider'));
 
     if (response1.statusCode == 200) {
       final List<dynamic> jsonResponse = json.decode(response1.body);
@@ -118,8 +118,7 @@ class _CableTvPageState extends State<CableTvPage> {
     setState(() {
       _isLoading = true;
     });
-    var url = Uri.parse(
-        'http://139.84.236.17:2020/cable/$selectedProvider/pay/$accountId');
+    var url = Uri.parse('$baseUrl/cable/$selectedProvider/pay/$accountId');
     Map<String, String> headers = {
       'amount': _displayText,
       'phone': '09133133461',
@@ -375,23 +374,7 @@ class _CableTvPageState extends State<CableTvPage> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 20),
-            // Row(
-            //   children: [
-            //     Text(
-            //       'Save as beneficiary',
-            //       style: TextStyle(fontSize: 16),
-            //     ),
-            //     Spacer(),
-            //     Switch(
-            //       value: _saveAsBeneficiary,
-            //       onChanged: (value) {
-            //         setState(() {
-            //           _saveAsBeneficiary = value;
-            //         });
-            //       },
-            //     ),
-            //   ],
-            // ),
+
             Spacer(),
             Center(
               child: _isLoading

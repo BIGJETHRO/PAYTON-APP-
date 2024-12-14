@@ -1,0 +1,627 @@
+import 'dart:convert';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:payment_app/constants/service_constants.dart';
+import 'package:payment_app/constants/url_constants.dart';
+
+import 'package:payment_app/constants/widgets/form_input.dart';
+import 'package:payment_app/core/util/date_util.dart';
+import 'package:payment_app/screens/utility/data_class.dart';
+import 'package:payment_app/screens/utility/transaction_summary_page.dart';
+
+import 'package:http/http.dart' as http;
+
+class FormFieldAction {
+  final Future<void> Function(BuildContext context, List<dynamic> data)? onTap;
+  final Future<void> Function(String)? onChanged;
+
+  FormFieldAction({this.onTap, this.onChanged});
+}
+
+class ServicePage extends StatefulWidget {
+  final ServiceFormType service;
+
+  const ServicePage({required this.service});
+
+  @override
+  State<ServicePage> createState() => _ServicePageState();
+}
+
+class _ServicePageState extends State<ServicePage> {
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
+  final Map<String, TextEditingController> _controllers = {};
+  final Map<String, String? Function(String?)?> _validators = {};
+  final Map<String, FormFieldAction> _actions = {};
+  final Map<String, Future<void> Function(String)?> _changes = {};
+  List<dynamic> _dataPlans = [];
+  List<dynamic> _serviceProviders = networkOptions;
+  List<dynamic> subscriptionPlans = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeControllers();
+    _initializeValidators();
+    _initializeActions();
+    _initializeChanges();
+  }
+
+  void _initializeControllers() {
+    // Clear existing controllers
+    _controllers.clear();
+
+    // Add common fields
+    _controllers['service'] = TextEditingController();
+    _controllers['phone'] = TextEditingController();
+
+    // Add form-specific fields
+    switch (widget.service) {
+      case ServiceFormType.data:
+        _controllers['plan'] = TextEditingController();
+        _controllers['amount'] = TextEditingController();
+        _controllers['variation'] = TextEditingController();
+
+        break;
+      case ServiceFormType.airtime:
+        _controllers['amount'] = TextEditingController();
+        break;
+      case ServiceFormType.cable:
+        _controllers['paymentType'] = TextEditingController();
+        _controllers['decoder'] = TextEditingController();
+        _controllers['plan'] = TextEditingController();
+        _controllers['amount'] = TextEditingController();
+        _controllers["customer"] = TextEditingController();
+
+        break;
+      case ServiceFormType.electricity:
+        _controllers['meter'] = TextEditingController();
+        _controllers['amount'] = TextEditingController();
+        _controllers["customer"] = TextEditingController();
+        _controllers['paymentType'] = TextEditingController();
+        break;
+      case ServiceFormType.betting:
+        _controllers["account"] = TextEditingController();
+        _controllers['amount'] = TextEditingController();
+
+        break;
+      case ServiceFormType.internet:
+        break;
+    }
+  }
+
+  void _initializeValidators() {
+    _validators['phone'] = (value) {
+      if (value == null || value.isEmpty) {
+        return 'Phone number cannot be empty';
+      }
+      return null;
+    };
+
+    _validators['meter'] = (value) {
+      if (value == null || value.isEmpty) {
+        return 'Meter number cannot be empty';
+      }
+      return null;
+    };
+
+    _validators['amount'] = (value) {
+      if (value == null || value.isEmpty) {
+        return 'Amount cannot be empty';
+      }
+      return null;
+    };
+    _validators['account'] = (value) {
+      if (value == null || value.isEmpty) {
+        return 'Account cannot be empty';
+      }
+      return null;
+    };
+  }
+
+  void _initializeActions() {
+    switch (widget.service) {
+      case ServiceFormType.data:
+        _actions['service'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceSelectionModal(
+              context: context,
+              data: _serviceProviders,
+              onSelect: (provider) async {
+                print(provider);
+                _controllers['service']!.text = provider.label;
+                await _fetchDataPlans(provider.index);
+              },
+            );
+          },
+        );
+
+        _actions['plan'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showProviderSelectionModal(
+              context: context,
+              data: _dataPlans,
+              onSelect: (plan) {
+                _controllers['variation']!.text = plan.variationCode;
+                _controllers['plan']!.text = plan.name;
+                _controllers['amount']!.text = '${plan.variationAmount}';
+              },
+            );
+          },
+        );
+        break;
+
+      case ServiceFormType.internet:
+        break;
+
+      case ServiceFormType.airtime:
+        _actions['service'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceSelectionModal(
+              context: context,
+              data: _serviceProviders,
+              onSelect: (provider) async {
+                print(provider);
+                _controllers['service']!.text = provider.label;
+              },
+            );
+          },
+        );
+        break;
+
+      case ServiceFormType.cable:
+        _actions['plan'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showProviderSelectionModal(
+              context: context,
+              data: _dataPlans,
+              onSelect: (plan) {
+                _controllers['variation']!.text = plan.variationCode;
+                _controllers['plan']!.text = plan.name;
+                _controllers['amount']!.text = '${plan.variationAmount}';
+              },
+            );
+          },
+        );
+
+        _actions['paymentType'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showProviderSelectionModal(
+              context: context,
+              data: paymentOptions,
+              onSelect: (plan) {
+                _controllers['paymentType']!.text = plan.name;
+              },
+            );
+          },
+        );
+
+        _actions['service'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceSelectionModal(
+              context: context,
+              data: cableOptions,
+              onSelect: (provider) async {
+                print(provider);
+                _controllers['service']!.text = provider.label;
+                _fetchCablePlans(provider.label);
+              },
+            );
+          },
+        );
+        break;
+
+      case ServiceFormType.electricity:
+        _actions['service'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceSelectionModal(
+              context: context,
+              data: meterOptions,
+              onSelect: (provider) async {
+                _controllers['service']!.text = provider.label;
+              },
+            );
+          },
+        );
+
+        _actions['paymentType'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showProviderSelectionModal(
+              context: context,
+              data: billPaymentOptions,
+              onSelect: (plan) {
+                _controllers['paymentType']!.text = plan.name;
+              },
+            );
+          },
+        );
+
+        break;
+
+      case ServiceFormType.betting:
+        _actions['service'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceSelectionModal(
+              context: context,
+              data: bettingOptions,
+              onSelect: (provider) async {
+                print(provider);
+                _controllers['service']!.text = provider.label;
+              },
+            );
+          },
+        );
+        break;
+    }
+  }
+
+  void _initializeChanges() {
+    switch (widget.service) {
+      case ServiceFormType.data:
+        break;
+
+      case ServiceFormType.internet:
+        break;
+
+      case ServiceFormType.airtime:
+        break;
+
+      case ServiceFormType.cable:
+        _changes['decoder'] = (value) async {
+          setState(() {
+            _controllers['meter']!.text = value;
+          });
+
+          if (_controllers["meter"]!.text.length == 10) {
+            _fetchDecoderInfo();
+          }
+        };
+        break;
+      case ServiceFormType.electricity:
+        _changes['meter'] = (value) async {
+          setState(() {
+            _controllers['meter']!.text = value;
+          });
+
+          if (_controllers["meter"]!.text.length > 10) {
+            _fetchMeterDetails(_controllers["service"]!.text);
+          }
+        };
+        break;
+
+      case ServiceFormType.betting:
+        _changes['account'] = (value) async {
+          setState(() {
+            _controllers['account']!.text = value;
+          });
+
+          if (_controllers["account"]!.text.length == 10) {
+            print("loading account");
+          }
+        };
+        break;
+    }
+  }
+
+  Future<void> _fetchDataPlans(String providerId) async {
+    setState(() => _isLoading = true);
+    try {
+      final response =
+          await http.get(Uri.parse('$baseUrl/data/all/$providerId'));
+      if (response.statusCode == 200) {
+        final List<dynamic> jsonResponse = json.decode(response.body);
+        setState(() {
+          _dataPlans =
+              jsonResponse.map((data) => DataPlan.fromJson(data)).toList();
+        });
+      }
+    } catch (e) {
+      // Handle error
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _fetchCablePlans(String provider) async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    final response1 = await http.get(Uri.parse('$baseUrl/cable/$provider'));
+
+    if (response1.statusCode == 200) {
+      final List<dynamic> jsonResponse = json.decode(response1.body);
+      setState(() {
+        _dataPlans =
+            jsonResponse.map((data) => DataPlan.fromJson(data)).toList();
+
+        _isLoading = false;
+      });
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
+  Future<void> _fetchDecoderInfo() async {
+    setState(() {
+      _isLoading = true;
+    });
+    final provider = _controllers["service"]!.text;
+    String cable_no = _controllers["decoder"]!.text;
+    print("this is the main deal $cable_no $provider");
+
+    try {
+      final response = await http
+          .post(Uri.parse('$baseUrl/cable/$provider/verify/$cable_no'));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        print(data);
+        if (data['code'] == '000' && data['content'] != null) {
+          final customerName = data['content']['Customer_Name'];
+          _controllers["customer"]!.text =
+              customerName ?? 'Customer name not found';
+          _controllers["amount"]!.text =
+              data['content']['Renewal_Amount'].toString();
+        } else {
+          _controllers["customer"]!.text = 'Invalid response format';
+        }
+      } else {
+        _controllers["customer"]!.text = 'Error fetching data';
+      }
+    } catch (e) {
+      _controllers["customer"]!.text = 'Error Loading User Data';
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _fetchMeterDetails(String providerId) async {
+    setState(() {
+      _isLoading = true;
+    });
+    String meter_no = _controllers["meter"]!.text;
+    String type = _controllers["paymentType"]!.text;
+
+    Map<String, String> headers = {
+      'type': type,
+      'provider': providerId,
+    };
+
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/util/elect/verify/$meter_no'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        print(data);
+        if (data['code'] == '000' && data['content'] != null) {
+          final customerName = data['content']['Customer_Name'];
+          _controllers["customer"]!.text =
+              customerName ?? 'Customer name not found';
+        } else {
+          _controllers["customer"]!.text = 'Invalid response format';
+        }
+      } else {
+        _controllers["customer"]!.text = 'Error fetching data';
+      }
+    } catch (e) {
+      _controllers["customer"]!.text = 'Error: $e';
+      //_showErrorPopup(context, 'Error: $e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _handleSubmit() async {
+    ServiceSummary serviceSummary = ServiceSummary(
+        amount: "", recipient: "", service: "", description: "", date: "");
+    switch (widget.service) {
+      case ServiceFormType.data:
+        serviceSummary = ServiceSummary(
+          recipient: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text,
+          service: _controllers["service"]!.text,
+          description: _controllers["plan"]!.text,
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        break;
+      case ServiceFormType.airtime:
+        serviceSummary = ServiceSummary(
+          recipient: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text,
+          service: _controllers["service"]!.text,
+          description: widget.service.name,
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        break;
+      case ServiceFormType.cable:
+        serviceSummary = serviceSummary = ServiceSummary(
+          recipient: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text,
+          service: _controllers["service"]!.text,
+          description: _controllers["plan"]!.text,
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        break;
+      case ServiceFormType.electricity:
+        serviceSummary = serviceSummary = ServiceSummary(
+          recipient: _controllers["customer"]!.text,
+          amount: _controllers["amount"]!.text,
+          service: _controllers["service"]!.text,
+          description: "Meter Purchase for ${_controllers["meter"]!.text}",
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        break;
+      case ServiceFormType.betting:
+        serviceSummary = serviceSummary = ServiceSummary(
+          recipient:
+              "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
+          amount: _controllers["amount"]!.text,
+          service: _controllers["service"]!.text,
+          description:
+              "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        break;
+
+      case ServiceFormType.internet:
+        break;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (context) => TransactionSummaryPage(
+                summary: serviceSummary,
+              )),
+    );
+  }
+
+  List<FormFieldConfig> _getFormFields() {
+    switch (widget.service) {
+      case ServiceFormType.data:
+        return getDataFormFields(
+            validators: _validators, actions: _actions, context: context);
+      case ServiceFormType.airtime:
+        return getAirtimeFormFields(
+            validators: _validators, actions: _actions, context: context);
+      case ServiceFormType.cable:
+        return getCableFormFields(
+          validators: _validators,
+          actions: _actions,
+          context: context,
+          changes: _changes,
+        );
+      case ServiceFormType.electricity:
+        return getElectricityFormFields(
+          validators: _validators,
+          actions: _actions,
+          context: context,
+          changes: _changes,
+        );
+      case ServiceFormType.betting:
+        return getBettingFormFields(
+          validators: _validators,
+          actions: _actions,
+          context: context,
+          changes: _changes,
+        );
+      case ServiceFormType.internet:
+        return getDataFormFields(
+            validators: _validators, actions: _actions, context: context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          titleSpacing: 0,
+          title: Text(
+            "Buy ${widget.service.name[0].toUpperCase()}${widget.service.name.substring(1)}",
+            style: GoogleFonts.instrumentSans(
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+              color: Colors.black,
+            ),
+          ),
+          leading: GestureDetector(
+            onTap: () {
+              Navigator.pop(context); // Pops the current page
+            },
+            child: Padding(
+              padding:
+                  const EdgeInsets.all(8.0), // Add padding for better sizing
+              child: SvgPicture.asset(
+                "assets/images/out-back.svg",
+                width: 24, // Adjust width as needed
+                height: 24, // Adjust height as needed
+                fit: BoxFit.contain,
+                matchTextDirection: true,
+              ),
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Form(
+                          key: _formKey,
+                          child: Column(
+                            children: [
+                              ..._getFormFields().map((field) => Padding(
+                                    padding: EdgeInsets.only(bottom: 10),
+                                    child: _buildFormField(field),
+                                  )),
+                            ],
+                          )),
+                    ),
+                  ),
+                  _buildBottomButton()
+                ],
+              )),
+        ));
+  }
+
+  Widget _buildFormField(FormFieldConfig field) {
+    return FormInput(
+      onTap: field.onTap,
+      controller: _controllers[field.controllerName] ?? TextEditingController(),
+      validator: field.validator,
+      label: field.label,
+      hintText: field.hintText,
+      readOnly: field.readOnly,
+      dropDown: field.isDropdown,
+      onChanged: field.onChanged,
+    );
+  }
+
+  Widget _buildBottomButton() {
+    return Container(
+      child: _isLoading
+          ? Center(
+              child: SpinKitWaveSpinner(
+                color: Theme.of(context).primaryColor,
+                size: 60,
+              ),
+            )
+          : ElevatedButton(
+              onPressed: _handleSubmit,
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              child: Text(
+                'Continue',
+                style: GoogleFonts.instrumentSans(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+    );
+  }
+}

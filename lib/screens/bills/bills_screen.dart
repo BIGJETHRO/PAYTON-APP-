@@ -3,12 +3,14 @@ import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/decorators.dart';
+import 'package:payment_app/constants/service_constants.dart';
 import 'package:payment_app/screens/airtime/airtime_screen.dart';
 import 'package:payment_app/screens/utility/betting_page.dart';
 import 'package:payment_app/screens/utility/cable_page.dart';
 import 'package:payment_app/screens/utility/coming_page.dart';
 import 'package:payment_app/screens/utility/data_page.dart';
 import 'package:payment_app/screens/utility/internet_page.dart';
+import 'package:payment_app/screens/utility/service_page.dart';
 import 'package:payment_app/screens/utility/ticket_page.dart';
 import 'package:payment_app/screens/utility/utility_page.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -77,9 +79,11 @@ class _BillsScreenState extends State<BillsScreen> {
         'Tickets',
         Icon(FluentIcons.ticket_diagonal_20_regular,
             size: 40, color: Colors.white),
-        TicketPage()),
+        ServicePage(
+          service: ServiceFormType.betting,
+        )),
     ServiceItem(
-        'Gift a user',
+        'Send User',
         Icon(FluentIcons.gift_card_20_regular, size: 40, color: Colors.white),
         OfflinePage()),
     ServiceItem(

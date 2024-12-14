@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:payment_app/constants/url_constants.dart';
 
 Future<Map<String, dynamic>> fetchData(String url) async {
   final response = await http.get(Uri.parse(url));
@@ -51,7 +52,7 @@ class _BillsScreenState extends State<BillsScreen> {
 
   Future<List<BillerCategory>> _fetchBillerCategories() async {
     // Replace with your actual API endpoint URL
-    final url = 'http://139.84.236.17:2020/billers/categories';
+    final url = '$baseUrl/billers/categories';
 
     try {
       final jsonData = await fetchData(url);

@@ -101,20 +101,6 @@ class _BettingPageState extends State<BettingPage> {
               'Service Provider',
               style: TextStyle(color: Colors.grey),
             ),
-            // GestureDetector(
-            //   onTap: () => _showProviderSelectionModal(context),
-            //   child: AbsorbPointer(
-            //     child: TextFormField(
-            //       controller: TextEditingController(
-            //         text: _selectedProvider ?? 'Select Provider',
-            //       ),
-            //       decoration: InputDecoration(
-            //         border: OutlineInputBorder(),
-            //         suffixIcon: Icon(Icons.arrow_drop_down),
-            //       ),
-            //     ),
-            //   ),
-            // ),
             GestureDetector(
               onTap: () {
                 _showProviderSelectionModal();

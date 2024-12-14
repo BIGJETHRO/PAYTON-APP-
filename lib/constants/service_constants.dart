@@ -1,0 +1,506 @@
+// Define a list of network options with image paths and labels
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:payment_app/constants/decorators.dart';
+import 'package:payment_app/screens/utility/service_page.dart';
+import 'package:top_snackbar_flutter/custom_snack_bar.dart';
+import 'package:top_snackbar_flutter/top_snack_bar.dart';
+
+class NetworkOption {
+  final String imagePath;
+  final String label;
+  final String? index;
+  final String? name;
+
+  NetworkOption(
+      {required this.imagePath, required this.label, this.index, this.name});
+}
+
+class ServiceSummary {
+  final String recipient;
+  final String amount;
+  final String service;
+  final String description;
+  final String date;
+
+  ServiceSummary({
+    required this.recipient,
+    required this.amount,
+    required this.service,
+    required this.description,
+    required this.date,
+  });
+}
+
+final List<NetworkOption> networkOptions = [
+  NetworkOption(imagePath: 'assets/images/mtn.jpg', label: 'MTN', index: "0"),
+  NetworkOption(
+      imagePath: 'assets/images/airtel.png', label: 'Airtel', index: "1"),
+  NetworkOption(
+      imagePath: 'assets/images/9mobile.png', label: '9mobile', index: "2"),
+  NetworkOption(imagePath: 'assets/images/glo.png', label: 'Glo', index: "3"),
+];
+
+final List<NetworkOption> cableOptions = [
+  NetworkOption(imagePath: 'assets/images/dstv.png', label: 'dstv', index: "0"),
+  NetworkOption(imagePath: 'assets/images/gotv.png', label: 'gotv', index: "1"),
+  NetworkOption(
+      imagePath: 'assets/images/startimes.png', label: 'star', index: "2"),
+];
+
+final List<NetworkOption> meterOptions = [
+  NetworkOption(
+    imagePath: 'assets/images/ikeja.png',
+    label: 'Ikeja Electric',
+    index: "0",
+    name: "1",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/eko.png',
+    label: 'Eko Electricity',
+    index: "1",
+    name: "2",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/kano.jpg',
+    label: 'Kano Electricity',
+    index: "2",
+    name: "3",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/phcn.png',
+    label: 'Port Harcourt Electricity',
+    index: "3",
+    name: "4",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/jos.png',
+    label: 'Jos Electricity',
+    index: "4",
+    name: "5",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/ibadan.png',
+    label: 'Ibadan Electricity',
+    index: "5",
+    name: "6",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/kaduna.png',
+    label: 'Kaduna Electricity',
+    index: "6",
+    name: "7",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/abuja.png',
+    label: 'Abuja Electricity',
+    index: "7",
+    name: "8",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/enugu.png',
+    label: 'Enugu Electricity',
+    index: "8",
+    name: "9",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/bedc.png',
+    label: 'Benin Electricity',
+    index: "9",
+    name: "10",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/enugu.png',
+    label: 'ABA Electric',
+    index: "10",
+    name: "11",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/yola.png',
+    label: 'Yola Electricity',
+    index: "11",
+    name: "12",
+  ),
+];
+
+final List<NetworkOption> bettingOptions = [
+  NetworkOption(
+      imagePath: "assets/images/betking.png", label: "Betking", index: "0"),
+  NetworkOption(
+      imagePath: "assets/images/bet365.png", label: "Bet365", index: "1"),
+  NetworkOption(
+      imagePath: "assets/images/betnaija.png", label: "BetNaija", index: "2"),
+  NetworkOption(
+      imagePath: "assets/images/sporty.png", label: "Sportybet", index: "3"),
+];
+
+enum ServiceFormType { data, airtime, cable, electricity, betting, internet }
+
+class FormFieldConfig {
+  final String label;
+  final String hintText;
+  final bool isDropdown;
+  final bool readOnly;
+  final String? Function(String?)? validator;
+  final Future<void> Function()? onTap;
+  final Future<void> Function(String)? onChanged;
+  final String controllerName;
+
+  FormFieldConfig({
+    required this.label,
+    required this.hintText,
+    required this.controllerName,
+    this.isDropdown = false,
+    this.readOnly = false,
+    this.validator,
+    this.onTap,
+    this.onChanged,
+  });
+}
+
+final List<NetworkOption> paymentOptions = [
+  NetworkOption(
+    imagePath: 'assets/images/dstv.png',
+    label: 'Change',
+    index: "0",
+    name: "Change",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/gotv.png',
+    label: 'Renewal',
+    index: "1",
+    name: "Renewal",
+  ),
+];
+
+final List<NetworkOption> billPaymentOptions = [
+  NetworkOption(
+    imagePath: 'assets/images/dstv.png',
+    label: 'Prepaid',
+    index: "0",
+    name: "Prepaid",
+  ),
+  NetworkOption(
+    imagePath: 'assets/images/gotv.png',
+    label: 'Postpaid',
+    index: "1",
+    name: "Postpaid",
+  ),
+];
+
+List<FormFieldConfig> getDataFormFields(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+      label: "Network",
+      hintText: "Select Network",
+      onTap: actions["service"]?.onTap != null
+          ? () => actions["service"]!.onTap!(context, [])
+          : null,
+      controllerName: "service",
+      isDropdown: true,
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Phone Number",
+      hintText: "Enter Phone Number",
+      validator: validators["phone"],
+      controllerName: "phone",
+    ),
+    FormFieldConfig(
+      label: "Plan",
+      hintText: "Select Plan",
+      isDropdown: true,
+      readOnly: true,
+      controllerName: "plan",
+      onTap: actions["plan"]?.onTap != null
+          ? () => actions["plan"]!.onTap!(context, [])
+          : null,
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Plan Amount",
+      controllerName: "amount",
+      readOnly: true,
+    ),
+  ];
+}
+
+List<FormFieldConfig> getAirtimeFormFields(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+      label: "Network",
+      hintText: "Select Network",
+      onTap: actions["service"]?.onTap != null
+          ? () => actions["service"]!.onTap!(context, [])
+          : null,
+      controllerName: "service",
+      isDropdown: true,
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Phone Number",
+      hintText: "Enter Phone Number",
+      validator: validators["phone"],
+      controllerName: "phone",
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Plan Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
+    ),
+  ];
+}
+
+List<FormFieldConfig> getCableFormFields(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, Future<void> Function(String)?> changes,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+      label: "Network",
+      hintText: "Select Network",
+      onTap: actions["service"]?.onTap != null
+          ? () => actions["service"]!.onTap!(context, [])
+          : null,
+      controllerName: "service",
+      isDropdown: true,
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Decoder Number",
+      hintText: "Enter your decoder number",
+      validator: validators["decoder"],
+      controllerName: "decoder",
+      onChanged: changes["decoder"],
+    ),
+    FormFieldConfig(
+      label: "Customer",
+      hintText: "Customer Name",
+      validator: validators["customer"],
+      controllerName: "customer",
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Payment Type",
+      hintText: "Select Payment Type",
+      validator: validators["paymentType"],
+      controllerName: "paymentType",
+      isDropdown: true,
+      readOnly: true,
+      onTap: actions["paymentType"]?.onTap != null
+          ? () => actions["paymentType"]!.onTap!(context, [])
+          : null,
+    ),
+    FormFieldConfig(
+      label: "Plan",
+      hintText: "Select Plan",
+      isDropdown: true,
+      readOnly: true,
+      controllerName: "plan",
+      onTap: actions["plan"]?.onTap != null
+          ? () => actions["plan"]!.onTap!(context, [])
+          : null,
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Plan Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
+      readOnly: true,
+    ),
+  ];
+}
+
+List<FormFieldConfig> getElectricityFormFields(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, Future<void> Function(String)?> changes,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+      label: "Electricity Provider",
+      hintText: "Select Biller",
+      onTap: actions["service"]?.onTap != null
+          ? () => actions["service"]!.onTap!(context, [])
+          : null,
+      controllerName: "service",
+      isDropdown: true,
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Meter Number",
+      hintText: "Enter your meter number",
+      validator: validators["meter"],
+      controllerName: "meter",
+      onChanged: changes["meter"],
+    ),
+    FormFieldConfig(
+      label: "Customer",
+      hintText: "Customer Name",
+      validator: validators["customer"],
+      controllerName: "customer",
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Payment Type",
+      hintText: "Select Payment Type",
+      validator: validators["paymentType"],
+      controllerName: "paymentType",
+      isDropdown: true,
+      readOnly: true,
+      onTap: actions["paymentType"]?.onTap != null
+          ? () => actions["paymentType"]!.onTap!(context, [])
+          : null,
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Plan Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
+    ),
+  ];
+}
+
+List<FormFieldConfig> getBettingFormFields(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, Future<void> Function(String)?> changes,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+      label: "Betting Platform",
+      hintText: "Select Betting Platform",
+      onTap: actions["service"]?.onTap != null
+          ? () => actions["service"]!.onTap!(context, [])
+          : null,
+      controllerName: "service",
+      isDropdown: true,
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Account Number",
+      hintText: "Enter your account number",
+      validator: validators["account"],
+      controllerName: "account",
+      onChanged: changes["account"],
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Funding Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
+    ),
+  ];
+}
+
+// Modal helper class
+class ModalHelper {
+  static void showProviderSelectionModal({
+    required BuildContext context,
+    required List<dynamic> data,
+    required Function(dynamic) onSelect,
+  }) {
+    showModalBottomSheet(
+      backgroundColor: Colors.white,
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 400,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: ListView.builder(
+            itemCount: data.length,
+            itemBuilder: (context, index) {
+              final item = data[index];
+              return ListTile(
+                title: Text(item.name),
+                onTap: () {
+                  onSelect(item);
+                  Navigator.pop(context);
+                },
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  static void showServiceSelectionModal({
+    required BuildContext context,
+    required List<dynamic> data,
+    required Function(dynamic) onSelect,
+  }) {
+    showModalBottomSheet(
+      backgroundColor: Colors.white,
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 300,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: ListView.builder(
+            itemCount: data.length,
+            itemBuilder: (context, index) {
+              final option = data[index];
+              return GestureDetector(
+                onTap: () {
+                  onSelect(option);
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: shadowBox,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 45.0,
+                        height: 45.0,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                        ),
+                        child: Center(
+                          child: ClipOval(
+                            child: Image.asset(
+                              option.imagePath,
+                              width: 25.0,
+                              height: 25.0,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        option.label,
+                        style: const TextStyle(fontSize: 11),
+                      )
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+void showErrorPopup(BuildContext context, String message) {
+  showTopSnackBar(
+    Overlay.of(context),
+    CustomSnackBar.error(
+      message: message,
+    ),
+  );
+}

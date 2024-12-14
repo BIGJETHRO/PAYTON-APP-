@@ -76,7 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() {
       _isLoading = true;
     });
-    var url = Uri.parse('http://139.84.236.17:2020/user/wallet/topup/$status');
+    var url = Uri.parse('$baseUrl/user/wallet/topup/$status');
     Map<String, String> headers = {
       'amount': amount,
       'email': email!,
