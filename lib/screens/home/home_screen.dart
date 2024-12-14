@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:payment_app/constants/asset_path.dart';
 import 'package:payment_app/constants/color_constants.dart';
+import 'package:payment_app/constants/service_constants.dart';
 import 'package:payment_app/constants/text_constants.dart';
 import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/constants/widgets/app_loading.dart';
@@ -26,6 +27,7 @@ import 'package:payment_app/screens/profile/profile_screen.dart';
 import 'package:payment_app/screens/repayments/repayments_screen.dart';
 import 'package:payment_app/screens/utility/cable_page.dart';
 import 'package:payment_app/screens/utility/data_page.dart';
+import 'package:payment_app/screens/utility/service_page.dart';
 import 'package:payment_app/state/paystack/paystack_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
@@ -492,7 +494,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 color: Colors.white,
                               ),
                               label: 'Airtime',
-                              page: AirtimeScreen(),
+                              page: ServicePage(
+                                service: ServiceFormType.airtime,
+                              ),
                             ),
                             QuickActionButton(
                               icon: SvgPicture.asset(
@@ -502,7 +506,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 color: Colors.white,
                               ),
                               label: 'Data',
-                              page: DataScreen(),
+                              page: ServicePage(
+                                service: ServiceFormType.data,
+                              ),
                             ),
                             QuickActionButton(
                               icon: SvgPicture.asset(
@@ -512,7 +518,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 color: Colors.white,
                               ),
                               label: 'Cable',
-                              page: CableTvPage(),
+                              page: ServicePage(
+                                service: ServiceFormType.cable,
+                              ),
                             ),
                             QuickActionButton(
                               icon: Icon(FluentIcons.add_12_regular,

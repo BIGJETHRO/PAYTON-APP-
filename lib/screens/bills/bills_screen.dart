@@ -24,73 +24,92 @@ class BillsScreen extends StatefulWidget {
 class _BillsScreenState extends State<BillsScreen> {
   final List<ServiceItem> services = [
     ServiceItem(
-        'Airtime',
-        Container(
-          width: 40.0,
-          height: 40.0,
-          child: FittedBox(
-            fit: BoxFit.contain,
-            child: SvgPicture.asset(
-              'assets/images/airtime.svg',
-              color: Colors.white,
-            ),
+      'Airtime',
+      Container(
+        width: 40.0,
+        height: 40.0,
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SvgPicture.asset(
+            'assets/images/airtime.svg',
+            color: Colors.white,
           ),
         ),
-        AirtimeScreen()),
+      ),
+      ServicePage(
+        service: ServiceFormType.airtime,
+      ),
+    ),
     ServiceItem(
-        'Data',
-        SvgPicture.asset(
-          'assets/images/antenna.svg', // Replace with the path to your SVG file
-          width: 40.0, // Set the desired width
-          height: 40.0, // Set the desired height
-          color: Colors.white,
-          fit: BoxFit.contain,
-        ),
-        DataScreen()),
+      'Data',
+      SvgPicture.asset(
+        'assets/images/antenna.svg', // Replace with the path to your SVG file
+        width: 40.0, // Set the desired width
+        height: 40.0, // Set the desired height
+        color: Colors.white,
+        fit: BoxFit.contain,
+      ),
+      ServicePage(
+        service: ServiceFormType.data,
+      ),
+    ),
     ServiceItem(
-        'Cable',
-        SvgPicture.asset(
-          'assets/images/cable.svg', // Replace with the path to your SVG file
-          width: 40.0, // Set the desired width
-          height: 40.0, // Set the desired height
-          color: Colors.white,
-          fit: BoxFit.contain,
-        ),
-        CableTvPage()),
+      'Cable',
+      SvgPicture.asset(
+        'assets/images/cable.svg', // Replace with the path to your SVG file
+        width: 40.0, // Set the desired width
+        height: 40.0, // Set the desired height
+        color: Colors.white,
+        fit: BoxFit.contain,
+      ),
+      ServicePage(
+        service: ServiceFormType.cable,
+      ),
+    ),
     ServiceItem(
-        'Electricity',
-        SvgPicture.asset(
-          'assets/images/Light.svg', // Replace with the path to your SVG file
-          width: 40.0, // Set the desired width
-          height: 40.0, // Set the desired height
-          color: Colors.white,
-          fit: BoxFit.contain,
-        ),
-        UtilityPage()),
+      'Electricity',
+      SvgPicture.asset(
+        'assets/images/Light.svg', // Replace with the path to your SVG file
+        width: 40.0, // Set the desired width
+        height: 40.0, // Set the desired height
+        color: Colors.white,
+        fit: BoxFit.contain,
+      ),
+      ServicePage(
+        service: ServiceFormType.electricity,
+      ),
+    ),
     ServiceItem(
-        'Internet',
-        Icon(FluentIcons.globe_20_regular, size: 40, color: Colors.white),
-        InternetPage()),
+      'Internet',
+      Icon(FluentIcons.globe_20_regular, size: 40, color: Colors.white),
+      ServicePage(
+        service: ServiceFormType.internet,
+      ),
+    ),
     ServiceItem(
-        'Betting',
-        Icon(FluentIcons.sport_soccer_20_filled, size: 40, color: Colors.white),
-        BettingPage()),
+      'Betting',
+      Icon(FluentIcons.sport_soccer_20_filled, size: 40, color: Colors.white),
+      ServicePage(
+        service: ServiceFormType.betting,
+      ),
+    ),
     ServiceItem(
-        'Tickets',
-        Icon(FluentIcons.ticket_diagonal_20_regular,
-            size: 40, color: Colors.white),
-        ServicePage(
-          service: ServiceFormType.internet,
-        )),
+      'Tickets',
+      Icon(FluentIcons.ticket_diagonal_20_regular,
+          size: 40, color: Colors.white),
+      OfflinePage(),
+    ),
     ServiceItem(
-        'Send User',
-        Icon(FluentIcons.gift_card_20_regular, size: 40, color: Colors.white),
-        OfflinePage()),
+      'Send User',
+      Icon(FluentIcons.gift_card_20_regular, size: 40, color: Colors.white),
+      OfflinePage(),
+    ),
     ServiceItem(
-        'Virtual Card',
-        Icon(FluentIcons.card_ui_portrait_flip_16_regular,
-            size: 40, color: Colors.white),
-        OfflinePage()),
+      'Virtual Card',
+      Icon(FluentIcons.card_ui_portrait_flip_16_regular,
+          size: 40, color: Colors.white),
+      OfflinePage(),
+    ),
   ];
 
   @override

@@ -507,7 +507,7 @@ class ModalHelper {
       builder: (BuildContext context) {
         return Container(
           height: 300,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
           child: ListView.builder(
             itemCount: data.length,
             itemBuilder: (context, index) {

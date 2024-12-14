@@ -78,6 +78,7 @@ class _ServicePageState extends State<ServicePage> {
         _controllers['plan'] = TextEditingController();
         _controllers['amount'] = TextEditingController();
         _controllers["customer"] = TextEditingController();
+        _controllers["variation"] = TextEditingController();
 
         break;
       case ServiceFormType.electricity:
@@ -309,10 +310,10 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.cable:
         _changes['decoder'] = (value) async {
           setState(() {
-            _controllers['meter']!.text = value;
+            _controllers['decoder']!.text = value;
           });
 
-          if (_controllers["meter"]!.text.length == 10) {
+          if (_controllers["decoder"]!.text.length == 10) {
             _fetchDecoderInfo();
           }
         };
