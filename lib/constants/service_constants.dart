@@ -6,6 +6,8 @@ import 'package:payment_app/screens/utility/service_page.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
+enum ServiceFormType { data, airtime, cable, electricity, betting, internet }
+
 class NetworkOption {
   final String imagePath;
   final String label;
@@ -141,8 +143,6 @@ final List<NetworkOption> internetOptions = [
       index: "0",
       name: "smile"),
 ];
-
-enum ServiceFormType { data, airtime, cable, electricity, betting, internet }
 
 class FormFieldConfig {
   final String label;
@@ -525,8 +525,8 @@ class ModalHelper {
                   child: Row(
                     children: [
                       Container(
-                        width: 45.0,
-                        height: 45.0,
+                        width: 50.0,
+                        height: 50.0,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white,
@@ -535,8 +535,8 @@ class ModalHelper {
                           child: ClipOval(
                             child: Image.asset(
                               option.imagePath,
-                              width: 25.0,
-                              height: 25.0,
+                              width: 35.0,
+                              height: 35.0,
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -545,7 +545,10 @@ class ModalHelper {
                       const SizedBox(width: 10),
                       Text(
                         option.label,
-                        style: const TextStyle(fontSize: 11),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       )
                     ],
                   ),
