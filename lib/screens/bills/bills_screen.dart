@@ -81,33 +81,51 @@ class _BillsScreenState extends State<BillsScreen> {
     ),
     ServiceItem(
       'Internet',
-      Icon(FluentIcons.globe_20_regular, size: 40, color: Colors.white),
+      Icon(
+        FluentIcons.globe_20_regular,
+        size: 40,
+        color: Colors.white,
+      ),
       ServicePage(
         service: ServiceFormType.internet,
       ),
     ),
     ServiceItem(
       'Betting',
-      Icon(FluentIcons.sport_soccer_20_filled, size: 40, color: Colors.white),
+      Icon(
+        FluentIcons.sport_soccer_20_filled,
+        size: 40,
+        color: Colors.white,
+      ),
       ServicePage(
         service: ServiceFormType.betting,
       ),
     ),
     ServiceItem(
       'Tickets',
-      Icon(FluentIcons.ticket_diagonal_20_regular,
-          size: 40, color: Colors.white),
+      Icon(
+        FluentIcons.ticket_diagonal_20_regular,
+        size: 40,
+        color: Colors.white,
+      ),
       OfflinePage(),
     ),
     ServiceItem(
       'Send User',
-      Icon(FluentIcons.gift_card_20_regular, size: 40, color: Colors.white),
+      Icon(
+        FluentIcons.gift_card_20_regular,
+        size: 40,
+        color: Colors.white,
+      ),
       OfflinePage(),
     ),
     ServiceItem(
       'Virtual Card',
-      Icon(FluentIcons.card_ui_portrait_flip_16_regular,
-          size: 40, color: Colors.white),
+      Icon(
+        FluentIcons.card_ui_portrait_flip_16_regular,
+        size: 40,
+        color: Colors.white,
+      ),
       OfflinePage(),
     ),
   ];
