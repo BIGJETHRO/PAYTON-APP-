@@ -40,6 +40,7 @@ class _ServicePageState extends State<ServicePage> {
   final Map<String, FormFieldAction> _actions = {};
   final Map<String, Future<void> Function(String)?> _changes = {};
   List<dynamic> _dataPlans = [];
+  List<dynamic> _internetPlans = [];
   List<dynamic> _serviceProviders = networkOptions;
   List<dynamic> subscriptionPlans = [];
 
@@ -91,6 +92,12 @@ class _ServicePageState extends State<ServicePage> {
 
         break;
       case ServiceFormType.internet:
+        _controllers['email'] = TextEditingController();
+        _controllers['account'] = TextEditingController();
+        _controllers['plan'] = TextEditingController();
+        _controllers['amount'] = TextEditingController();
+        _controllers["customer"] = TextEditingController();
+        _controllers['variation'] = TextEditingController();
         break;
     }
   }
@@ -157,6 +164,34 @@ class _ServicePageState extends State<ServicePage> {
         break;
 
       case ServiceFormType.internet:
+        _actions['service'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceSelectionModal(
+              context: context,
+              data: internetOptions,
+              onSelect: (provider) async {
+                print(provider);
+                _controllers['service']!.text = provider.label;
+                _fetchInternetPlans(provider.name);
+              },
+            );
+          },
+        );
+
+        _actions['plan'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showProviderSelectionModal(
+              context: context,
+              data: _internetPlans,
+              onSelect: (plan) {
+                _controllers['variation']!.text = plan.variationCode;
+                _controllers['plan']!.text = plan.name;
+                _controllers['amount']!.text = '${plan.variationAmount}';
+              },
+            );
+          },
+        );
+
         break;
 
       case ServiceFormType.airtime:
@@ -424,6 +459,28 @@ class _ServicePageState extends State<ServicePage> {
     }
   }
 
+  Future<void> _fetchInternetPlans(String providerName) async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    final response =
+        await http.get(Uri.parse('$baseUrl/internet/$providerName'));
+    print(response);
+
+    if (response.statusCode == 200) {
+      final List<dynamic> jsonResponse = json.decode(response.body);
+      setState(() {
+        _internetPlans =
+            jsonResponse.map((data) => DataPlan.fromJson(data)).toList();
+
+        _isLoading = false;
+      });
+    } else {
+      throw Exception('Failed to load data');
+    }
+  }
+
   Future<void> _handleSubmit() async {
     ServiceSummary serviceSummary = ServiceSummary(
         amount: "", recipient: "", service: "", description: "", date: "");
@@ -477,6 +534,15 @@ class _ServicePageState extends State<ServicePage> {
         break;
 
       case ServiceFormType.internet:
+        serviceSummary = serviceSummary = ServiceSummary(
+          recipient:
+              "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
+          amount: _controllers["amount"]!.text,
+          service: _controllers["service"]!.text,
+          description:
+              "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
         break;
     }
 
@@ -519,8 +585,12 @@ class _ServicePageState extends State<ServicePage> {
           changes: _changes,
         );
       case ServiceFormType.internet:
-        return getDataFormFields(
-            validators: _validators, actions: _actions, context: context);
+        return getInternetFormFields(
+          validators: _validators,
+          actions: _actions,
+          context: context,
+          changes: _changes,
+        );
     }
   }
 

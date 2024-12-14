@@ -134,6 +134,14 @@ final List<NetworkOption> bettingOptions = [
       imagePath: "assets/images/sporty.png", label: "Sportybet", index: "3"),
 ];
 
+final List<NetworkOption> internetOptions = [
+  NetworkOption(
+      imagePath: "assets/images/smile.png",
+      label: "Smile",
+      index: "0",
+      name: "smile"),
+];
+
 enum ServiceFormType { data, airtime, cable, electricity, betting, internet }
 
 class FormFieldConfig {
@@ -204,12 +212,6 @@ List<FormFieldConfig> getDataFormFields(
       readOnly: true,
     ),
     FormFieldConfig(
-      label: "Phone Number",
-      hintText: "Enter Phone Number",
-      validator: validators["phone"],
-      controllerName: "phone",
-    ),
-    FormFieldConfig(
       label: "Plan",
       hintText: "Select Plan",
       isDropdown: true,
@@ -218,6 +220,12 @@ List<FormFieldConfig> getDataFormFields(
       onTap: actions["plan"]?.onTap != null
           ? () => actions["plan"]!.onTap!(context, [])
           : null,
+    ),
+    FormFieldConfig(
+      label: "Phone Number",
+      hintText: "Enter Phone Number",
+      validator: validators["phone"],
+      controllerName: "phone",
     ),
     FormFieldConfig(
       label: "Amount",
@@ -397,6 +405,61 @@ List<FormFieldConfig> getBettingFormFields(
       hintText: "Funding Amount",
       controllerName: "amount",
       validator: validators["amount"],
+    ),
+  ];
+}
+
+List<FormFieldConfig> getInternetFormFields(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, Future<void> Function(String)?> changes,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+      label: "Internet Provider",
+      hintText: "Select Internet Provider",
+      onTap: actions["service"]?.onTap != null
+          ? () => actions["service"]!.onTap!(context, [])
+          : null,
+      controllerName: "service",
+      isDropdown: true,
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Account ID",
+      hintText: "Internet Account ID",
+      controllerName: "account",
+      validator: validators["account"],
+    ),
+    FormFieldConfig(
+      label: "Customer Name",
+      hintText: "Enter your customer name",
+      validator: validators["customer"],
+      controllerName: "customer",
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Email",
+      hintText: "Enter your email",
+      validator: validators["email"],
+      controllerName: "email",
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Funding Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Plan",
+      hintText: "Select Plan",
+      isDropdown: true,
+      readOnly: true,
+      controllerName: "plan",
+      onTap: actions["plan"]?.onTap != null
+          ? () => actions["plan"]!.onTap!(context, [])
+          : null,
     ),
   ];
 }

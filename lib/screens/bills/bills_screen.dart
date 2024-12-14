@@ -80,7 +80,7 @@ class _BillsScreenState extends State<BillsScreen> {
         Icon(FluentIcons.ticket_diagonal_20_regular,
             size: 40, color: Colors.white),
         ServicePage(
-          service: ServiceFormType.betting,
+          service: ServiceFormType.internet,
         )),
     ServiceItem(
         'Send User',
