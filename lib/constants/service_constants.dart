@@ -77,6 +77,80 @@ class PaymentInfo {
   }
 }
 
+class RechargeResponse {
+  final int amount;
+  final String token;
+  final String status;
+  final String phone;
+  final String email;
+  final String productName;
+  final String transactionId;
+  final String transactionDate;
+  final String? mainToken;
+  final String? mainTokenUnits;
+  final double? mainTokenAmount;
+
+  RechargeResponse({
+    required this.amount,
+    required this.token,
+    required this.status,
+    required this.phone,
+    required this.email,
+    required this.productName,
+    required this.transactionId,
+    required this.transactionDate,
+    this.mainToken,
+    this.mainTokenUnits,
+    this.mainTokenAmount,
+  });
+
+  // Factory constructor to create RechargeResponse from JSON
+  factory RechargeResponse.fromJson(Map<String, dynamic> json) {
+    return RechargeResponse(
+      amount: json['amount'],
+      token: json['token'] ?? '', // Ensure token is not null
+      status: json['status'] ?? '', // Ensure status is not null
+      phone: json['phone'] ?? '',
+      email: json['email'] ?? '',
+      productName: json['product_name'] ?? '',
+      transactionId: json['transaction_id'] ?? '',
+      transactionDate: json['transaction_date'] ?? '',
+      mainToken: json['main_token'],
+      mainTokenUnits: json['main_token_units'],
+      mainTokenAmount: json['main_token_amount'] != null
+          ? (json['main_token_amount'] as num).toDouble()
+          : null,
+    );
+  }
+
+  // Method to convert RechargeResponse to JSON
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = {
+      'amount': amount,
+      'token': token,
+      'status': status,
+      'phone': phone,
+      'email': email,
+      'product_name': productName,
+      'transaction_id': transactionId,
+      'transaction_date': transactionDate,
+    };
+
+    // Include optional fields only if they are not null
+    if (mainToken != null) {
+      data['main_token'] = mainToken;
+    }
+    if (mainTokenUnits != null) {
+      data['main_token_units'] = mainTokenUnits;
+    }
+    if (mainTokenAmount != null) {
+      data['main_token_amount'] = mainTokenAmount;
+    }
+
+    return data;
+  }
+}
+
 final List<NetworkOption> networkOptions = [
   NetworkOption(imagePath: 'assets/images/mtn.jpg', label: 'MTN', index: "0"),
   NetworkOption(

@@ -9,8 +9,6 @@ import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:payment_app/constants/url_constants.dart';
-import 'package:payment_app/screens/bills/bills_screen.dart';
-import 'package:payment_app/screens/home/home_screen.dart';
 import 'package:payment_app/screens/onboarding/signin1.dart';
 import 'package:payment_app/screens/utility/receipt_page.dart';
 
@@ -39,33 +37,56 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
   Future<void> _makeRechargeRequest() async {
     final prefs = await SharedPreferences.getInstance();
     String? email = prefs.getString('email');
+
     setState(() {
       _isLoading = true;
     });
+
     var url = Uri.parse(
         '$baseUrl/services/${widget.serviceType}/purchase/${widget.serviceId}');
+    print(url);
 
-    // Request body (replace with actual data)
-    print(jsonEncode(widget.info.toJson()));
-    var response = await http.post(url,
+    try {
+      print(widget.info.toJson());
+      var response = await http.post(
+        url,
         headers: {
           "Content-Type": "application/json", // Set content type to JSON
         },
-        body: jsonEncode(widget.info.toJson()));
-    setState(() {
-      _isLoading = false;
-    });
-    if (response.statusCode == 200) {
-      showSuccessPopup(context, "Transaction Successful");
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (context) => BillsScreen(),
-        ),
-        (Route<dynamic> route) => false,
+        body: jsonEncode(widget.info.toJson()),
       );
-    } else {
-      showErrorPopup(context, "Transaction Failed");
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      if (response.statusCode == 200) {
+        // Parse response body into RechargeResponse model
+        final responseData = jsonDecode(response.body);
+        print(responseData);
+        final rechargeResponse = RechargeResponse.fromJson(responseData);
+
+        // Pass the response to the next phase
+        showSuccessPopup(context, "Transaction Successful");
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RecieptPage(
+              summary: widget.summary,
+              transaction: rechargeResponse,
+            ),
+          ),
+          (Route<dynamic> route) => false,
+        );
+      } else {
+        showErrorPopup(context, "Transaction Failed");
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      showErrorPopup(context, "An error occurred: $e");
       Navigator.pop(context);
     }
   }
@@ -166,12 +187,18 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
             label,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 12,
+          // Wrap the Text widget with a Flexible widget for multi-line support
+          Flexible(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+              ),
+              softWrap: true, // Allows the text to wrap
+              overflow:
+                  TextOverflow.visible, // Ensures the text doesn't overflow
             ),
-          )
+          ),
         ],
       ),
     );

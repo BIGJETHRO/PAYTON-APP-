@@ -5,42 +5,30 @@ import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
+import 'package:payment_app/screens/home/home_screen.dart';
 
 class RecieptPage extends StatelessWidget {
+  final RechargeResponse transaction;
   final ServiceSummary summary;
 
-  const RecieptPage({
-    required this.summary,
-  });
+  const RecieptPage({required this.summary, required this.transaction});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: Colors.white,
           titleSpacing: 0,
-          title: Text(
-            "Confirm Payment",
-            style: GoogleFonts.instrumentSans(
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          ),
-          leading: GestureDetector(
-            onTap: () {
-              Navigator.pop(context); // Pops the current page
-            },
-            child: Padding(
-              padding:
-                  const EdgeInsets.all(8.0), // Add padding for better sizing
-              child: SvgPicture.asset(
-                "assets/images/out-back.svg",
-                width: 24, // Adjust width as needed
-                height: 24, // Adjust height as needed
-                fit: BoxFit.contain,
-                matchTextDirection: true,
+          title: Padding(
+            padding: const EdgeInsets.only(left: 20.0),
+            child: Text(
+              "Receipt Page",
+              style: GoogleFonts.instrumentSans(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
               ),
             ),
           ),
@@ -56,8 +44,14 @@ class RecieptPage extends StatelessWidget {
                     DetailPill("Recipient", summary.recipient),
                     DetailPill("Service", summary.service),
                     DetailPill("Description", summary.description),
-                    DetailPill("Date/Time", summary.date),
+                    DetailPill("Date/Time", transaction.transactionDate),
                     DetailPill("Amount", summary.amount),
+                    DetailPill("Transaction Id", transaction.transactionId),
+                    // Conditionally render these widgets if mainToken is not null
+                    if (transaction.mainToken != null) ...[
+                      DetailPill("Token", transaction.mainToken!),
+                      DetailPill("Units", transaction.mainTokenUnits!),
+                    ],
                     SizedBox(
                       height: 30,
                     ),
@@ -70,12 +64,44 @@ class RecieptPage extends StatelessWidget {
                     SizedBox(
                       height: 30,
                     ),
-                    AmountPill("Wallet balance", "NGN3,000"),
                     SizedBox(
                       height: 30,
                     ),
                     ElevatedButton(
                       onPressed: () => print(""),
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5),
+                          side: BorderSide(
+                              width: 0.5,
+                              color: Theme.of(context).colorScheme.surface),
+                        ),
+                      ),
+                      child: Text(
+                        'Get Receipt',
+                        style: GoogleFonts.instrumentSans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 24,
+                            color: Theme.of(context).colorScheme.surface),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    ElevatedButton(
+                      onPressed: () => {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => HomeScreen(null),
+                          ),
+                          (Route<dynamic> route) => false,
+                        )
+                      },
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
                         backgroundColor: Theme.of(context).colorScheme.surface,
@@ -86,7 +112,7 @@ class RecieptPage extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'Get Receipt',
+                        'Go Home',
                         style: GoogleFonts.instrumentSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 24,
@@ -114,31 +140,6 @@ class RecieptPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
             ),
-          )
-        ],
-      ),
-    );
-  }
-
-  Container AmountPill(String label, String value) {
-    return Container(
-      decoration: BoxDecoration(
-        color: faintPurpleColorTwo,
-        borderRadius: BorderRadius.circular(5),
-      ),
-      margin: EdgeInsets.symmetric(vertical: 15),
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
-          ),
-          Text(
-            value,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           )
         ],
       ),
