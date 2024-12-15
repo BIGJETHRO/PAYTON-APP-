@@ -830,15 +830,6 @@ class TransactionList extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (index == 0 ||
-                        snapshot.data![index].date !=
-                            snapshot.data![index - 1].date)
-                      Text(
-                        snapshot.data![index].date,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.secondary,
-                            fontSize: 16),
-                      ),
                     TransactionCell(
                       iconUrl: transaction.icon_url,
                       title: transaction.title,
