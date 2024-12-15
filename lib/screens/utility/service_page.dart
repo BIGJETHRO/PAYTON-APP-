@@ -11,7 +11,9 @@ import 'package:payment_app/constants/url_constants.dart';
 
 import 'package:payment_app/constants/widgets/form_input.dart';
 import 'package:payment_app/core/util/date_util.dart';
+import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/utility/data_class.dart';
+import 'package:payment_app/screens/utility/service_item.dart';
 import 'package:payment_app/screens/utility/transaction_summary_page.dart';
 
 import 'package:http/http.dart' as http;
@@ -25,8 +27,9 @@ class FormFieldAction {
 
 class ServicePage extends StatefulWidget {
   final ServiceFormType service;
+  final String service_name;
 
-  const ServicePage({required this.service});
+  const ServicePage({required this.service, required this.service_name});
 
   @override
   State<ServicePage> createState() => _ServicePageState();
@@ -41,7 +44,7 @@ class _ServicePageState extends State<ServicePage> {
   final Map<String, Future<void> Function(String)?> _changes = {};
   List<dynamic> _dataPlans = [];
   List<dynamic> _internetPlans = [];
-  List<dynamic> _serviceProviders = networkOptions;
+  List<dynamic> _serviceProviders = [];
   List<dynamic> subscriptionPlans = [];
 
   @override
@@ -51,6 +54,7 @@ class _ServicePageState extends State<ServicePage> {
     _initializeValidators();
     _initializeActions();
     _initializeChanges();
+    _initializeServices();
   }
 
   void _initializeControllers() {
@@ -86,6 +90,7 @@ class _ServicePageState extends State<ServicePage> {
         _controllers['amount'] = TextEditingController();
         _controllers["customer"] = TextEditingController();
         _controllers['paymentType'] = TextEditingController();
+        _controllers['variation'] = TextEditingController();
         break;
       case ServiceFormType.betting:
         _controllers["account"] = TextEditingController();
@@ -141,9 +146,9 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: _serviceProviders,
               onSelect: (provider) async {
-                print(provider);
                 _controllers['service']!.text = provider.label;
-                await _fetchDataPlans(provider.index);
+                _controllers["variation"]!.text = provider.label;
+                await _fetchDataPlans(provider.name);
               },
             );
           },
@@ -171,7 +176,6 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: internetOptions,
               onSelect: (provider) async {
-                print(provider);
                 _controllers['service']!.text = provider.label;
                 _fetchInternetPlans(provider.name);
               },
@@ -202,7 +206,6 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: _serviceProviders,
               onSelect: (provider) async {
-                print(provider);
                 _controllers['service']!.text = provider.label;
               },
             );
@@ -241,11 +244,11 @@ class _ServicePageState extends State<ServicePage> {
           onTap: (context, data) async {
             ModalHelper.showServiceSelectionModal(
               context: context,
-              data: cableOptions,
+              data: _serviceProviders,
               onSelect: (provider) async {
-                print(provider);
-                _controllers['service']!.text = provider.label;
-                _fetchCablePlans(provider.label);
+                _controllers['service']!.text = provider.name;
+
+                _fetchCablePlans(provider.name);
               },
             );
           },
@@ -257,9 +260,10 @@ class _ServicePageState extends State<ServicePage> {
           onTap: (context, data) async {
             ModalHelper.showServiceSelectionModal(
               context: context,
-              data: meterOptions,
+              data: _serviceProviders,
               onSelect: (provider) async {
                 _controllers['service']!.text = provider.label;
+                _controllers["variation"]!.text = provider.name;
               },
             );
           },
@@ -276,7 +280,6 @@ class _ServicePageState extends State<ServicePage> {
             );
           },
         );
-
         break;
 
       case ServiceFormType.betting:
@@ -286,7 +289,6 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: bettingOptions,
               onSelect: (provider) async {
-                print(provider);
                 _controllers['service']!.text = provider.label;
               },
             );
@@ -325,7 +327,7 @@ class _ServicePageState extends State<ServicePage> {
           });
 
           if (_controllers["meter"]!.text.length > 10) {
-            _fetchMeterDetails(_controllers["service"]!.text);
+            _fetchMeterDetails(_controllers["variation"]!.text);
           }
         };
         break;
@@ -336,10 +338,120 @@ class _ServicePageState extends State<ServicePage> {
             _controllers['account']!.text = value;
           });
 
-          if (_controllers["account"]!.text.length == 10) {
-            print("loading account");
-          }
+          if (_controllers["account"]!.text.length == 10) {}
         };
+        break;
+    }
+  }
+
+  Future<void> _initializeServices() async {
+    switch (widget.service) {
+      case ServiceFormType.data:
+        setState(() => _isLoading = true);
+        try {
+          final response = await http
+              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+
+          if (response.statusCode == 200) {
+            final List<dynamic> jsonResponse = json.decode(response.body);
+            setState(() {
+              _serviceProviders = jsonResponse
+                  .map((data) => ProviderServiceItem.fromJson(data))
+                  .toList();
+            });
+          }
+        } catch (e) {
+          // Handle error
+        } finally {
+          setState(() => _isLoading = false);
+        }
+        break;
+
+      case ServiceFormType.internet:
+        setState(() => _isLoading = true);
+        try {
+          final response = await http
+              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+
+          if (response.statusCode == 200) {
+            final List<dynamic> jsonResponse = json.decode(response.body);
+            setState(() {
+              _serviceProviders = jsonResponse
+                  .map((data) => ProviderServiceItem.fromJson(data))
+                  .toList();
+            });
+          }
+        } catch (e) {
+          // Handle error
+        } finally {
+          setState(() => _isLoading = false);
+        }
+        break;
+      case ServiceFormType.cable:
+        setState(() => _isLoading = true);
+        try {
+          final response = await http
+              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+
+          if (response.statusCode == 200) {
+            final List<dynamic> jsonResponse = json.decode(response.body);
+            setState(() {
+              _serviceProviders = jsonResponse
+                  .map((data) => ProviderServiceItem.fromJson(data))
+                  .toList();
+            });
+          }
+        } catch (e) {
+          // Handle error
+        } finally {
+          setState(() => _isLoading = false);
+        }
+        break;
+
+      case ServiceFormType.electricity:
+        setState(() => _isLoading = true);
+        try {
+          final response = await http
+              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+
+          if (response.statusCode == 200) {
+            final List<dynamic> jsonResponse = json.decode(response.body);
+            setState(() {
+              _serviceProviders = jsonResponse
+                  .map((data) => ProviderServiceItem.fromJson(data))
+                  .toList();
+            });
+          }
+        } catch (e) {
+          // Handle error
+        } finally {
+          setState(() => _isLoading = false);
+        }
+        break;
+
+      case ServiceFormType.airtime:
+        setState(() => _isLoading = true);
+        try {
+          final response = await http
+              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+
+          if (response.statusCode == 200) {
+            final List<dynamic> jsonResponse = json.decode(response.body);
+            setState(() {
+              _serviceProviders = jsonResponse
+                  .map((data) => ProviderServiceItem.fromJson(data))
+                  .toList();
+            });
+          }
+        } catch (e) {
+          // Handle error
+        } finally {
+          setState(() => _isLoading = false);
+        }
+
+        break;
+
+      case ServiceFormType.betting:
         break;
     }
   }
@@ -347,13 +459,17 @@ class _ServicePageState extends State<ServicePage> {
   Future<void> _fetchDataPlans(String providerId) async {
     setState(() => _isLoading = true);
     try {
-      final response =
-          await http.get(Uri.parse('$baseUrl/data/all/$providerId'));
+      final response = await http.get(Uri.parse(
+          '$baseUrl/services/${widget.service_name}/variations/$providerId'));
+
       if (response.statusCode == 200) {
-        final List<dynamic> jsonResponse = json.decode(response.body);
+        final Map<String, dynamic> jsonResponse = json.decode(response.body);
         setState(() {
-          _dataPlans =
-              jsonResponse.map((data) => DataPlan.fromJson(data)).toList();
+          _dataPlans = jsonResponse["content"]["variations"]
+              .map((data) => DataPlan.fromJson(data))
+              .toList();
+
+          _isLoading = false;
         });
       }
     } catch (e) {
@@ -367,14 +483,15 @@ class _ServicePageState extends State<ServicePage> {
     setState(() {
       _isLoading = true;
     });
-
-    final response1 = await http.get(Uri.parse('$baseUrl/cable/$provider'));
+    final response1 = await http.get(Uri.parse(
+        '$baseUrl/services/${widget.service_name}/variations/$provider'));
 
     if (response1.statusCode == 200) {
-      final List<dynamic> jsonResponse = json.decode(response1.body);
+      final Map<String, dynamic> jsonResponse = json.decode(response1.body);
       setState(() {
-        _dataPlans =
-            jsonResponse.map((data) => DataPlan.fromJson(data)).toList();
+        _dataPlans = jsonResponse["content"]["variations"]
+            .map((data) => DataPlan.fromJson(data))
+            .toList();
 
         _isLoading = false;
       });
@@ -389,15 +506,21 @@ class _ServicePageState extends State<ServicePage> {
     });
     final provider = _controllers["service"]!.text;
     String cable_no = _controllers["decoder"]!.text;
-    print("this is the main deal $cable_no $provider");
 
     try {
-      final response = await http
-          .post(Uri.parse('$baseUrl/cable/$provider/verify/$cable_no'));
+      final response = await http.post(
+          Uri.parse(
+              '$baseUrl/services/${widget.service_name}/verify/$provider'),
+          headers: {
+            "Content-Type": "application/json", // Set content type to JSON
+          },
+          body: jsonEncode({
+            "recipient": cable_no,
+          }));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        print(data);
+
         if (data['code'] == '000' && data['content'] != null) {
           final customerName = data['content']['Customer_Name'];
           _controllers["customer"]!.text =
@@ -426,20 +549,21 @@ class _ServicePageState extends State<ServicePage> {
     String meter_no = _controllers["meter"]!.text;
     String type = _controllers["paymentType"]!.text;
 
-    Map<String, String> headers = {
-      'type': type,
-      'provider': providerId,
-    };
-
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/util/elect/verify/$meter_no'),
-        headers: headers,
+        Uri.parse(
+            '$baseUrl/services/${widget.service_name}/verify/$providerId'),
+        headers: {
+          "Content-Type": "application/json", // Set content type to JSON
+        },
+        body: jsonEncode({
+          "recipient": meter_no,
+          "meter_type": type,
+        }),
       );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        print(data);
         if (data['code'] == '000' && data['content'] != null) {
           final customerName = data['content']['Customer_Name'];
           _controllers["customer"]!.text =
@@ -465,9 +589,8 @@ class _ServicePageState extends State<ServicePage> {
       _isLoading = true;
     });
 
-    final response =
-        await http.get(Uri.parse('$baseUrl/internet/$providerName'));
-    print(response);
+    final response = await http.get(Uri.parse(
+        '$baseUrl/services/${widget.service_name}/variations/$providerName'));
 
     if (response.statusCode == 200) {
       final List<dynamic> jsonResponse = json.decode(response.body);
@@ -485,6 +608,12 @@ class _ServicePageState extends State<ServicePage> {
   Future<void> _handleSubmit() async {
     ServiceSummary serviceSummary = ServiceSummary(
         amount: "", recipient: "", service: "", description: "", date: "");
+    PaymentInfo paymentInfo = PaymentInfo(
+        amount: "",
+        recipient: "",
+        phone: "",
+        variation_code: "",
+        subscription_type: "");
     switch (widget.service) {
       case ServiceFormType.data:
         serviceSummary = ServiceSummary(
@@ -493,6 +622,12 @@ class _ServicePageState extends State<ServicePage> {
           service: _controllers["service"]!.text,
           description: _controllers["plan"]!.text,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          variation_code: _controllers["variation"]!.text,
+          recipient: _controllers["phone"]!.text,
         );
         break;
       case ServiceFormType.airtime:
@@ -503,15 +638,30 @@ class _ServicePageState extends State<ServicePage> {
           description: widget.service.name,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          recipient: _controllers["phone"]!.text,
+        );
+
         break;
       case ServiceFormType.cable:
         serviceSummary = serviceSummary = ServiceSummary(
-          recipient: _controllers["phone"]!.text,
+          recipient: _controllers["decoder"]!.text,
           amount: _controllers["amount"]!.text,
           service: _controllers["service"]!.text,
           description: _controllers["plan"]!.text,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          variation_code: _controllers["variation"]!.text,
+          recipient: _controllers["decoder"]!.text,
+          quantity: _controllers["quantity"]?.text ?? "1",
+          subscription_type: _controllers["paymentType"]!.text,
+        );
+
         break;
       case ServiceFormType.electricity:
         serviceSummary = serviceSummary = ServiceSummary(
@@ -520,6 +670,12 @@ class _ServicePageState extends State<ServicePage> {
           service: _controllers["service"]!.text,
           description: "Meter Purchase for ${_controllers["meter"]!.text}",
           date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          variation_code: _controllers["variation"]!.text,
+          recipient: _controllers["phone"]!.text,
         );
         break;
       case ServiceFormType.betting:
@@ -531,6 +687,12 @@ class _ServicePageState extends State<ServicePage> {
           description:
               "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
           date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          variation_code: _controllers["variation"]!.text,
+          recipient: _controllers["phone"]!.text,
         );
         break;
 
@@ -544,15 +706,25 @@ class _ServicePageState extends State<ServicePage> {
               "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          variation_code: _controllers["variation"]!.text,
+          recipient: _controllers["phone"]!.text,
+        );
         break;
     }
 
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => TransactionSummaryPage(
-                summary: serviceSummary,
-              )),
+        builder: (context) => TransactionSummaryPage(
+          summary: serviceSummary,
+          info: paymentInfo,
+          serviceId: _controllers["service"]!.text,
+          serviceType: widget.service_name,
+        ),
+      ),
     );
   }
 

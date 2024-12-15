@@ -86,18 +86,17 @@ class TransactionCell extends StatelessWidget {
         children: [
           Container(
             width:
-                45.0, // Slightly larger than the SVG to create a circle background
-            height: 45.0,
+                40.0, // Slightly larger than the SVG to create a circle background
+            height: 40.0,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.black,
             ),
             child: Center(
               child: ClipOval(
-                child: SvgPicture.asset(
+                child: Image.asset(
                   iconUrl,
-                  width: 25.0,
-                  height: 25.0,
+                  width: 30.0,
+                  height: 30.0,
                   fit: BoxFit.cover,
                   color: Colors.white, // Changed to white for better visibility
                 ),
@@ -133,9 +132,10 @@ class TransactionCell extends StatelessWidget {
               Text(
                 amount,
                 style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
               ),
               SizedBox(height: 4),
               Container(

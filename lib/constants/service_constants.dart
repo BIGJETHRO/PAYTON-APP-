@@ -34,6 +34,24 @@ class ServiceSummary {
   });
 }
 
+class PaymentInfo {
+  String? recipient;
+  final String amount;
+  final String phone;
+  String? variation_code;
+  String? subscription_type;
+  String? quantity;
+
+  PaymentInfo({
+    this.recipient,
+    required this.amount,
+    required this.phone,
+    this.variation_code,
+    this.subscription_type,
+    this.quantity,
+  });
+}
+
 final List<NetworkOption> networkOptions = [
   NetworkOption(imagePath: 'assets/images/mtn.jpg', label: 'MTN', index: "0"),
   NetworkOption(
@@ -283,6 +301,23 @@ List<FormFieldConfig> getCableFormFields(
       readOnly: true,
     ),
     FormFieldConfig(
+      label: "Plan",
+      hintText: "Select Plan",
+      isDropdown: true,
+      readOnly: true,
+      controllerName: "plan",
+      onTap: actions["plan"]?.onTap != null
+          ? () => actions["plan"]!.onTap!(context, [])
+          : null,
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Plan Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
+      readOnly: true,
+    ),
+    FormFieldConfig(
       label: "Decoder Number",
       hintText: "Enter your decoder number",
       validator: validators["decoder"],
@@ -307,23 +342,6 @@ List<FormFieldConfig> getCableFormFields(
           ? () => actions["paymentType"]!.onTap!(context, [])
           : null,
     ),
-    FormFieldConfig(
-      label: "Plan",
-      hintText: "Select Plan",
-      isDropdown: true,
-      readOnly: true,
-      controllerName: "plan",
-      onTap: actions["plan"]?.onTap != null
-          ? () => actions["plan"]!.onTap!(context, [])
-          : null,
-    ),
-    FormFieldConfig(
-      label: "Amount",
-      hintText: "Plan Amount",
-      controllerName: "amount",
-      validator: validators["amount"],
-      readOnly: true,
-    ),
   ];
 }
 
@@ -344,6 +362,17 @@ List<FormFieldConfig> getElectricityFormFields(
       readOnly: true,
     ),
     FormFieldConfig(
+      label: "Payment Type",
+      hintText: "Select Payment Type",
+      validator: validators["paymentType"],
+      controllerName: "paymentType",
+      isDropdown: true,
+      readOnly: true,
+      onTap: actions["paymentType"]?.onTap != null
+          ? () => actions["paymentType"]!.onTap!(context, [])
+          : null,
+    ),
+    FormFieldConfig(
       label: "Meter Number",
       hintText: "Enter your meter number",
       validator: validators["meter"],
@@ -356,17 +385,6 @@ List<FormFieldConfig> getElectricityFormFields(
       validator: validators["customer"],
       controllerName: "customer",
       readOnly: true,
-    ),
-    FormFieldConfig(
-      label: "Payment Type",
-      hintText: "Select Payment Type",
-      validator: validators["paymentType"],
-      controllerName: "paymentType",
-      isDropdown: true,
-      readOnly: true,
-      onTap: actions["paymentType"]?.onTap != null
-          ? () => actions["paymentType"]!.onTap!(context, [])
-          : null,
     ),
     FormFieldConfig(
       label: "Amount",
@@ -533,8 +551,8 @@ class ModalHelper {
                         ),
                         child: Center(
                           child: ClipOval(
-                            child: Image.asset(
-                              option.imagePath,
+                            child: Image.network(
+                              option.image,
                               width: 35.0,
                               height: 35.0,
                               fit: BoxFit.cover,

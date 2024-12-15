@@ -20,13 +20,11 @@ import 'package:payment_app/constants/widgets/button_widget.dart';
 import 'package:payment_app/constants/widgets/text_field_widget.dart';
 import 'package:payment_app/models/paystack/items/paystack_initialize_item.dart';
 import 'package:payment_app/providers/state_notifier_provider/paystack_provider.dart';
-import 'package:payment_app/screens/airtime/airtime_screen.dart';
 import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:payment_app/screens/profile/profile_screen.dart';
 import 'package:payment_app/screens/repayments/repayments_screen.dart';
-import 'package:payment_app/screens/utility/cable_page.dart';
-import 'package:payment_app/screens/utility/data_page.dart';
+
 import 'package:payment_app/screens/utility/service_page.dart';
 import 'package:payment_app/state/paystack/paystack_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -496,6 +494,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               label: 'Airtime',
                               page: ServicePage(
                                 service: ServiceFormType.airtime,
+                                service_name: "airtime",
                               ),
                             ),
                             QuickActionButton(
@@ -508,6 +507,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               label: 'Data',
                               page: ServicePage(
                                 service: ServiceFormType.data,
+                                service_name: "data",
                               ),
                             ),
                             QuickActionButton(
@@ -520,6 +520,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               label: 'Cable',
                               page: ServicePage(
                                 service: ServiceFormType.cable,
+                                service_name: "tv-subscription",
                               ),
                             ),
                             QuickActionButton(
@@ -539,42 +540,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
 
                   //This is for transactions
-                  Container(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            ProjectText(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                              text: "Recent Transactions",
-                              textColor: Colors.black.withOpacity(0.5),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => RepaymentsScreen()),
-                                );
-                              },
-                              child: ProjectText(
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              ProjectText(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w400,
-                                text: "view more",
-                                textColor: basePurple,
+                                text: "Recent Transactions",
+                                textColor: Colors.black.withOpacity(0.5),
                               ),
-                            )
-                          ],
-                        ),
-                        SizedBox(
-                          height: 2.sp,
-                        ),
-                        _buildRecentActivity(),
-                      ],
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) =>
+                                            RepaymentsScreen()),
+                                  );
+                                },
+                                child: ProjectText(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w400,
+                                  text: "view more",
+                                  textColor: basePurple,
+                                ),
+                              )
+                            ],
+                          ),
+                          SizedBox(
+                            height: 2.sp,
+                          ),
+                          _buildRecentActivity(),
+                        ],
+                      ),
                     ),
                   )
                 ],
@@ -597,14 +601,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         currency: "NGN",
         amount: amount1,
         transactionCompleted: () async {
-          print("Transaction Successful");
           var response = await _updaterequest("000", amounter);
           if (response.statusCode == 200) {
             _showSuccessPopup(context, "Wallet TopUp Successful");
           }
         },
         transactionNotCompleted: () async {
-          print("Transaction Not Successful!");
           var response = await _updaterequest("001", amounter);
           if (response.statusCode == 200) {
             _showErrorPopup(context, "Wallet TopUp Unsuccessful");
@@ -704,56 +706,59 @@ class TransactionItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        children: [
-          ClipOval(
-            child: Image.asset(
-              iconUrl,
-              width: 50.0,
-              height: 50.0,
-              fit: BoxFit.cover,
-              color: Theme.of(context).colorScheme.primary,
+      child: Container(
+        height: 40,
+        child: Row(
+          children: [
+            ClipOval(
+              child: Image.asset(
+                iconUrl,
+                width: 50.0,
+                height: 50.0,
+                fit: BoxFit.cover,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
-          ),
-          SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '$date • $time',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  title,
+                  amount,
                   style: TextStyle(fontSize: 16),
                 ),
                 SizedBox(height: 4),
-                Text(
-                  '$date • $time',
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: status == 'Approved' ? Colors.green : Colors.red,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    status,
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                amount,
-                style: TextStyle(fontSize: 16),
-              ),
-              SizedBox(height: 4),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: status == 'Approved' ? Colors.green : Colors.red,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(fontSize: 12),
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -834,7 +839,7 @@ class TransactionList extends StatelessWidget {
                             color: Theme.of(context).colorScheme.secondary,
                             fontSize: 16),
                       ),
-                    TransactionItem(
+                    TransactionCell(
                       iconUrl: transaction.icon_url,
                       title: transaction.title,
                       date: transaction.date,

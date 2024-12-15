@@ -4,15 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
-import 'package:payment_app/screens/airtime/airtime_screen.dart';
-import 'package:payment_app/screens/utility/betting_page.dart';
-import 'package:payment_app/screens/utility/cable_page.dart';
 import 'package:payment_app/screens/utility/coming_page.dart';
-import 'package:payment_app/screens/utility/data_page.dart';
-import 'package:payment_app/screens/utility/internet_page.dart';
 import 'package:payment_app/screens/utility/service_page.dart';
-import 'package:payment_app/screens/utility/ticket_page.dart';
-import 'package:payment_app/screens/utility/utility_page.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 
 class BillsScreen extends StatefulWidget {
@@ -38,6 +31,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
       ServicePage(
         service: ServiceFormType.airtime,
+        service_name: "airtime",
       ),
     ),
     ServiceItem(
@@ -51,6 +45,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
       ServicePage(
         service: ServiceFormType.data,
+        service_name: "data",
       ),
     ),
     ServiceItem(
@@ -64,6 +59,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
       ServicePage(
         service: ServiceFormType.cable,
+        service_name: "tv-subscription",
       ),
     ),
     ServiceItem(
@@ -77,6 +73,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
       ServicePage(
         service: ServiceFormType.electricity,
+        service_name: "electricity-bill",
       ),
     ),
     ServiceItem(
@@ -88,6 +85,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
       ServicePage(
         service: ServiceFormType.internet,
+        service_name: "data",
       ),
     ),
     ServiceItem(
@@ -99,6 +97,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
       ServicePage(
         service: ServiceFormType.betting,
+        service_name: "betting",
       ),
     ),
     ServiceItem(

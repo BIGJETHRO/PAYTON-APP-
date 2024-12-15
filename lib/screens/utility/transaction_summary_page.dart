@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -6,11 +8,55 @@ import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
+import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/screens/bills/bills_screen.dart';
+import 'package:payment_app/screens/home/home_screen.dart';
+import 'package:payment_app/screens/onboarding/signin1.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
 
-class TransactionSummaryPage extends StatelessWidget {
+class TransactionSummaryPage extends StatefulWidget {
   final ServiceSummary summary;
+  final PaymentInfo? info;
+  final String? serviceType;
+  final String? serviceId;
 
-  const TransactionSummaryPage({required this.summary});
+  const TransactionSummaryPage(
+      {required this.summary,
+      required this.info,
+      required this.serviceId,
+      required this.serviceType});
+
+  @override
+  State<TransactionSummaryPage> createState() => _TransactionSummaryPageState();
+}
+
+class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
+  bool _isLoading = false;
+
+  Future<void> _makeRechargeRequest(String phone, String amount) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? email = prefs.getString('email');
+    setState(() {
+      _isLoading = true;
+    });
+    var url = Uri.parse(
+        '$baseUrl/services/${widget.serviceType}/purchase/${widget.serviceId}');
+
+    // Request body (replace with actual data)
+
+    var response = await http.post(url, body: jsonEncode(widget.info));
+    if (response.statusCode == 200) {
+      showSuccessPopup(context, "Transaction Successful");
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => BillsScreen()),
+      );
+    } else {
+      showErrorPopup(context, "Transaction Failed");
+      Navigator.pop(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +98,11 @@ class TransactionSummaryPage extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                 child: Column(
                   children: [
-                    DetailPill("Recipient", summary.recipient),
-                    DetailPill("Service", summary.service),
-                    DetailPill("Description", summary.description),
-                    DetailPill("Date/Time", summary.date),
-                    DetailPill("Amount", summary.amount),
+                    DetailPill("Recipient", widget.summary.recipient),
+                    DetailPill("Service", widget.summary.service),
+                    DetailPill("Description", widget.summary.description),
+                    DetailPill("Date/Time", widget.summary.date),
+                    DetailPill("Amount", "NGN${widget.summary.amount}"),
                     SizedBox(
                       height: 30,
                     ),

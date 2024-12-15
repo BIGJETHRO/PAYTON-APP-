@@ -44,7 +44,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           print("Email: ${result.email}");
           print("Phone: ${result.phone}");
 
-          _showSuccessPopup(context, "Login Successful");
+          showSuccessPopup(context, "Login Successful");
 
           // Registration successful, navigate to the next screen
           Navigator.push(
@@ -125,7 +125,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   child: Column(
                     children: [
                       const SizedBox(height: 16.0),
-
                       TextFormField(
                         controller: _emailController,
                         decoration: InputDecoration(
@@ -285,7 +284,7 @@ void _showErrorPopup(BuildContext context, String message) {
   );
 }
 
-void _showSuccessPopup(BuildContext context, String message) {
+void showSuccessPopup(BuildContext context, String message) {
   showTopSnackBar(
     Overlay.of(context),
     CustomSnackBar.success(
