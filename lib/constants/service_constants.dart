@@ -50,6 +50,31 @@ class PaymentInfo {
     this.subscription_type,
     this.quantity,
   });
+
+  toJson() {
+    Map<String, dynamic> json = {
+      'amount': amount,
+      'phone': phone,
+    };
+
+    if (recipient != null) {
+      json['recipient'] = recipient;
+    }
+
+    if (variation_code != null) {
+      json['variation_code'] = variation_code;
+    }
+
+    if (subscription_type != null) {
+      json['subscription_type'] = subscription_type;
+    }
+
+    if (quantity != null) {
+      json['quantity'] = quantity;
+    }
+
+    return json;
+  }
 }
 
 final List<NetworkOption> networkOptions = [
@@ -187,15 +212,15 @@ class FormFieldConfig {
 final List<NetworkOption> paymentOptions = [
   NetworkOption(
     imagePath: 'assets/images/dstv.png',
-    label: 'Change',
+    label: 'change',
     index: "0",
-    name: "Change",
+    name: "change",
   ),
   NetworkOption(
     imagePath: 'assets/images/gotv.png',
-    label: 'Renewal',
+    label: 'renew',
     index: "1",
-    name: "Renewal",
+    name: "renew",
   ),
 ];
 
@@ -342,6 +367,12 @@ List<FormFieldConfig> getCableFormFields(
           ? () => actions["paymentType"]!.onTap!(context, [])
           : null,
     ),
+    FormFieldConfig(
+      label: "Phone",
+      hintText: "Enter Phone Number",
+      controllerName: "phone",
+      validator: validators["phone"],
+    ),
   ];
 }
 
@@ -391,6 +422,12 @@ List<FormFieldConfig> getElectricityFormFields(
       hintText: "Plan Amount",
       controllerName: "amount",
       validator: validators["amount"],
+    ),
+    FormFieldConfig(
+      label: "Phone",
+      hintText: "Enter Phone Number",
+      controllerName: "phone",
+      validator: validators["phone"],
     ),
   ];
 }

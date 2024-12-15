@@ -63,6 +63,7 @@ class _ServicePageState extends State<ServicePage> {
 
     // Add common fields
     _controllers['service'] = TextEditingController();
+    _controllers['serviceId'] = TextEditingController();
     _controllers['phone'] = TextEditingController();
 
     // Add form-specific fields
@@ -146,8 +147,8 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: _serviceProviders,
               onSelect: (provider) async {
-                _controllers['service']!.text = provider.label;
-                _controllers["variation"]!.text = provider.label;
+                _controllers['service']!.text = provider.name;
+                _controllers['serviceId']!.text = provider.name;
                 await _fetchDataPlans(provider.name);
               },
             );
@@ -176,7 +177,8 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: internetOptions,
               onSelect: (provider) async {
-                _controllers['service']!.text = provider.label;
+                _controllers['service']!.text = provider.name;
+                _controllers['serviceId']!.text = provider.name;
                 _fetchInternetPlans(provider.name);
               },
             );
@@ -206,7 +208,8 @@ class _ServicePageState extends State<ServicePage> {
               context: context,
               data: _serviceProviders,
               onSelect: (provider) async {
-                _controllers['service']!.text = provider.label;
+                _controllers['service']!.text = provider.name;
+                _controllers['serviceId']!.text = provider.name;
               },
             );
           },
@@ -247,7 +250,7 @@ class _ServicePageState extends State<ServicePage> {
               data: _serviceProviders,
               onSelect: (provider) async {
                 _controllers['service']!.text = provider.name;
-
+                _controllers['serviceId']!.text = provider.name;
                 _fetchCablePlans(provider.name);
               },
             );
@@ -264,6 +267,7 @@ class _ServicePageState extends State<ServicePage> {
               onSelect: (provider) async {
                 _controllers['service']!.text = provider.label;
                 _controllers["variation"]!.text = provider.name;
+                _controllers['serviceId']!.text = provider.name;
               },
             );
           },
@@ -290,6 +294,7 @@ class _ServicePageState extends State<ServicePage> {
               data: bettingOptions,
               onSelect: (provider) async {
                 _controllers['service']!.text = provider.label;
+                _controllers['serviceId']!.text = provider.name;
               },
             );
           },
@@ -653,14 +658,23 @@ class _ServicePageState extends State<ServicePage> {
           description: _controllers["plan"]!.text,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
-        paymentInfo = PaymentInfo(
-          amount: _controllers["amount"]!.text,
-          phone: _controllers["phone"]!.text,
-          variation_code: _controllers["variation"]!.text,
-          recipient: _controllers["decoder"]!.text,
-          quantity: _controllers["quantity"]?.text ?? "1",
-          subscription_type: _controllers["paymentType"]!.text,
-        );
+        if (_controllers["paymentType"]!.text == "renew") {
+          paymentInfo = PaymentInfo(
+            amount: _controllers["amount"]!.text,
+            phone: _controllers["phone"]!.text,
+            recipient: _controllers["decoder"]!.text,
+            subscription_type: _controllers["paymentType"]!.text,
+          );
+        } else {
+          paymentInfo = PaymentInfo(
+            amount: _controllers["amount"]!.text,
+            phone: _controllers["phone"]!.text,
+            variation_code: _controllers["variation"]!.text,
+            recipient: _controllers["decoder"]!.text,
+            quantity: _controllers["quantity"]?.text ?? "1",
+            subscription_type: _controllers["paymentType"]!.text,
+          );
+        }
 
         break;
       case ServiceFormType.electricity:
@@ -674,8 +688,8 @@ class _ServicePageState extends State<ServicePage> {
         paymentInfo = PaymentInfo(
           amount: _controllers["amount"]!.text,
           phone: _controllers["phone"]!.text,
-          variation_code: _controllers["variation"]!.text,
-          recipient: _controllers["phone"]!.text,
+          variation_code: _controllers["paymentType"]!.text.toLowerCase(),
+          recipient: _controllers["meter"]!.text,
         );
         break;
       case ServiceFormType.betting:
@@ -721,7 +735,7 @@ class _ServicePageState extends State<ServicePage> {
         builder: (context) => TransactionSummaryPage(
           summary: serviceSummary,
           info: paymentInfo,
-          serviceId: _controllers["service"]!.text,
+          serviceId: _controllers["serviceId"]!.text,
           serviceType: widget.service_name,
         ),
       ),

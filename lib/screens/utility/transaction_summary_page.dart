@@ -12,12 +12,14 @@ import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/home/home_screen.dart';
 import 'package:payment_app/screens/onboarding/signin1.dart';
+import 'package:payment_app/screens/utility/receipt_page.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
 class TransactionSummaryPage extends StatefulWidget {
   final ServiceSummary summary;
-  final PaymentInfo? info;
+  final PaymentInfo info;
   final String? serviceType;
   final String? serviceId;
 
@@ -34,7 +36,7 @@ class TransactionSummaryPage extends StatefulWidget {
 class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
   bool _isLoading = false;
 
-  Future<void> _makeRechargeRequest(String phone, String amount) async {
+  Future<void> _makeRechargeRequest() async {
     final prefs = await SharedPreferences.getInstance();
     String? email = prefs.getString('email');
     setState(() {
@@ -44,13 +46,23 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
         '$baseUrl/services/${widget.serviceType}/purchase/${widget.serviceId}');
 
     // Request body (replace with actual data)
-
-    var response = await http.post(url, body: jsonEncode(widget.info));
+    print(jsonEncode(widget.info.toJson()));
+    var response = await http.post(url,
+        headers: {
+          "Content-Type": "application/json", // Set content type to JSON
+        },
+        body: jsonEncode(widget.info.toJson()));
+    setState(() {
+      _isLoading = false;
+    });
     if (response.statusCode == 200) {
       showSuccessPopup(context, "Transaction Successful");
-      Navigator.push(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => BillsScreen()),
+        MaterialPageRoute(
+          builder: (context) => BillsScreen(),
+        ),
+        (Route<dynamic> route) => false,
       );
     } else {
       showErrorPopup(context, "Transaction Failed");
@@ -120,7 +132,7 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
                       height: 30,
                     ),
                     ElevatedButton(
-                      onPressed: () => print(""),
+                      onPressed: () => _makeRechargeRequest(),
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
                         backgroundColor: Theme.of(context).colorScheme.surface,
