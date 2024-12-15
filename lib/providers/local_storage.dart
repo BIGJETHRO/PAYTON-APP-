@@ -14,6 +14,16 @@ Future<void> saveLoginData(
   await prefs.setString('user', userJson);
 }
 
+Future<void> saveUserData(Map<String, dynamic> userDetails) async {
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+
+  // Save token
+
+  // Save user details as JSON string
+  String userJson = jsonEncode(userDetails);
+  await prefs.setString('user', userJson);
+}
+
 // Function to retrieve token and user details
 Future<Map<String, dynamic>?> getLoginData() async {
   final SharedPreferences prefs = await SharedPreferences.getInstance();

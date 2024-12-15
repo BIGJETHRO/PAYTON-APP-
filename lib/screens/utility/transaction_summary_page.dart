@@ -11,12 +11,26 @@ import 'package:payment_app/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/core/util/network_util.dart';
+import 'package:payment_app/providers/local_storage.dart';
 import 'package:payment_app/screens/home/home_screen.dart';
+import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:payment_app/screens/onboarding/signin1.dart';
 import 'package:payment_app/screens/utility/receipt_page.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
+Future<Map<String, dynamic>?> fetchUpdatedUserDetails() async {
+  try {
+    final response = await HttpUtil(baseUrl).get("/user");
+
+    if (response.statusCode == 200) {
+      final responseBody = jsonDecode(response.body);
+      return responseBody["user"];
+    }
+    return null;
+  } catch (e) {
+    print('Error fetching updated user details: $e');
+    return null;
+  }
+}
 
 class TransactionSummaryPage extends ConsumerStatefulWidget {
   final ServiceSummary summary;
@@ -61,6 +75,16 @@ class _TransactionSummaryPageState
         // Parse response body into RechargeResponse model
         final responseData = jsonDecode(response.body);
         print('Response JSON: $responseData');
+
+        final updatedUser = await fetchUpdatedUserDetails();
+        if (updatedUser != null) {
+          // Update the user provider
+          ref.read(userDetailsProvider.notifier).state =
+              UserDet.fromJson(updatedUser);
+
+          // Also update stored user data
+          saveUserData(updatedUser);
+        }
 
         final rechargeResponse = RechargeResponse.fromJson(responseData);
 
