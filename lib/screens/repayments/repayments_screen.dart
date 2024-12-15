@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:lottie/lottie.dart';
 import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/core/util/network_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RepaymentsScreen extends StatefulWidget {
@@ -93,13 +94,23 @@ class TransactionCell extends StatelessWidget {
             ),
             child: Center(
               child: ClipOval(
-                child: Image.asset(
-                  iconUrl,
-                  width: 30.0,
-                  height: 30.0,
-                  fit: BoxFit.cover,
-                  color: Colors.white, // Changed to white for better visibility
-                ),
+                child: iconUrl.endsWith('.svg')
+                    ? SvgPicture.asset(
+                        '$iconUrl',
+                        width: 30.0,
+                        height: 30.0,
+                        fit: BoxFit.cover,
+                        color: Colors
+                            .white, // Changed to white for better visibility
+                      )
+                    : Image.asset(
+                        iconUrl,
+                        width: 30.0,
+                        height: 30.0,
+                        fit: BoxFit.cover,
+                        color: Colors
+                            .white, // Changed to white for better visibility
+                      ),
               ),
             ),
           ),
@@ -160,12 +171,7 @@ class TransactionList extends StatelessWidget {
   late SharedPreferences prefs;
 
   Future<List<Transaction>> fetchTransactions() async {
-    prefs = await SharedPreferences.getInstance();
-    String? email = prefs.getString('email');
-    print(email);
-
-    final response =
-        await http.get(Uri.parse('$baseUrl/user/transactions/$email'));
+    final response = await HttpUtil(baseUrl).get('/user/transactions');
 
     if (response.statusCode == 200) {
       print(response.body);

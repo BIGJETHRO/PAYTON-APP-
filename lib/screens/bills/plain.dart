@@ -3,9 +3,10 @@ import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/core/util/network_util.dart';
 
 Future<Map<String, dynamic>> fetchData(String url) async {
-  final response = await http.get(Uri.parse(url));
+  final response = await HttpUtil(baseUrl).get(url);
 
   if (response.statusCode == 200) {
     final jsonData = jsonDecode(response.body) as Map<String, dynamic>;

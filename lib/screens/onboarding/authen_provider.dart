@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/providers/local_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserData {
@@ -113,7 +114,6 @@ class AuthProvider with ChangeNotifier {
   // Function to sign in an existing user
   Future<dynamic> signInUser(
       String email, String password, WidgetRef ref) async {
-
     final response = await http.post(
       Uri.parse('$baseUrl/auth/user/signin'),
       headers: {
@@ -124,26 +124,16 @@ class AuthProvider with ChangeNotifier {
         'password': password,
       }),
     );
-print(response);
+
     final responseBody = jsonDecode(response.body);
 
     if (response.statusCode == 200) {
-      var prefs = await SharedPreferences.getInstance();
+      saveLoginData(responseBody["token"], responseBody["user"]);
 
-      // Saving a string value
-      prefs.setString('email', email);
-      prefs.setString('password', password);
-      // Parse userData from API response
-
-      final User = UserDet.fromJson(responseBody['userData']);
+      final User = UserDet.fromJson(responseBody['user']);
 
       // Store the user data in the provider
       ref.read(userPro.notifier).state = User;
-
-      // Print userData for debugging
-      // print(
-      //     'User Data: ${User.fullname}, ${User.email}, ${User.phone}, ${User.wallet}');
-      print(User);
 
       return User;
     } else {

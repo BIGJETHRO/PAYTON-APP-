@@ -97,7 +97,7 @@ class RecieptPage extends StatelessWidget {
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => HomeScreen(null),
+                            builder: (context) => HomeScreen(),
                           ),
                           (Route<dynamic> route) => false,
                         )

@@ -18,6 +18,7 @@ import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/constants/widgets/app_loading.dart';
 import 'package:payment_app/constants/widgets/button_widget.dart';
 import 'package:payment_app/constants/widgets/text_field_widget.dart';
+import 'package:payment_app/core/util/network_util.dart';
 import 'package:payment_app/models/paystack/items/paystack_initialize_item.dart';
 import 'package:payment_app/providers/state_notifier_provider/paystack_provider.dart';
 import 'package:payment_app/screens/bills/bills_screen.dart';
@@ -35,10 +36,25 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../constants/decorators.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
-  final dynamic result;
+final userDetailsProvider = StateProvider<UserDet?>((ref) => null);
 
-  const HomeScreen(this.result, {super.key});
+// Add this function to load user data on app startup
+Future<UserDet?> loadUserData() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final userData = prefs.getString('user');
+    if (userData != null) {
+      return UserDet.fromJson(jsonDecode(userData));
+    }
+    return null;
+  } catch (e) {
+    print('Error loading user data: $e');
+    return null;
+  }
+}
+
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -50,6 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _loadUserDetails();
 
     // Listen for deep link changes
     _sub = uriLinkStream.listen((Uri? uri) {
@@ -58,6 +75,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Navigator.pushNamed(context, '/homepage1');
       }
     });
+  }
+
+  Future<void> _loadUserDetails() async {
+    final userData = await loadUserData();
+    if (userData != null) {
+      ref.read(userDetailsProvider.notifier).state = userData;
+    }
   }
 
   @override
@@ -71,19 +95,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<http.Response> _updaterequest(String status, String amount) async {
     prefs = await SharedPreferences.getInstance();
-    String? email = prefs.getString('email');
 
     setState(() {
       _isLoading = true;
     });
-    var url = Uri.parse('$baseUrl/user/wallet/topup/$status');
-    Map<String, String> headers = {
-      'amount': amount,
-      'email': email!,
-    };
-    // Request body (replace with actual data)
 
-    var response = await http.post(url, headers: headers);
+    var response = await HttpUtil(baseUrl)
+        .post("/user/wallet/topup", {"amount": "$amount", "status": status});
     setState(() {
       _isLoading = true;
     });
@@ -129,32 +147,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final paystackState = ref.watch(payStackNotifierProvider);
 
-    // if (paystackState is PaystackSuccessState) {
-    //   WidgetsBinding.instance.addPostFrameCallback((_) {
-    //     AppSnackbar errorToast = AppSnackbar(context);
-    //     errorToast.showToast(text: "Transaction Initialized");
-    //     ref.read(loginNotifierProvider.notifier).resetState();
-    //     nextScreen(context, RepaymentsScreen());
-    //   });
-    // } else if (paystackState is PaystackFailureState) {
-    //   WidgetsBinding.instance.addPostFrameCallback((_) {
-    //     ref.read(loginNotifierProvider.notifier).resetState();
-    //     AppSnackbar errorToast = AppSnackbar(context, isError: true);
-    //     errorToast.showToast(
-    //       text: paystackState.failure.message,
-    //     );
-    //   });
-    // }
-
     @override
     Widget build(BuildContext context) {
       return MaterialApp(
         routes: {
-          '/homepage': (context) => HomeScreen(null),
+          '/homepage': (context) => HomeScreen(),
         },
-        home: HomeScreen(null),
+        home: HomeScreen(),
       );
     }
+
+    final userDetails = ref.watch(userDetailsProvider);
+    print(userDetails);
 
     return WillPopScope(
       onWillPop: () async {
@@ -186,11 +190,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Container(
                               child: GestureDetector(
                                 onTap: () {
-                                  Navigator.push(
+                                  if (userDetails != null) {
+                                    Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                          builder: (context) =>
-                                              ProfileScreen(widget.result)));
+                                        builder: (context) =>
+                                            ProfileScreen(userDetails),
+                                      ),
+                                    );
+                                  }
                                 },
                               ),
                               width: 33.sp,
@@ -209,10 +217,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if (widget.result != null)
+                                if (userDetails != null)
                                   ProjectText(
                                     text:
-                                        "Hi, ${widget.result.fullname.split(" ")[0]}",
+                                        "Hi, ${userDetails.fullname.split(" ")[0]}",
                                     fontSize: 15.sp,
                                     textColor: Colors.black,
                                     fontWeight: FontWeight.w500,
@@ -260,7 +268,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               SizedBox(
                                 height: 10.sp,
                               ),
-                              if (widget.result != null)
+                              if (userDetails != null)
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -274,7 +282,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           "NGN",
                                           textAlign: TextAlign.end,
                                           style: GoogleFonts.instrumentSans(
-                                              fontSize: 20.sp,
+                                              fontSize: 18.sp,
                                               letterSpacing: 0.3,
                                               fontStyle: FontStyle.normal,
                                               color: Colors.black
@@ -284,10 +292,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           width: 5,
                                         ),
                                         ProjectText(
-                                          fontSize: 36.sp,
+                                          fontSize: 26.sp,
                                           text: _isBalanceHidden
                                               ? "****"
-                                              : "${widget.result.wallet}",
+                                              : "${userDetails.wallet}",
                                           fontWeight: FontWeight.w800,
                                           textColor: faintPurpleColor,
                                         ),
@@ -393,7 +401,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                               GestureDetector(
                                                 onTap: () => {
                                                   _paystackCard(
-                                                      amountController.text),
+                                                      amountController.text,
+                                                      userDetails!.email),
                                                 },
                                                 child: ButtonWidget(
                                                   buttonColor: Theme.of(context)
@@ -588,14 +597,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Future<void> _paystackCard(String amounter) async {
+  Future<void> _paystackCard(String amounter, String email) async {
     double amount1 = double.parse(amounter);
     final uniqueTransRef = PayWithPayStack().generateUuidV4();
 
     PayWithPayStack().now(
         context: context,
         secretKey: "sk_live_3cd3017c641164b1a5e2b5d816dc5a23da8f6a62",
-        customerEmail: "${widget.result.email}",
+        customerEmail: "${email}",
         reference: uniqueTransRef,
         callbackUrl: "https://jitssolutions.com/zain.html",
         currency: "NGN",
@@ -771,10 +780,8 @@ class TransactionList extends StatelessWidget {
 
   Future<List<Transaction>> fetchTransactions() async {
     prefs = await SharedPreferences.getInstance();
-    String? email = prefs.getString('email');
 
-    final response =
-        await http.get(Uri.parse('$baseUrl/user/transactions/$email'));
+    final response = await HttpUtil(baseUrl).get("/user/transactions");
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body);

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/core/util/network_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
@@ -87,10 +88,8 @@ class TransactionTiles extends StatelessWidget {
 
   Future<List<Transaction>> fetchTransactions() async {
     prefs = await SharedPreferences.getInstance();
-    String? email = prefs.getString('email');
 
-    final response =
-        await http.get(Uri.parse('$baseUrl/user/transactions/$email'));
+    final response = await HttpUtil(baseUrl).get('/user/transactions');
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body);

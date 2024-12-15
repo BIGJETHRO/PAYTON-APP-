@@ -11,6 +11,7 @@ import 'package:payment_app/constants/url_constants.dart';
 
 import 'package:payment_app/constants/widgets/form_input.dart';
 import 'package:payment_app/core/util/date_util.dart';
+import 'package:payment_app/core/util/network_util.dart';
 import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/utility/data_class.dart';
 import 'package:payment_app/screens/utility/service_item.dart';
@@ -354,8 +355,8 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.data:
         setState(() => _isLoading = true);
         try {
-          final response = await http
-              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+          final response =
+              await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
           if (response.statusCode == 200) {
             final List<dynamic> jsonResponse = json.decode(response.body);
@@ -375,8 +376,8 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.internet:
         setState(() => _isLoading = true);
         try {
-          final response = await http
-              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+          final response =
+              await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
           if (response.statusCode == 200) {
             final List<dynamic> jsonResponse = json.decode(response.body);
@@ -395,8 +396,10 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.cable:
         setState(() => _isLoading = true);
         try {
-          final response = await http
-              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+          final response =
+              await HttpUtil(baseUrl).get('/services/${widget.service_name}');
+
+          print(response);
 
           if (response.statusCode == 200) {
             final List<dynamic> jsonResponse = json.decode(response.body);
@@ -405,8 +408,11 @@ class _ServicePageState extends State<ServicePage> {
                   .map((data) => ProviderServiceItem.fromJson(data))
                   .toList();
             });
+          } else {
+            print("wrong status code:  ${response.body}");
           }
         } catch (e) {
+          print("This is an error");
           // Handle error
         } finally {
           setState(() => _isLoading = false);
@@ -416,8 +422,8 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.electricity:
         setState(() => _isLoading = true);
         try {
-          final response = await http
-              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+          final response =
+              await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
           if (response.statusCode == 200) {
             final List<dynamic> jsonResponse = json.decode(response.body);
@@ -437,8 +443,8 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.airtime:
         setState(() => _isLoading = true);
         try {
-          final response = await http
-              .get(Uri.parse('$baseUrl/services/${widget.service_name}'));
+          final response =
+              await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
           if (response.statusCode == 200) {
             final List<dynamic> jsonResponse = json.decode(response.body);
@@ -464,8 +470,8 @@ class _ServicePageState extends State<ServicePage> {
   Future<void> _fetchDataPlans(String providerId) async {
     setState(() => _isLoading = true);
     try {
-      final response = await http.get(Uri.parse(
-          '$baseUrl/services/${widget.service_name}/variations/$providerId'));
+      final response = await HttpUtil(baseUrl)
+          .get('/services/${widget.service_name}/variations/$providerId');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> jsonResponse = json.decode(response.body);
@@ -488,8 +494,9 @@ class _ServicePageState extends State<ServicePage> {
     setState(() {
       _isLoading = true;
     });
-    final response1 = await http.get(Uri.parse(
-        '$baseUrl/services/${widget.service_name}/variations/$provider'));
+
+    final response1 = await HttpUtil(baseUrl)
+        .get('services/${widget.service_name}/variations/$provider');
 
     if (response1.statusCode == 200) {
       final Map<String, dynamic> jsonResponse = json.decode(response1.body);
@@ -513,15 +520,10 @@ class _ServicePageState extends State<ServicePage> {
     String cable_no = _controllers["decoder"]!.text;
 
     try {
-      final response = await http.post(
-          Uri.parse(
-              '$baseUrl/services/${widget.service_name}/verify/$provider'),
-          headers: {
-            "Content-Type": "application/json", // Set content type to JSON
-          },
-          body: jsonEncode({
-            "recipient": cable_no,
-          }));
+      final response = await HttpUtil(baseUrl)
+          .post("/services/${widget.service_name}/verify/$provider", {
+        "recipient": cable_no,
+      });
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -555,16 +557,12 @@ class _ServicePageState extends State<ServicePage> {
     String type = _controllers["paymentType"]!.text;
 
     try {
-      final response = await http.post(
-        Uri.parse(
-            '$baseUrl/services/${widget.service_name}/verify/$providerId'),
-        headers: {
-          "Content-Type": "application/json", // Set content type to JSON
-        },
-        body: jsonEncode({
+      final response = await HttpUtil(baseUrl).post(
+        '/services/${widget.service_name}/verify/$providerId',
+        {
           "recipient": meter_no,
           "meter_type": type,
-        }),
+        },
       );
 
       if (response.statusCode == 200) {
@@ -594,8 +592,8 @@ class _ServicePageState extends State<ServicePage> {
       _isLoading = true;
     });
 
-    final response = await http.get(Uri.parse(
-        '$baseUrl/services/${widget.service_name}/variations/$providerName'));
+    final response = await HttpUtil(baseUrl)
+        .get("/services/${widget.service_name}/variations/$providerName");
 
     if (response.statusCode == 200) {
       final List<dynamic> jsonResponse = json.decode(response.body);

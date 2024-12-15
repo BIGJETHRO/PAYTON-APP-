@@ -37,7 +37,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         final result = await ref
             .read(authProvider.notifier)
             .signInUser(_emailController.text, _passwordController.text, ref);
-        print(result);
+
         if (result is UserDet) {
           // Print user's fullname, email, and phone
           print("Full Name: ${result.fullname}");

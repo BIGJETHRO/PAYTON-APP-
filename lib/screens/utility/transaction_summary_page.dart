@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payment_app/constants/color_constants.dart';
@@ -9,13 +10,15 @@ import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/core/util/network_util.dart';
+import 'package:payment_app/screens/home/home_screen.dart';
 import 'package:payment_app/screens/onboarding/signin1.dart';
 import 'package:payment_app/screens/utility/receipt_page.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 
-class TransactionSummaryPage extends StatefulWidget {
+class TransactionSummaryPage extends ConsumerStatefulWidget {
   final ServiceSummary summary;
   final PaymentInfo info;
   final String? serviceType;
@@ -28,42 +31,37 @@ class TransactionSummaryPage extends StatefulWidget {
       required this.serviceType});
 
   @override
-  State<TransactionSummaryPage> createState() => _TransactionSummaryPageState();
+  ConsumerState<TransactionSummaryPage> createState() =>
+      _TransactionSummaryPageState();
 }
 
-class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
+class _TransactionSummaryPageState
+    extends ConsumerState<TransactionSummaryPage> {
   bool _isLoading = false;
 
   Future<void> _makeRechargeRequest() async {
-    final prefs = await SharedPreferences.getInstance();
-    String? email = prefs.getString('email');
-
     setState(() {
       _isLoading = true;
     });
 
-    var url = Uri.parse(
-        '$baseUrl/services/${widget.serviceType}/purchase/${widget.serviceId}');
-    print(url);
-
     try {
-      print(widget.info.toJson());
-      var response = await http.post(
-        url,
-        headers: {
-          "Content-Type": "application/json", // Set content type to JSON
-        },
-        body: jsonEncode(widget.info.toJson()),
+      print('Request data: ${widget.info.toJson()}');
+
+      var response = await HttpUtil(baseUrl).post(
+        '/services/${widget.serviceType}/purchase/${widget.serviceId}',
+        widget.info.toJson(),
       );
 
       setState(() {
         _isLoading = false;
       });
 
+      // Check if the statusCode indicates success
       if (response.statusCode == 200) {
         // Parse response body into RechargeResponse model
         final responseData = jsonDecode(response.body);
-        print(responseData);
+        print('Response JSON: $responseData');
+
         final rechargeResponse = RechargeResponse.fromJson(responseData);
 
         // Pass the response to the next phase
@@ -79,6 +77,10 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
           (Route<dynamic> route) => false,
         );
       } else {
+        // Log the full response when transaction fails
+        print('Transaction failed with status code: ${response.statusCode}');
+        print('Response body: ${response.body}');
+
         showErrorPopup(context, "Transaction Failed");
         Navigator.pop(context);
       }
@@ -86,6 +88,10 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
       setState(() {
         _isLoading = false;
       });
+
+      // Log the error to understand what went wrong
+      print('Error during recharge request: $e');
+
       showErrorPopup(context, "An error occurred: $e");
       Navigator.pop(context);
     }
@@ -93,6 +99,8 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final userDetails = ref.watch(userDetailsProvider);
+    print(userDetails);
     return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -148,7 +156,7 @@ class _TransactionSummaryPageState extends State<TransactionSummaryPage> {
                     SizedBox(
                       height: 30,
                     ),
-                    AmountPill("Wallet balance", "NGN3,000"),
+                    AmountPill("Wallet balance", "NGN${userDetails!.wallet}"),
                     SizedBox(
                       height: 30,
                     ),

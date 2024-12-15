@@ -8,6 +8,7 @@ import 'package:lottie/lottie.dart';
 import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/text_constants.dart';
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/core/util/network_util.dart';
 import 'package:payment_app/models/authentication/items/user_details.dart';
 import 'package:payment_app/models/paystack/items/paystack_initialize_item.dart';
 import 'package:payment_app/providers/state_notifier_provider/auth_provider.dart';
@@ -321,10 +322,8 @@ class TransactionList extends StatelessWidget {
 
   Future<List<Transaction>> fetchTransactions() async {
     prefs = await SharedPreferences.getInstance();
-    String? email = prefs.getString('email');
 
-    final response =
-        await http.get(Uri.parse('$baseUrl/user/wallet/transactions/$email'));
+    final response = await HttpUtil(baseUrl).get('/user/wallet/transactions');
 
     if (response.statusCode == 200) {
       List<dynamic> data = json.decode(response.body);

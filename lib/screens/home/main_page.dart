@@ -41,14 +41,7 @@ class _MainPageState extends ConsumerState<MainPage> {
     super.initState();
     currentIndex = widget.pageIndex;
 
-    pages = [
-      HomeScreen(widget.result),
-      const BillsScreen(),
-      ProfileScreen(widget.result)
-
-      // const UtilityPage(),
-      // const PinPage(),
-    ];
+    pages = [HomeScreen(), const BillsScreen(), ProfileScreen(widget.result)];
 
     WidgetsBinding.instance.addPostFrameCallback(
       (timeStamp) {
