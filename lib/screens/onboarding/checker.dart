@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:payment_app/screens/onboarding/landing.dart';
-import 'package:payment_app/screens/onboarding/signin1.dart';
+import 'package:payment_app/screens/onboarding/signin.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Pinner extends StatefulWidget {

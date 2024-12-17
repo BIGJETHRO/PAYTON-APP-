@@ -6,7 +6,7 @@ import 'package:payment_app/core/api_calls/api_call.dart';
 // import 'package:payment_app/core/api_calls/api_calls.dart';
 import 'package:payment_app/core/failures/failures.dart';
 import 'package:payment_app/core/network/network_info.dart';
-import 'package:payment_app/screens/onboarding/signin1.dart';
+import 'package:payment_app/screens/onboarding/signin.dart';
 import 'package:payment_app/services/navigator.dart';
 
 ///this service runner is used to shorten the repository code.

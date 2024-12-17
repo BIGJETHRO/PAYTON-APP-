@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HelpSupportPage extends StatelessWidget {
@@ -22,38 +24,32 @@ class HelpSupportPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: AppBar(
-          flexibleSpace: ClipRRect(
-            //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color.fromARGB(255, 114, 47, 55),
-                image: DecorationImage(
-                  image: AssetImage(
-                      'assets/background.png'), // Add your background image here
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20.0),
-                  child: Text(
-                    'Help & Support',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          "Help & Support",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
         ),
       ),
       body: SingleChildScrollView(
@@ -90,13 +86,13 @@ class HelpSupportPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _buildSocialMediaTile(
-                          'assets/images/instagram.jpg', // Replace with your Instagram icon asset
+                          'assets/images/instagram.svg', // Replace with your Instagram icon asset
                           'Instagram',
                           instagramUrl,
                           '@payton',
                         ),
                         _buildSocialMediaTile(
-                          'assets/images/facebook.png', // Replace with your Facebook icon asset
+                          'assets/images/facebook.svg', // Replace with your Facebook icon asset
                           'Facebook',
                           facebookUrl,
                           '@payton',
@@ -107,13 +103,13 @@ class HelpSupportPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _buildSocialMediaTile(
-                          'assets/images/whatsapp.jpg', // Replace with your Facebook icon asset
+                          'assets/images/whatsapp.svg', // Replace with your Facebook icon asset
                           'Whatsapp',
                           whatsappUrl,
                           '@payton',
                         ),
                         _buildSocialMediaTile(
-                          'assets/images/twitter.jpg', // Replace with your Twitter icon asset
+                          'assets/images/x.svg', // Replace with your Twitter icon asset
                           'Twitter',
                           twitterUrl,
                           '@payton',
@@ -139,11 +135,10 @@ class HelpSupportPage extends StatelessWidget {
         padding: EdgeInsets.all(40.0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: Color.fromARGB(255, 175, 184, 187),
         ),
         child: Column(
           children: [
-            Image.asset(
+            SvgPicture.asset(
               iconPath,
               height: 45,
             ),

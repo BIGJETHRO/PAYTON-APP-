@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,12 +11,9 @@ import 'package:payment_app/constants/url_constants.dart';
 import 'package:payment_app/constants/widgets/form_input.dart';
 import 'package:payment_app/core/util/date_util.dart';
 import 'package:payment_app/core/util/network_util.dart';
-import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/utility/data_class.dart';
 import 'package:payment_app/screens/utility/service_item.dart';
 import 'package:payment_app/screens/utility/transaction_summary_page.dart';
-
-import 'package:http/http.dart' as http;
 
 class FormFieldAction {
   final Future<void> Function(BuildContext context, List<dynamic> data)? onTap;
@@ -106,6 +102,12 @@ class _ServicePageState extends State<ServicePage> {
         _controllers['amount'] = TextEditingController();
         _controllers["customer"] = TextEditingController();
         _controllers['variation'] = TextEditingController();
+        break;
+      case ServiceFormType.transfer:
+        _controllers['amount'] = TextEditingController();
+        _controllers["tag"] = TextEditingController();
+        _controllers["customer"] = TextEditingController();
+        _controllers["customerId"] = TextEditingController();
         break;
     }
   }
@@ -301,6 +303,9 @@ class _ServicePageState extends State<ServicePage> {
           },
         );
         break;
+
+      case ServiceFormType.transfer:
+        break;
     }
   }
 
@@ -346,6 +351,19 @@ class _ServicePageState extends State<ServicePage> {
 
           if (_controllers["account"]!.text.length == 10) {}
         };
+        break;
+
+      case ServiceFormType.transfer:
+        _changes['tag'] = (value) async {
+          setState(() {
+            _controllers['tag']!.text = value;
+          });
+
+          if (_controllers["tag"]!.text.length > 7) {
+            _fetchCustomerDetails(_controllers["tag"]!.text);
+          }
+        };
+
         break;
     }
   }
@@ -464,6 +482,9 @@ class _ServicePageState extends State<ServicePage> {
 
       case ServiceFormType.betting:
         break;
+
+      case ServiceFormType.transfer:
+        break;
     }
   }
 
@@ -578,6 +599,33 @@ class _ServicePageState extends State<ServicePage> {
         _controllers["customer"]!.text = 'Error fetching data';
       }
     } catch (e) {
+      _controllers["customer"]!.text = 'Error: $e';
+      //_showErrorPopup(context, 'Error: $e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _fetchCustomerDetails(String providerId) async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final response = await HttpUtil(baseUrl).get('/verify-user/$providerId');
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        print(data);
+        _controllers["customerId"]!.text = data["ID"].toString();
+        _controllers["customer"]!.text = data["FName"];
+      } else {
+        _controllers["customer"]!.text = 'Error fetching data';
+      }
+    } catch (e) {
+      print(e);
       _controllers["customer"]!.text = 'Error: $e';
       //_showErrorPopup(context, 'Error: $e');
     } finally {
@@ -725,6 +773,21 @@ class _ServicePageState extends State<ServicePage> {
           recipient: _controllers["phone"]!.text,
         );
         break;
+
+      case ServiceFormType.transfer:
+        serviceSummary = ServiceSummary(
+          recipient: _controllers["customer"]!.text,
+          amount: _controllers["amount"]!.text,
+          description: "Transfer To ${_controllers["tag"]!.text}",
+          service: widget.service.name,
+          date: DateTimeUtils.getCurrentFormattedDateTime(),
+        );
+        paymentInfo = PaymentInfo(
+          amount: _controllers["amount"]!.text,
+          phone: _controllers["phone"]!.text,
+          recipient: _controllers["customerId"]!.text,
+        );
+        break;
     }
 
     Navigator.push(
@@ -775,6 +838,14 @@ class _ServicePageState extends State<ServicePage> {
           actions: _actions,
           context: context,
           changes: _changes,
+        );
+
+      case ServiceFormType.transfer:
+        return getTransferFormDetails(
+          context: context,
+          validators: _validators,
+          changes: _changes,
+          actions: _actions,
         );
     }
   }

@@ -6,6 +6,7 @@ import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:payment_app/screens/home/home_screen.dart';
+import 'package:payment_app/screens/home/main_page.dart';
 
 class RecieptPage extends StatelessWidget {
   final RechargeResponse transaction;
@@ -97,7 +98,7 @@ class RecieptPage extends StatelessWidget {
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => HomeScreen(),
+                            builder: (context) => MainPage(),
                           ),
                           (Route<dynamic> route) => false,
                         )

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:payment_app/constants/color_constants.dart';
+import 'package:payment_app/constants/nav_constants.dart';
+import 'package:payment_app/constants/service_constants.dart';
 import 'package:payment_app/core/api_calls/api_call.dart';
 import 'package:payment_app/screens/bills/bills_screen.dart';
 import 'package:payment_app/screens/home/home_screen.dart';
 import 'package:payment_app/screens/profile/profile_screen.dart';
 import 'package:payment_app/screens/repayments/repayments_screen.dart';
+import 'package:payment_app/screens/utility/service_page.dart';
 
 class MainPage extends ConsumerStatefulWidget {
   final int pageIndex;
-  final dynamic result;
 
-  const MainPage(
-    this.result, {
+  const MainPage({
     this.pageIndex = 0,
     Key? key,
   }) : super(key: key);
@@ -24,16 +26,127 @@ class MainPage extends ConsumerStatefulWidget {
 
 class _MainPageState extends ConsumerState<MainPage> {
   dynamic result;
+
   static const BillsScreen _billsScreen = BillsScreen();
   static const RepaymentsScreen _repaymentsScreen = RepaymentsScreen();
 
-  List<Widget> pages = [];
+  late List<Widget> pages;
   int currentIndex = 0;
 
   void onTap(int index) {
-    setState(() {
-      currentIndex = index;
-    });
+    if (index == 1) {
+      _showBottomDrawer();
+    } else {
+      setState(() {
+        currentIndex = index;
+      });
+    }
+  }
+
+  void _showBottomDrawer() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      backgroundColor: Colors.white,
+      builder: (BuildContext context) {
+        return SizedBox(
+          height: 150, // Appropriate height for the bottom drawer
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      nextScreen(
+                          context,
+                          ServicePage(
+                            service: ServiceFormType.transfer,
+                            service_name: "transfer",
+                          ));
+                    },
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: faintPurpleColorTwo,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: _buildButtonContent(
+                      'assets/images/transfer.svg',
+                      "Make Transfer",
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      nextScreen(context, BillsScreen());
+                    },
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: faintPurpleColorTwo,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: _buildButtonContent(
+                      'assets/images/bills.svg',
+                      "Pay Bills",
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildButtonContent(String assetPath, String label) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width:
+              30.0, // Slightly larger than the SVG to create a circle background
+          height: 50.0,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.black,
+          ),
+          child: Center(
+            child: ClipOval(
+                child: SvgPicture.asset(
+              assetPath,
+              width: 20.0,
+              height: 20.0,
+              fit: BoxFit.cover,
+              color: Colors.white, // Changed to white for better visibility
+            )),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: GoogleFonts.instrumentSans(
+            color: Colors.black,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -41,7 +154,11 @@ class _MainPageState extends ConsumerState<MainPage> {
     super.initState();
     currentIndex = widget.pageIndex;
 
-    pages = [HomeScreen(), const BillsScreen(), ProfileScreen(widget.result)];
+    pages = [
+      HomeScreen(),
+      const BillsScreen(),
+      ProfileScreen(),
+    ];
 
     WidgetsBinding.instance.addPostFrameCallback(
       (timeStamp) {
@@ -57,7 +174,10 @@ class _MainPageState extends ConsumerState<MainPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: pages[currentIndex],
+      body: IndexedStack(
+        index: currentIndex,
+        children: pages,
+      ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.only(bottom: 20, left: 20, right: 20),
         child: Container(
@@ -67,12 +187,11 @@ class _MainPageState extends ConsumerState<MainPage> {
             borderRadius: BorderRadius.circular(25),
             boxShadow: [
               BoxShadow(
-                color: Color(
-                    0x12000000), // #00000012 in ARGB format (alpha = 0x12)
-                offset: Offset(0, 14), // x = 0, y = 14
-                blurRadius: 39.4, // Matches the "blur radius" in CSS
-                spreadRadius: 0, // Matches the "spread radius" in CSS
-              )
+                color: const Color(0x12000000), // #00000012 in ARGB format
+                offset: const Offset(0, 14),
+                blurRadius: 39.4,
+                spreadRadius: 0,
+              ),
             ],
           ),
           child: Row(
@@ -97,14 +216,14 @@ class _MainPageState extends ConsumerState<MainPage> {
         height: 60,
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: isSelected ? basePurple : Colors.white,
+          color: isSelected && index != 1 ? basePurple : Colors.white,
           borderRadius: BorderRadius.circular(15),
         ),
         child: SvgPicture.asset(
           iconPath,
           width: 40,
           height: 40,
-          color: isSelected ? Colors.white : nonActiveIconColor,
+          color: isSelected && index != 1 ? Colors.white : nonActiveIconColor,
         ),
       ),
     );

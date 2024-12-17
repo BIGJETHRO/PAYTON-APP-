@@ -158,7 +158,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final userDetails = ref.watch(userDetailsProvider);
-    print(userDetails);
 
     return WillPopScope(
       onWillPop: () async {
@@ -194,8 +193,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) =>
-                                            ProfileScreen(userDetails),
+                                        builder: (context) => ProfileScreen(),
                                       ),
                                     );
                                   }

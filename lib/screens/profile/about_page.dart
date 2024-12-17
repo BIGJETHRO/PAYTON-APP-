@@ -1,41 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:payment_app/constants/color_constants.dart';
 
 class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: AppBar(
-          flexibleSpace: ClipRRect(
-            //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0xFF722F37),
-                image: DecorationImage(
-                  image: AssetImage(
-                      'assets/background.png'), // Add your background image here
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20.0),
-                  child: Text(
-                    'About Payton',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          "About Payton",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
         ),
       ),
       body: SingleChildScrollView(
@@ -74,7 +71,7 @@ class AboutPage extends StatelessWidget {
       style: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF722F37),
+        color: basePurple,
       ),
     );
   }

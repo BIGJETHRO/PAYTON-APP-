@@ -1,50 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
+import 'package:payment_app/constants/color_constants.dart';
 
 class LegalPage extends StatelessWidget {
   const LegalPage({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: AppBar(
-          flexibleSpace: ClipRRect(
-            //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0xFF722F37),
-                image: DecorationImage(
-                  image: AssetImage(
-                      'assets/background.png'), // Add your background image here
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20.0),
-                  child: Text(
-                    'Legal Documents',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          "Legal Documents",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
         ),
       ),
       body: ListView(
         children: [
           ListTile(
-            leading:
-                Icon(LineAwesomeIcons.file_alt_solid, color: Color(0xFF722F37)),
+            leading: Icon(
+              LineAwesomeIcons.file_alt_solid,
+              color: basePurple,
+            ),
             title: Text('Privacy policy'),
             subtitle: Text('Read more about our privacy policy'),
             onTap: () {
@@ -55,8 +54,7 @@ class LegalPage extends StatelessWidget {
             },
           ),
           ListTile(
-            leading:
-                Icon(LineAwesomeIcons.file_alt_solid, color: Color(0xFF722F37)),
+            leading: Icon(LineAwesomeIcons.file_alt_solid, color: basePurple),
             title: Text('End User License Agreement'),
             subtitle: Text('Read more about our End User License Agreement'),
             onTap: () {
@@ -68,8 +66,7 @@ class LegalPage extends StatelessWidget {
             },
           ),
           ListTile(
-            leading:
-                Icon(LineAwesomeIcons.file_alt_solid, color: Color(0xFF722F37)),
+            leading: Icon(LineAwesomeIcons.file_alt_solid, color: basePurple),
             title: Text('Terms and Conditions'),
             subtitle: Text('Read more about our Terms and Conditions'),
             onTap: () {
@@ -90,8 +87,33 @@ class PrivacyPolicyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text('Privacy Policy'),
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          "Privacy Policy",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
+            ),
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16.0),
@@ -217,8 +239,33 @@ class TermsAndConditionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text('End User License Agreement'),
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          "End User License Agreement",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
+            ),
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16.0),

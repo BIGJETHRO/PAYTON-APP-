@@ -7,6 +7,7 @@ import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/models/authentication/items/user_details.dart';
 import 'package:payment_app/providers/state_notifier_provider/auth_provider.dart';
+import 'package:payment_app/screens/home/home_screen.dart';
 import 'package:payment_app/screens/onboarding/landing.dart';
 import 'package:payment_app/screens/profile/about_page.dart';
 import 'package:payment_app/screens/profile/legal_page.dart';
@@ -18,9 +19,7 @@ import 'package:payment_app/state/authentication/auth_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  final dynamic result;
-
-  const ProfileScreen(this.result, {super.key});
+  const ProfileScreen({super.key});
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -34,11 +33,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   //     : super(key: key);
   @override
   Widget build(BuildContext context) {
-    final userDetailState = ref.watch(getUserDetailsNotifierProvider);
-
-    if (userDetailState is GetUserDetailsSuccessState) {
-      user = userDetailState.success;
-    }
+    final userDetailState = ref.watch(userDetailsProvider);
 
     var isDark = MediaQuery.of(context).platformBrightness == Brightness.dark;
     return Scaffold(
@@ -46,9 +41,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
-        title: Text("Profile",
-            style: GoogleFonts.instrumentSans(
-                fontSize: 20, fontWeight: FontWeight.w600)),
+        title: Text(
+          "Profile",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         child: Container(
@@ -71,7 +70,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                "${widget.result.fullname}",
+                "${userDetailState?.fullname ?? ""}",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 20),
@@ -86,7 +85,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       color: faintPurpleColorTwo,
                     ),
                     child: Text(
-                      "tag#678",
+                      "${userDetailState?.user_tag ?? " "}",
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -156,7 +155,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => UserPage(widget.result)),
+                                builder: (context) =>
+                                    UserPage(userDetailState)),
                           );
                         }),
                   ],
@@ -329,38 +329,32 @@ class _UserPageState extends ConsumerState<UserPage> {
     }
 
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: AppBar(
-          flexibleSpace: ClipRRect(
-            //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0xFF722F37),
-                image: DecorationImage(
-                  image: AssetImage(
-                      'assets/background.png'), // Add your background image here
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 20.0),
-                  child: Text(
-                    'User Managment',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-              ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Text(
+          "User Management",
+          style: GoogleFonts.instrumentSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+        ),
+        leading: GestureDetector(
+          onTap: () {
+            Navigator.pop(context); // Pops the current page
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+            child: SvgPicture.asset(
+              "assets/images/out-back.svg",
+              width: 24, // Adjust width as needed
+              height: 24, // Adjust height as needed
+              fit: BoxFit.contain,
+              matchTextDirection: true,
             ),
           ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
         ),
       ),
       body: Padding(
@@ -371,7 +365,7 @@ class _UserPageState extends ConsumerState<UserPage> {
             Text(
               "Name",
               style: TextStyle(
-                color: Colors.white,
+                color: basePurple,
                 fontSize: 16,
               ),
             ),
@@ -394,7 +388,7 @@ class _UserPageState extends ConsumerState<UserPage> {
             Text(
               "Phone",
               style: TextStyle(
-                color: Colors.white,
+                color: basePurple,
                 fontSize: 16,
               ),
             ),
@@ -417,7 +411,7 @@ class _UserPageState extends ConsumerState<UserPage> {
             Text(
               "Email",
               style: TextStyle(
-                color: Colors.white,
+                color: basePurple,
                 fontSize: 16,
               ),
             ),

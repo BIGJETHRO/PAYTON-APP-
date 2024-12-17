@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/nav_constants.dart';
 import 'package:payment_app/constants/widgets/button_widget.dart';
-import 'package:payment_app/screens/onboarding/signin1.dart';
-import 'package:payment_app/screens/onboarding/signup1.dart';
+import 'package:payment_app/screens/onboarding/signin.dart';
+import 'package:payment_app/screens/onboarding/signup.dart';
 import "package:flutter_svg/flutter_svg.dart";
 
 class LoginOrRegister extends StatefulWidget {
@@ -62,12 +62,14 @@ class _LoginOrRegisterState extends State<LoginOrRegister> {
           SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 25.0, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 25.0, vertical: 10),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
-                      children: [ const SizedBox(height: 100),
+                      children: [
+                        const SizedBox(height: 100),
                         const Text(
                           "Let's Get Started",
                           style: TextStyle(
@@ -83,18 +85,16 @@ class _LoginOrRegisterState extends State<LoginOrRegister> {
                               fontWeight: FontWeight.normal,
                               color: Colors.white),
                         ),
-                        const SizedBox(height: 20),],
+                        const SizedBox(height: 20),
+                      ],
                     ),
-
                     Image.asset(
                       'assets/images/phone.png',
                       height: 400,
                       width: 400,
                     ),
                     const SizedBox(height: 12),
-
                     Column(
-
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         GestureDetector(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart';
 import 'package:payment_app/constants/color_constants.dart';
 import 'package:payment_app/constants/decorators.dart';
 import 'package:payment_app/constants/service_constants.dart';
@@ -14,8 +15,9 @@ import 'package:payment_app/core/util/network_util.dart';
 import 'package:payment_app/providers/local_storage.dart';
 import 'package:payment_app/screens/home/home_screen.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/onboarding/signin1.dart';
+import 'package:payment_app/screens/onboarding/signin.dart';
 import 'package:payment_app/screens/utility/receipt_page.dart';
+import 'package:payment_app/screens/utility/transaction_pin_drawer.dart';
 
 Future<Map<String, dynamic>?> fetchUpdatedUserDetails() async {
   try {
@@ -53,18 +55,49 @@ class _TransactionSummaryPageState
     extends ConsumerState<TransactionSummaryPage> {
   bool _isLoading = false;
 
-  Future<void> _makeRechargeRequest() async {
+  Future<void> _showPinModal() async {
+    showModalBottomSheet(
+        context: context,
+        builder: (BuildContext context) {
+          return TransactionPinModal(
+            amount: double.parse(widget.summary.amount),
+            onPinSubmitted: (pin) {
+              Navigator.pop(context);
+              _makeRechargeRequest(pin);
+            },
+            onClose: () => Navigator.pop(context),
+          );
+        });
+  }
+
+  Future<void> _makeRechargeRequest(String pin) async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      print('Request data: ${widget.info.toJson()}');
+      Response response;
+      if (widget.serviceType == "transfer") {
+        response = await HttpUtil(baseUrl).post(
+          '/transfer',
+          {
+            'amount': widget.summary.amount,
+            'to': widget.info.recipient,
+            'transaction_pin': pin,
+          },
+        );
+      } else {
+        print('Request data: ${widget.info.toJson()}');
+        final Map<String, dynamic> requestData = {
+          ...widget.info.toJson(),
+          'transaction_pin': pin,
+        };
 
-      var response = await HttpUtil(baseUrl).post(
-        '/services/${widget.serviceType}/purchase/${widget.serviceId}',
-        widget.info.toJson(),
-      );
+        response = await HttpUtil(baseUrl).post(
+          '/services/${widget.serviceType}/purchase/${widget.serviceId}',
+          requestData,
+        );
+      }
 
       setState(() {
         _isLoading = false;
@@ -86,6 +119,7 @@ class _TransactionSummaryPageState
           saveUserData(updatedUser);
         }
 
+        print(responseData);
         final rechargeResponse = RechargeResponse.fromJson(responseData);
 
         // Pass the response to the next phase
@@ -114,7 +148,7 @@ class _TransactionSummaryPageState
       });
 
       // Log the error to understand what went wrong
-      print('Error during recharge request: $e');
+      print('Error during payment request: $e');
 
       showErrorPopup(context, "An error occurred: $e");
       Navigator.pop(context);
@@ -184,24 +218,30 @@ class _TransactionSummaryPageState
                     SizedBox(
                       height: 30,
                     ),
-                    ElevatedButton(
-                      onPressed: () => _makeRechargeRequest(),
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(double.infinity, 48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                      ),
-                      child: Text(
-                        'Continue',
-                        style: GoogleFonts.instrumentSans(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 24,
-                        ),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: _isLoading
+                          ? CircularProgressIndicator()
+                          : ElevatedButton(
+                              onPressed: () => _showPinModal(),
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.surface,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(double.infinity, 48),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                              ),
+                              child: Text(
+                                'Continue',
+                                style: GoogleFonts.instrumentSans(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 24,
+                                ),
+                              ),
+                            ),
                     ),
                   ],
                 )),

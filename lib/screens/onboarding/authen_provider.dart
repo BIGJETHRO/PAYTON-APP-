@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:payment_app/constants/url_constants.dart';
+import 'package:payment_app/core/util/network_util.dart';
 import 'package:payment_app/providers/local_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class UserData {
   final String fullname;
@@ -36,14 +36,21 @@ class UserDet {
   final String phone;
   final String email;
   final String wallet;
-  final String verified;
+  final bool verified;
+  final String user_tag;
+  final bool pin_set;
+  final String id;
 
-  UserDet(
-      {required this.fullname,
-      required this.phone,
-      required this.email,
-      required this.wallet,
-      required this.verified});
+  UserDet({
+    required this.fullname,
+    required this.phone,
+    required this.email,
+    required this.wallet,
+    required this.verified,
+    required this.user_tag,
+    required this.pin_set,
+    required this.id,
+  });
 
   // Factory method to create UserData from a map (i.e., API response)
   factory UserDet.fromJson(Map<String, dynamic> json) {
@@ -51,10 +58,43 @@ class UserDet {
       fullname: json['fullname'],
       phone: json['phone'],
       email: json['email'],
-      wallet: json['wallet'],
-      verified: json['verified'],
+      wallet: json['wallet'].toString(),
+      verified: json['verified_email'],
+      user_tag: json["user_tag"],
+      pin_set: json["pin_set"],
+      id: json["id"].toString(),
     );
   }
+
+  // CopyWith method to create a new instance with updated values
+  UserDet copyWith({
+    String? fullname,
+    String? phone,
+    String? email,
+    String? wallet,
+    bool? verified,
+    String? user_tag,
+    bool? pin_set,
+    String? id,
+  }) {
+    return UserDet(
+      fullname: fullname ?? this.fullname,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      wallet: wallet ?? this.wallet,
+      verified: verified ?? this.verified,
+      user_tag: user_tag ?? this.user_tag,
+      pin_set: pin_set ?? this.pin_set,
+      id: id ?? this.id,
+    );
+  }
+}
+
+class TransactionResponse {
+  final bool success;
+  final String message;
+
+  TransactionResponse({required this.message, required this.success});
 }
 
 // Define the provider
@@ -130,6 +170,8 @@ class AuthProvider with ChangeNotifier {
     if (response.statusCode == 200) {
       saveLoginData(responseBody["token"], responseBody["user"]);
 
+      print(responseBody);
+
       final User = UserDet.fromJson(responseBody['user']);
 
       // Store the user data in the provider
@@ -170,15 +212,8 @@ class AuthProvider with ChangeNotifier {
 
   // Function to sign in an existing user
   Future<dynamic> recoverPassword(String email, WidgetRef ref) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/auth/user/reset-password'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'email': email,
-      }),
-    );
+    final response = await HttpUtil(baseUrl)
+        .post("/auth/user/reset-password", {"email": email});
 
     final responseBody = jsonDecode(response.body);
 
@@ -189,6 +224,58 @@ class AuthProvider with ChangeNotifier {
       // Handle the error and print the error message
       final error = responseBody['message'] ?? 'Process failed';
       return error;
+    }
+  }
+
+  Future<dynamic> changePassword(
+      Map<String, dynamic> data, WidgetRef ref) async {
+    final response =
+        await HttpUtil(baseUrl).post("/auth/user/set-password", data);
+
+    final responseBody = jsonDecode(response.body);
+
+    if (response.statusCode == 200) {
+      final stat = responseBody['status'] ?? 'Password successfully reset';
+      return stat;
+    } else {
+      // Handle the error and print the error message
+      final error = responseBody['message'] ?? 'Process failed';
+      return error;
+    }
+  }
+
+  // Function to sign in an existing user
+  Future<TransactionResponse> setTransactionPin(
+      Map<String, dynamic> data, WidgetRef ref) async {
+    try {
+      final response =
+          await HttpUtil(baseUrl).post("/auth/user/transaction-pin", data);
+      final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode == 200) {
+        final status =
+            responseBody['status'] as String? ?? 'Pin successfully set';
+
+        // Safely update user data
+        ref.read(userPro.notifier).update((state) {
+          if (state != null) {
+            return state.copyWith(pin_set: true);
+          }
+          return state;
+        });
+
+        final response = TransactionResponse(message: status, success: true);
+
+        return response;
+      } else {
+        return TransactionResponse(
+            message: responseBody['message'] as String? ?? 'Process failed',
+            success: false);
+      }
+    } catch (e) {
+      // Handle network or other errors
+      return TransactionResponse(
+          message: 'An error occurred while setting the PIN', success: false);
     }
   }
 }

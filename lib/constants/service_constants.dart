@@ -6,7 +6,15 @@ import 'package:payment_app/screens/utility/service_page.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
-enum ServiceFormType { data, airtime, cable, electricity, betting, internet }
+enum ServiceFormType {
+  data,
+  airtime,
+  cable,
+  electricity,
+  betting,
+  internet,
+  transfer
+}
 
 class NetworkOption {
   final String imagePath;
@@ -589,6 +597,34 @@ List<FormFieldConfig> getInternetFormFields(
       onTap: actions["plan"]?.onTap != null
           ? () => actions["plan"]!.onTap!(context, [])
           : null,
+    ),
+  ];
+}
+
+List<FormFieldConfig> getTransferFormDetails(
+    {required BuildContext context,
+    required Map<String, String? Function(String?)?> validators,
+    required Map<String, Future<void> Function(String)?> changes,
+    required Map<String, FormFieldAction> actions}) {
+  return [
+    FormFieldConfig(
+        label: "User Tag",
+        hintText: "Enter user tag",
+        validator: validators["tag"],
+        controllerName: "tag",
+        onChanged: changes["tag"]),
+    FormFieldConfig(
+      label: "Customer Name",
+      hintText: "Enter your customer name",
+      validator: validators["customer"],
+      controllerName: "customer",
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Amount",
+      hintText: "Transfer Amount",
+      controllerName: "amount",
+      validator: validators["amount"],
     ),
   ];
 }

@@ -1,163 +1,326 @@
-import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/error_strings.dart';
-import 'package:payment_app/constants/nav_constants.dart';
-import 'package:payment_app/constants/text_constants.dart';
-import 'package:payment_app/constants/widgets/app_loading.dart';
-import 'package:payment_app/constants/widgets/app_snackbar.dart';
-import 'package:payment_app/constants/widgets/button_widget.dart';
-import 'package:payment_app/constants/widgets/text_field_widget.dart';
-import 'package:payment_app/models/authentication/items/verify_email.dart';
-import 'package:payment_app/screens/onboarding/set_pin.dart';
-import 'package:payment_app/state/authentication/auth_state.dart';
-import 'package:payment_app/providers/state_notifier_provider/auth_provider.dart';
+import 'package:payment_app/screens/onboarding/signin.dart';
+import 'package:top_snackbar_flutter/custom_snack_bar.dart';
+import 'package:top_snackbar_flutter/top_snack_bar.dart'; // Import Riverpod for providers
 
-class VerifyEmail extends ConsumerStatefulWidget {
-  const VerifyEmail({super.key});
+class VerificationScreen extends StatefulWidget {
+  final UserData userData;
+
+  const VerificationScreen({super.key, required this.userData});
 
   @override
-  ConsumerState<VerifyEmail> createState() => _VerifyEmailState();
+  _VerificationScreenState createState() => _VerificationScreenState();
 }
 
-class _VerifyEmailState extends ConsumerState<VerifyEmail> {
-  TextEditingController tokenController = TextEditingController();
+class _VerificationScreenState extends State<VerificationScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.onPrimary,
+      body: LogoWithTitle(
+        title: 'Verification',
+        subText: "Email Verification code has been sent",
+        children: [
+          // Access the userData using 'widget.userData'
+          Text('Email: ${widget.userData.email}'),
+          SizedBox(height: MediaQuery.of(context).size.height * 0.04),
+          // OTP Form
+          OtpForm(userData: widget.userData), // Pass userData to OtpForm
+        ],
+      ),
+    );
+  }
+}
 
-  void verifyEmail() {
-    if (tokenController.text.isEmpty) {
+class OtpForm extends StatefulWidget {
+  final UserData userData; // Accept userData
+
+  const OtpForm({super.key, required this.userData});
+
+  @override
+  _OtpFormState createState() => _OtpFormState();
+}
+
+class _OtpFormState extends State<OtpForm> {
+  final _formKey = GlobalKey<FormState>();
+  final List<TextInputFormatter> otpTextInputFormatters = [
+    FilteringTextInputFormatter.digitsOnly,
+    LengthLimitingTextInputFormatter(1),
+  ];
+
+  late FocusNode _pin1Node;
+  late FocusNode _pin2Node;
+  late FocusNode _pin3Node;
+  late FocusNode _pin4Node;
+
+  String? _pin1;
+  String? _pin2;
+  String? _pin3;
+  String? _pin4;
+
+  @override
+  void initState() {
+    super.initState();
+    _pin1Node = FocusNode();
+    _pin2Node = FocusNode();
+    _pin3Node = FocusNode();
+    _pin4Node = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _pin1Node.dispose();
+    _pin2Node.dispose();
+    _pin3Node.dispose();
+    _pin4Node.dispose();
+    super.dispose();
+  }
+
+  // Function to concatenate OTP digits
+  String getOtp() {
+    return (_pin1 ?? '') + (_pin2 ?? '') + (_pin3 ?? '') + (_pin4 ?? '');
+  }
+
+  // Function to validate OTP and send to verifyEmail provider
+  Future<void> _verifyOtp(WidgetRef ref) async {
+    String otp = getOtp();
+
+    if (otp.length != 4) {
+      _showErrorPopup(context, "OTP must be exactly 4 digits.");
       return;
     }
-    int token = int.parse(tokenController.text.trim());
-    ref.read(verifyEmailNotifierProvider.notifier).verifyEmail(
-        data: VerifyEmailItem(
-          token: token,
-        ),
-        context: context);
-    log("Seen Area");
+
+    try {
+      // Call verifyEmail provider to verify the OTP
+      dynamic response = await ref
+          .read(authProvider.notifier)
+          .confirmEmailOtp(otp, widget.userData.email);
+
+      if (response == "okay") {
+        _showSuccessPopup(context, "Email Verification Successful");
+        // OTP verification successful, navigate to the next screen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => SignInScreen(),
+          ),
+        );
+      } else {
+        // Show error message from the API
+        _showErrorPopup(context, response);
+      }
+    } catch (e) {
+      // Handle any unexpected error
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred: $e')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(verifyEmailNotifierProvider);
-    log(state.runtimeType.toString());
-    if (state is VerifyEmailSuccessState) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        AppSnackbar errorToast = AppSnackbar(context);
-        errorToast.showToast(text: "Email verification Successful");
-        ref.read(verifyEmailNotifierProvider.notifier).resetState();
-        nextScreen(context, SetPin());
-      });
-    } else if (state is VerifyEmailFailureState) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(verifyEmailNotifierProvider.notifier).resetState();
-        AppSnackbar errorToast = AppSnackbar(context, isError: true);
-        errorToast.showToast(
-          text: state.failure.message,
-        );
-      });
-    }
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-
-    // Calculate the available screen height
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Scaffold(
-      body: Container(
-        height: screenHeight - bottomInset,
-        padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 20.sp),
-        color: whiteBackground,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(top: 30.sp),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.arrow_back,
-                      color: purpleButton,
-                    ),
-                  ),
-                  SizedBox(width: 24.sp), // To balance the row
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: 30.sp),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 20.sp),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ProjectText(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w700,
-                        text: "Confirm email address",
-                      ),
-                      SizedBox(height: 10.sp),
-                      ProjectText(
-                        fontSize: 14.sp,
-                        text:
-                            "Please enter the code sent to the email ending in @gmail.com",
-                        fontWeight: FontWeight.w300,
-                      ),
-                      SizedBox(height: 25.sp),
-                      ProjectText(
-                        fontSize: 10.sp,
-                        text: "Enter OTP",
-                        fontWeight: FontWeight.w700,
-                        textColor: grayBorder,
-                      ),
-                      SizedBox(height: 2.sp),
-                      TextFieldBox(
-                        hintText: "",
-                        height: 55.sp,
-                        controller: tokenController,
-                        validator: (value) {
-                          return null;
-                        },
-                        hintStyle:
-                            TextStyle(color: grayBorder, fontSize: 16.sp),
-                      ),
-                    ],
-                  ),
+    return Form(
+      key: _formKey,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: OtpTextFormField(
+                  focusNode: _pin1Node,
+                  onChanged: (value) {
+                    _pin1 = value;
+                    if (value.length == 1) _pin2Node.requestFocus();
+                  },
+                  onSaved: (pin) {
+                    _pin1 = pin;
+                  },
+                  autofocus: true,
                 ),
               ),
-            ),
-            if (state is VerifyEmailLoadingState) ...[
-              const AppLoadingButton(
-                text: "Verifying",
+              const SizedBox(width: 16.0),
+              Expanded(
+                child: OtpTextFormField(
+                  focusNode: _pin2Node,
+                  onChanged: (value) {
+                    _pin2 = value;
+                    if (value.length == 1) _pin3Node.requestFocus();
+                  },
+                  onSaved: (pin) {
+                    _pin2 = pin;
+                  },
+                ),
               ),
-            ] else ...[
-              GestureDetector(
-                onTap: () {
-                  AppSnackbar errorToast =
-                      AppSnackbar(context, isError: true, height: 50);
-                  errorToast.showToast(
-                    text: ErrorStrings.tandcerror,
-                  );
-                },
-                child: GestureDetector(
-                  onTap: () => verifyEmail(),
-                  child: Padding(
-                    padding: EdgeInsets.all(20.sp),
-                    child: ButtonWidget(
-                      buttonColor: purpleButton,
-                      text: "Continue",
-                      textColor: whiteText,
-                    ),
-                  ),
+              const SizedBox(width: 16.0),
+              Expanded(
+                child: OtpTextFormField(
+                  focusNode: _pin3Node,
+                  onChanged: (value) {
+                    _pin3 = value;
+                    if (value.length == 1) _pin4Node.requestFocus();
+                  },
+                  onSaved: (pin) {
+                    _pin3 = pin;
+                  },
+                ),
+              ),
+              const SizedBox(width: 16.0),
+              Expanded(
+                child: OtpTextFormField(
+                  focusNode: _pin4Node,
+                  onChanged: (value) {
+                    _pin4 = value;
+                    if (value.length == 1) _pin4Node.unfocus();
+                  },
+                  onSaved: (pin) {
+                    _pin4 = pin;
+                  },
                 ),
               ),
             ],
-          ],
-        ),
+          ),
+          const SizedBox(height: 16.0),
+          Consumer(builder: (context, ref, child) {
+            return ElevatedButton(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  _formKey.currentState!.save();
+                  _verifyOtp(ref); // Call the OTP verification function
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              child: const Text("Next"),
+            );
+          }),
+        ],
       ),
     );
   }
+}
+
+const InputDecoration otpInputDecoration = InputDecoration(
+  filled: false,
+  border: UnderlineInputBorder(),
+  hintText: "0",
+);
+
+class OtpTextFormField extends StatelessWidget {
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onChanged;
+  final FormFieldSetter<String>? onSaved;
+  final bool autofocus;
+
+  const OtpTextFormField(
+      {Key? key,
+      this.focusNode,
+      this.onChanged,
+      this.onSaved,
+      this.autofocus = false})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      focusNode: focusNode,
+      onChanged: onChanged,
+      onSaved: onSaved,
+      autofocus: autofocus,
+      obscureText: true,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(1),
+      ],
+      textAlign: TextAlign.center,
+      keyboardType: TextInputType.number,
+      style: Theme.of(context).textTheme.headlineSmall,
+      decoration: otpInputDecoration,
+    );
+  }
+}
+
+class LogoWithTitle extends StatelessWidget {
+  final String title, subText;
+  final List<Widget> children;
+
+  const LogoWithTitle(
+      {Key? key,
+      required this.title,
+      this.subText = '',
+      required this.children})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: LayoutBuilder(builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: constraints.maxHeight * 0.1),
+              Image.asset(
+                'assets/images/micro logo.png',
+                height: 100,
+                width: 100,
+              ),
+              Text(
+                title,
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall!
+                    .copyWith(fontWeight: FontWeight.bold),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                child: Text(
+                  subText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    height: 1.5,
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyLarge!
+                        .color!
+                        .withOpacity(0.64),
+                  ),
+                ),
+              ),
+              ...children,
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}
+
+void _showErrorPopup(BuildContext context, String message) {
+  showTopSnackBar(
+    Overlay.of(context),
+    CustomSnackBar.error(
+      message: message,
+    ),
+  );
+}
+
+void _showSuccessPopup(BuildContext context, String message) {
+  showTopSnackBar(
+    Overlay.of(context),
+    CustomSnackBar.success(
+      message: message,
+    ),
+  );
 }

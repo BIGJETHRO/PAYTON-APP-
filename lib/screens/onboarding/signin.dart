@@ -2,60 +2,70 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/constants/color_constants.dart';
+import 'package:payment_app/screens/home/main_page.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/onboarding/signin1.dart';
-import 'package:payment_app/screens/onboarding/verify_email1.dart';
+import 'package:payment_app/screens/onboarding/forgot.dart';
+
+import 'package:payment_app/screens/onboarding/signup.dart';
+import 'package:payment_app/screens/onboarding/transaction_pin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
-class SignUpScreen extends ConsumerStatefulWidget {
-  SignUpScreen({super.key});
+import '../../constants/color_constants.dart';
+
+class SignInScreen extends ConsumerStatefulWidget {
+  SignInScreen({super.key});
 
   @override
-  _SignUpScreenState createState() => _SignUpScreenState();
+  _SignInScreenState createState() => _SignInScreenState();
 }
 
-class _SignUpScreenState extends ConsumerState<SignUpScreen> {
+class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
 
-// Function to handle registration and make use of the provider
-  Future<void> _register() async {
+  Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
         _isLoading = true;
       });
 
       try {
-        // Call the registerUser function using the authProvider
-        final result = await ref.read(authProvider.notifier).registerUser(
-            _nameController.text,
-            _emailController.text,
-            _phoneController.text,
-            _passwordController.text,
-            ref);
-        if (result is UserData) {
-          _showSuccessPopup(context, "Account created Successfully");
-          // Registration successful, navigate to the next screen
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => VerificationScreen(userData: result),
-            ),
-          );
+        final result = await ref
+            .read(authProvider.notifier)
+            .signInUser(_emailController.text, _passwordController.text, ref);
+
+        if (result is UserDet) {
+          showSuccessPopup(context, "Login Successful");
+          print(result.pin_set);
+
+          // Navigate based on pin_set status
+          if (!result.pin_set) {
+            // Navigate to the set pin screen if pin is not set
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => TransactionPinScreen(),
+              ),
+            );
+          } else {
+            // Only navigate to MainPage if pin is already set
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => MainPage(),
+              ),
+            );
+          }
         } else if (result is String) {
-          // Registration failed, show error message
+          // Login failed, show error message
           _showErrorPopup(context, result);
         }
       } catch (e) {
-        // Handle any unexpected error that occurred during the registration process
+        print(e);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('An unexpected error occurred: $e')),
         );
@@ -96,14 +106,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: constraints.maxHeight * 0.10),
+                SizedBox(height: constraints.maxHeight * 0.15),
                 Image.asset(
                   'assets/images/micro logo.png',
                   height: 100,
                   width: 100,
                 ),
                 Text(
-                  "Register",
+                  "Sign In",
                   style: Theme.of(context)
                       .textTheme
                       .headlineSmall!
@@ -111,39 +121,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  "Create an account and start enjoying free bill payment",
+                  "Continue your experience with us",
                   style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                       fontWeight: FontWeight.normal, color: greyColor),
                 ),
-                SizedBox(height: 50),
+                SizedBox(height: 30),
                 Form(
                   key: _formKey,
                   child: Column(
                     children: [
-                      TextFormField(
-                        controller: _nameController,
-                        decoration: InputDecoration(
-                          labelText: 'Full name',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.person_32_regular,color: Color(0xFF646464),),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
-                        validator: _requiredValidator,
-                      ),
                       const SizedBox(height: 16.0),
                       TextFormField(
                         controller: _emailController,
@@ -151,7 +137,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           labelText: 'Email',
                           floatingLabelStyle:
                               TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.mail_32_regular, color: Color(0xFF646464)),
+                          suffixIcon: Icon(FluentIcons.mail_32_regular,
+                              color: Color(0xFF646464)),
                           fillColor: Colors.white,
                           filled: true,
                           contentPadding: EdgeInsets.symmetric(
@@ -171,38 +158,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       ),
                       const SizedBox(height: 16.0),
                       TextFormField(
-                        controller: _phoneController,
-                        decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.call_32_regular, color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
-                        keyboardType: TextInputType.phone,
-                        validator: _requiredValidator,
-                      ),
-                      const SizedBox(height: 16.0),
-                      TextFormField(
                         controller: _passwordController,
                         decoration: InputDecoration(
                           labelText: 'Password',
                           floatingLabelStyle:
                               TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular, color: Color(0xFF646464)),
+                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular,
+                              color: Color(0xFF646464)),
                           fillColor: Colors.white,
                           filled: true,
                           contentPadding: EdgeInsets.symmetric(
@@ -221,47 +183,39 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         obscureText: true,
                         validator: _requiredValidator,
                       ),
-                      const SizedBox(height: 16.0),
-                      TextFormField(
-                        controller: _confirmPasswordController,
-                        decoration: InputDecoration(
-                          labelText: 'Confirm Password',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular, color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => ForgotScreen()),
+                            );
+                          },
+                          child: Text.rich(
+                            const TextSpan(
+                              text: "Forgot Password?",
+                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium!
+                                .copyWith(
+                                  color: Theme.of(context)
+                                      .textTheme
+                                      .bodyLarge!
+                                      .color!
+                                      .withOpacity(1),
+                                ),
                           ),
                         ),
-                        obscureText: true,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Confirm password cannot be empty';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
                       ),
-                      SizedBox(height: 40),
                       Padding(
-                        padding: const EdgeInsets.only(top: 16.0),
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
                         child: _isLoading
                             ? CircularProgressIndicator()
                             : ElevatedButton(
-                                onPressed: _register,
+                                onPressed: _login,
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
                                   backgroundColor:
@@ -273,7 +227,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  "Sign Up",
+                                  "Sign In",
                                   style: GoogleFonts.instrumentSans(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 24),
@@ -285,7 +239,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => SignInScreen()),
+                                builder: (context) => SignUpScreen()),
                           );
                         },
                         style: TextButton.styleFrom(padding: EdgeInsets.zero),
@@ -294,25 +248,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             text: "Click to ",
                             children: [
                               TextSpan(
-                                text: "Sign In",
+                                text: "Register",
                                 style: TextStyle(
                                     color: purpleColor,
                                     fontWeight: FontWeight.bold),
                               ),
                               TextSpan(
-                                text: " if you already have an account",
+                                text: " if you don't have an account",
                                 style: TextStyle(),
                               ),
                             ],
                           ),
                           style:
-                          Theme.of(context).textTheme.bodyMedium!.copyWith(
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodyLarge!
-                                .color!
-                                .withOpacity(0.64),
-                          ),
+                              Theme.of(context).textTheme.bodyMedium!.copyWith(
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodyLarge!
+                                        .color!
+                                        .withOpacity(0.64),
+                                  ),
                         ),
                       ),
                     ],
@@ -336,7 +290,7 @@ void _showErrorPopup(BuildContext context, String message) {
   );
 }
 
-void _showSuccessPopup(BuildContext context, String message) {
+void showSuccessPopup(BuildContext context, String message) {
   showTopSnackBar(
     Overlay.of(context),
     CustomSnackBar.success(

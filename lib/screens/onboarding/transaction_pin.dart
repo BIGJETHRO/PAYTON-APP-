@@ -1,50 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:payment_app/screens/home/main_page.dart';
 import 'package:payment_app/screens/onboarding/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/screens/onboarding/signin1.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart'; // Import Riverpod for providers
 
-class VerificationScreen extends StatefulWidget {
-  final UserData userData;
-
-  const VerificationScreen({super.key, required this.userData});
+class TransactionPinScreen extends StatefulWidget {
+  const TransactionPinScreen({super.key});
 
   @override
-  _VerificationScreenState createState() => _VerificationScreenState();
+  _TransactionPinScreenState createState() => _TransactionPinScreenState();
 }
 
-class _VerificationScreenState extends State<VerificationScreen> {
+class _TransactionPinScreenState extends State<TransactionPinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.onPrimary,
       body: LogoWithTitle(
-        title: 'Verification',
-        subText: "Email Verification code has been sent",
+        title: 'Create Transaction Pin',
+        subText: "Secure Your Transactions",
         children: [
           // Access the userData using 'widget.userData'
-          Text('Email: ${widget.userData.email}'),
+
           SizedBox(height: MediaQuery.of(context).size.height * 0.04),
           // OTP Form
-          OtpForm(userData: widget.userData), // Pass userData to OtpForm
+          PinForm(), // Pass userData to OtpForm
         ],
       ),
     );
   }
 }
 
-class OtpForm extends StatefulWidget {
-  final UserData userData; // Accept userData
-
-  const OtpForm({super.key, required this.userData});
+class PinForm extends StatefulWidget {
+  const PinForm({super.key});
 
   @override
-  _OtpFormState createState() => _OtpFormState();
+  _PinFormState createState() => _PinFormState();
 }
 
-class _OtpFormState extends State<OtpForm> {
+class _PinFormState extends State<PinForm> {
   final _formKey = GlobalKey<FormState>();
   final List<TextInputFormatter> otpTextInputFormatters = [
     FilteringTextInputFormatter.digitsOnly,
@@ -94,23 +90,23 @@ class _OtpFormState extends State<OtpForm> {
     }
 
     try {
+      final Map<String, dynamic> data = {"transaction_pin": otp};
       // Call verifyEmail provider to verify the OTP
-      dynamic response = await ref
-          .read(authProvider.notifier)
-          .confirmEmailOtp(otp, widget.userData.email);
+      TransactionResponse response =
+          await ref.read(authProvider.notifier).setTransactionPin(data, ref);
 
-      if (response == "okay") {
-        _showSuccessPopup(context, "Email Verification Successful");
+      if (response.success) {
+        _showSuccessPopup(context, "Pin Successfully Set");
         // OTP verification successful, navigate to the next screen
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => SignInScreen(),
+            builder: (context) => MainPage(),
           ),
         );
       } else {
         // Show error message from the API
-        _showErrorPopup(context, response);
+        _showErrorPopup(context, response.message);
       }
     } catch (e) {
       // Handle any unexpected error
@@ -191,16 +187,15 @@ class _OtpFormState extends State<OtpForm> {
                   _verifyOtp(ref); // Call the OTP verification function
                 }
               },
-                style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor:
-              Theme.of(context).colorScheme.surface,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(double.infinity, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(5),
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
               ),
-            ),
               child: const Text("Next"),
             );
           }),
