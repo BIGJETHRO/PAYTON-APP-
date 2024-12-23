@@ -14,6 +14,7 @@ import 'package:payton/screens/profile/legal_page.dart';
 import 'package:payton/screens/profile/profile_menu_widget.dart';
 import 'package:payton/screens/profile/settings_page.dart';
 import 'package:payton/screens/profile/support_page.dart';
+import 'package:payton/screens/profile/transaction_pin_page.dart';
 import 'package:payton/theme/theme_provider.dart';
 import 'package:payton/state/authentication/auth_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -357,110 +358,24 @@ class _UserPageState extends ConsumerState<UserPage> {
           ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Name",
-              style: TextStyle(
-                color: basePurple,
-                fontSize: 16,
-              ),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: Icon(
+              LineAwesomeIcons.file_alt_solid,
+              color: basePurple,
             ),
-            SizedBox(height: 8),
-            TextField(
-              controller: _nameController,
-              readOnly: true,
-              // style: TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.tertiary,
-                prefixIcon: Icon(Icons.person, color: Colors.white),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            SizedBox(height: 16),
-            Text(
-              "Phone",
-              style: TextStyle(
-                color: basePurple,
-                fontSize: 16,
-              ),
-            ),
-            SizedBox(height: 8),
-            TextField(
-              controller: _phoneController,
-              readOnly: true,
-              // style: TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.tertiary,
-                prefixIcon: Icon(Icons.phone, color: Colors.white),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            SizedBox(height: 16),
-            Text(
-              "Email",
-              style: TextStyle(
-                color: basePurple,
-                fontSize: 16,
-              ),
-            ),
-            SizedBox(height: 8),
-            TextField(
-              controller: _emailController,
-              readOnly: true,
-              // style: TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.tertiary,
-                prefixIcon: Icon(Icons.email, color: Colors.white),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            Spacer(),
-            // Center(
-            //   child: ElevatedButton(
-            //     style: ElevatedButton.styleFrom(
-            //       backgroundColor: Color(0xFF722F37),
-            //       padding: EdgeInsets.symmetric(horizontal: 60, vertical: 16),
-            //       shape: RoundedRectangleBorder(
-            //         borderRadius: BorderRadius.circular(30.0),
-            //       ),
-            //     ),
-            //     onPressed: () {
-            //       // profileProvider.updateProfile(
-            //       //   _nameController.text,
-            //       //   _phoneController.text,
-            //       //   _emailController.text,
-            //       // );
-            //       // ScaffoldMessenger.of(context).showSnackBar(
-            //       //   SnackBar(content: Text('Profile Updated')),
-            //       // );
-            //     },
-            //     child: Text(
-            //       'Update',
-            //       style: TextStyle(
-            //         color: Colors.white,
-            //         fontSize: 16,
-            //       ),
-            //     ),
-            //   ),
-            // ),
-          ],
-        ),
+            title: Text('Transaction Pin'),
+            subtitle: Text('Change Your Transaction Pin'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => TransactionPinPage()),
+              );
+            },
+          ),
+
+        ],
       ),
     );
   }

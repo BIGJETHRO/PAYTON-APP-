@@ -135,14 +135,11 @@ class AuthProvider with ChangeNotifier {
 
     if (response.statusCode == 200) {
       // Parse userData from API response
-      final userData = UserDet.fromJson(responseBody['userData']);
+      final userData = UserData.fromJson(responseBody['userData']);
 
       // Store the user data in the provider
-      ref.read(userPro.notifier).state = userData;
+      ref.read(userProvider.notifier).state = userData;
 
-      // Print userData for debugging
-      // print(
-      //     'User Data: ${userData.fullname}, ${userData.email}, ${userData.phone}');
 
       return userData;
     } else {
@@ -281,4 +278,37 @@ class AuthProvider with ChangeNotifier {
           message: 'An error occurred while setting the PIN', success: false);
     }
   }
+
+
+  Future<TransactionResponse> updateTransactionPin(
+      Map<String, dynamic> data, WidgetRef ref) async {
+    try {
+      final response =
+      await HttpUtil(baseUrl).post("/auth/user/transaction-pin/update", data);
+      final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
+
+      print(responseBody);
+
+      if (response.statusCode == 200) {
+        final status =
+            responseBody['message'] as String? ?? 'Pin successfully updated';
+
+
+
+        final response = TransactionResponse(message: status, success: true);
+
+        return response;
+      } else {
+        return TransactionResponse(
+            message: responseBody['message'] as String? ?? 'Process failed',
+            success: false);
+      }
+    } catch (e) {
+      // Handle network or other errors
+      return TransactionResponse(
+          message: 'An error occurred while updating the PIN', success: false);
+    }
+  }
 }
+
+
