@@ -403,8 +403,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                               GestureDetector(
                                                 onTap: () => {
                                                   _paystackCard(
-                                                      amountController.text,
-                                                      userDetails!.email),
+                                                    amountController.text,
+                                                    userDetails!.email,
+                                                  ),
                                                 },
                                                 child: ButtonWidget(
                                                   buttonColor: Theme.of(context)
@@ -497,7 +498,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           children: [
                             QuickActionButton(
                               icon: SvgPicture.asset(
-                                'assets/images/airtime.svg', // Replace with the path to your SVG file
+                                'assets/images/airtime.svg',
+                                // Replace with the path to your SVG file
                                 width: 35.0, // Set the desired width
                                 height: 35.0, // Set the desired height
                                 color: Colors.white,
@@ -510,7 +512,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             QuickActionButton(
                               icon: SvgPicture.asset(
-                                'assets/images/antenna.svg', // Replace with the path to your SVG file
+                                'assets/images/antenna.svg',
+                                // Replace with the path to your SVG file
                                 width: 35.0, // Set the desired width
                                 height: 35.0, // Set the desired height
                                 color: Colors.white,
@@ -523,7 +526,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                             QuickActionButton(
                               icon: SvgPicture.asset(
-                                'assets/images/cable.svg', // Replace with the path to your SVG file
+                                'assets/images/cable.svg',
+                                // Replace with the path to your SVG file
                                 width: 35.0, // Set the desired width
                                 height: 35.0, // Set the desired height
                                 color: Colors.white,
