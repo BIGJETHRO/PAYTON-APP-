@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/decorators.dart';
-import 'package:payment_app/constants/service_constants.dart';
-import 'package:payment_app/screens/utility/coming_page.dart';
-import 'package:payment_app/screens/utility/service_page.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/constants/decorators.dart';
+import 'package:payton/constants/service_constants.dart';
+import 'package:payton/screens/utility/coming_page.dart';
+import 'package:payton/screens/utility/service_page.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 
 class BillsScreen extends StatefulWidget {

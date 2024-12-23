@@ -1,5 +1,5 @@
-import 'package:payment_app/core/failures/failures.dart';
-import 'package:payment_app/models/paystack/paystack_auth_response.dart';
+import 'package:payton/core/failures/failures.dart';
+import 'package:payton/models/paystack/paystack_auth_response.dart';
 
 //********************** LOGIN STATE  ******************************//
 class PaystackState {}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:payment_app/screens/onboarding/checker.dart';
+import 'package:payton/screens/onboarding/checker.dart';
 
 class SplashScren extends StatefulWidget {
   const SplashScren({super.key});
@@ -47,16 +47,6 @@ class _SplashScrenState extends State<SplashScren>
               height: 100,
               width: 300,
             ),
-
-            // SizedBox(
-            //   height: 200,
-            // ),
-            // Text(
-            //   'Pay a ton of bills',
-            //   style: TextStyle(
-            //     fontSize: 20,
-            //   ),
-            // )
           ],
         ),
       ),

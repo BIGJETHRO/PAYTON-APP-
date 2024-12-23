@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/onboarding/transaction_pin.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/onboarding/transaction_pin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
@@ -248,7 +248,13 @@ class _PinFormState extends State<PinForm> {
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
-              child: const Text("Pay"),
+              child: Text(
+                "Pay",
+                style: GoogleFonts.instrumentSans(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             );
           }),
         ],
@@ -260,7 +266,7 @@ class _PinFormState extends State<PinForm> {
 const InputDecoration otpInputDecoration = InputDecoration(
   filled: false,
   border: UnderlineInputBorder(),
-  hintText: "0",
+  hintText: "",
 );
 
 class OtpTextFormField extends StatelessWidget {

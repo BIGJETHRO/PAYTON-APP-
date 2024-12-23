@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/decorators.dart';
-import 'package:payment_app/constants/service_constants.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/constants/decorators.dart';
+import 'package:payton/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payment_app/screens/home/home_screen.dart';
-import 'package:payment_app/screens/home/main_page.dart';
+import 'package:payton/screens/home/home_screen.dart';
+import 'package:payton/screens/home/main_page.dart';
 
 class RecieptPage extends StatelessWidget {
   final RechargeResponse transaction;
@@ -46,7 +46,7 @@ class RecieptPage extends StatelessWidget {
                     DetailPill("Service", summary.service),
                     DetailPill("Description", summary.description),
                     DetailPill("Date/Time", transaction.transactionDate),
-                    DetailPill("Amount", summary.amount),
+                    DetailPill("Amount", "NGN ${summary.amount}"),
                     DetailPill("Transaction Id", transaction.transactionId),
                     // Conditionally render these widgets if mainToken is not null
                     if (transaction.mainToken != null) ...[

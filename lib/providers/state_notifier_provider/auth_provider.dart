@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/state/authentication/auth_notifier.dart';
-import 'package:payment_app/state/authentication/auth_state.dart';
+import 'package:payton/state/authentication/auth_notifier.dart';
+import 'package:payton/state/authentication/auth_state.dart';
 
 //**************** REGISTER NOTIFIER PROVIDER  **********************//
 final registerNotifierProvider =

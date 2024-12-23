@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:payment_app/constants/url_constants.dart';
-import 'package:payment_app/core/util/network_util.dart';
+import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/util/network_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 

@@ -1,11 +1,11 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/nav_constants.dart';
-import 'package:payment_app/constants/widgets/button_widget.dart';
-import 'package:payment_app/screens/onboarding/signin.dart';
-import 'package:payment_app/screens/onboarding/signup.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/constants/nav_constants.dart';
+import 'package:payton/constants/widgets/button_widget.dart';
+import 'package:payton/screens/onboarding/signin.dart';
+import 'package:payton/screens/onboarding/signup.dart';
 import "package:flutter_svg/flutter_svg.dart";
 
 class LoginOrRegister extends StatefulWidget {

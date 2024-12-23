@@ -1,21 +1,21 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/constants/error_strings.dart';
-import 'package:payment_app/core/failures/failures.dart';
-import 'package:payment_app/core/network/network_info.dart';
-import 'package:payment_app/core/runner/service.dart';
-import 'package:payment_app/data/repositories/authentication/auth_repository_abstract.dart';
-import 'package:payment_app/data/sources/authentications/auth_remote/auth_remote_abstract.dart';
-import 'package:payment_app/models/authentication/items/createpin_item.dart';
-import 'package:payment_app/models/authentication/items/log_in_item.dart';
-import 'package:payment_app/models/authentication/items/register_item.dart';
-import 'package:payment_app/models/authentication/items/user_details.dart';
-import 'package:payment_app/models/authentication/items/verify_email.dart';
-import 'package:payment_app/models/authentication/user_model.dart';
-import 'package:payment_app/providers/network_provider.dart';
-import 'package:payment_app/providers/source_provider.dart';
-import 'package:payment_app/services/secure_storage.dart';
-import 'package:payment_app/services/user_manager/auth_manager.dart';
+import 'package:payton/constants/error_strings.dart';
+import 'package:payton/core/failures/failures.dart';
+import 'package:payton/core/network/network_info.dart';
+import 'package:payton/core/runner/service.dart';
+import 'package:payton/data/repositories/authentication/auth_repository_abstract.dart';
+import 'package:payton/data/sources/authentications/auth_remote/auth_remote_abstract.dart';
+import 'package:payton/models/authentication/items/createpin_item.dart';
+import 'package:payton/models/authentication/items/log_in_item.dart';
+import 'package:payton/models/authentication/items/register_item.dart';
+import 'package:payton/models/authentication/items/user_details.dart';
+import 'package:payton/models/authentication/items/verify_email.dart';
+import 'package:payton/models/authentication/user_model.dart';
+import 'package:payton/providers/network_provider.dart';
+import 'package:payton/providers/source_provider.dart';
+import 'package:payton/services/secure_storage.dart';
+import 'package:payton/services/user_manager/auth_manager.dart';
 
 class AuthenticationRepositoryImpl implements AuthenticationRepository {
   final NetworkInfo _networkInfo;

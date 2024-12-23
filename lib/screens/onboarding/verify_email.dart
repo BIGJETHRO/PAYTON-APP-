@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/onboarding/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/screens/onboarding/signin.dart';
+import 'package:payton/screens/onboarding/signin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart'; // Import Riverpod for providers
 

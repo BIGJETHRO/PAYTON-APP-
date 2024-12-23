@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payment_app/screens/splash_screen.dart';
-import 'package:payment_app/theme/theme.dart';
+import 'package:payton/screens/splash_screen.dart';
+import 'package:payton/theme/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

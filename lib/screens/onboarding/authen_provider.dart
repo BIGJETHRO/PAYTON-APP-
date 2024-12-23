@@ -3,9 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:payment_app/constants/url_constants.dart';
-import 'package:payment_app/core/util/network_util.dart';
-import 'package:payment_app/providers/local_storage.dart';
+import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/util/network_util.dart';
+import 'package:payton/providers/local_storage.dart';
+import 'package:payton/screens/home/home_screen.dart';
 
 class UserData {
   final String fullname;
@@ -134,10 +135,10 @@ class AuthProvider with ChangeNotifier {
 
     if (response.statusCode == 200) {
       // Parse userData from API response
-      final userData = UserData.fromJson(responseBody['userData']);
+      final userData = UserDet.fromJson(responseBody['userData']);
 
       // Store the user data in the provider
-      ref.read(userProvider.notifier).state = userData;
+      ref.read(userPro.notifier).state = userData;
 
       // Print userData for debugging
       // print(
@@ -175,7 +176,7 @@ class AuthProvider with ChangeNotifier {
       final User = UserDet.fromJson(responseBody['user']);
 
       // Store the user data in the provider
-      ref.read(userPro.notifier).state = User;
+      ref.read(userDetailsProvider.notifier).state = User;
 
       return User;
     } else {
@@ -252,12 +253,14 @@ class AuthProvider with ChangeNotifier {
           await HttpUtil(baseUrl).post("/auth/user/transaction-pin", data);
       final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
 
+      print(responseBody);
+
       if (response.statusCode == 200) {
         final status =
             responseBody['status'] as String? ?? 'Pin successfully set';
 
         // Safely update user data
-        ref.read(userPro.notifier).update((state) {
+        ref.read(userDetailsProvider.notifier).update((state) {
           if (state != null) {
             return state.copyWith(pin_set: true);
           }

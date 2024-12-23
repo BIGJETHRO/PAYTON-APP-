@@ -5,15 +5,15 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:payment_app/constants/service_constants.dart';
-import 'package:payment_app/constants/url_constants.dart';
+import 'package:payton/constants/service_constants.dart';
+import 'package:payton/constants/url_constants.dart';
 
-import 'package:payment_app/constants/widgets/form_input.dart';
-import 'package:payment_app/core/util/date_util.dart';
-import 'package:payment_app/core/util/network_util.dart';
-import 'package:payment_app/screens/utility/data_class.dart';
-import 'package:payment_app/screens/utility/service_item.dart';
-import 'package:payment_app/screens/utility/transaction_summary_page.dart';
+import 'package:payton/constants/widgets/form_input.dart';
+import 'package:payton/core/util/date_util.dart';
+import 'package:payton/core/util/network_util.dart';
+import 'package:payton/screens/utility/data_class.dart';
+import 'package:payton/screens/utility/service_item.dart';
+import 'package:payton/screens/utility/transaction_summary_page.dart';
 
 class FormFieldAction {
   final Future<void> Function(BuildContext context, List<dynamic> data)? onTap;
@@ -517,7 +517,7 @@ class _ServicePageState extends State<ServicePage> {
     });
 
     final response1 = await HttpUtil(baseUrl)
-        .get('services/${widget.service_name}/variations/$provider');
+        .get('/services/${widget.service_name}/variations/$provider');
 
     if (response1.statusCode == 200) {
       final Map<String, dynamic> jsonResponse = json.decode(response1.body);

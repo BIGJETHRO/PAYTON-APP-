@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/constants/color_constants.dart';
+import 'package:payton/constants/color_constants.dart';
 
 class SettingPage extends StatefulWidget {
   @override

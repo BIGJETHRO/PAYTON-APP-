@@ -1,9 +1,9 @@
-import 'package:payment_app/models/authentication/items/createpin_item.dart';
-import 'package:payment_app/models/authentication/items/log_in_item.dart';
-import 'package:payment_app/models/authentication/items/register_item.dart';
-import 'package:payment_app/models/authentication/items/user_details.dart';
-import 'package:payment_app/models/authentication/items/verify_email.dart';
-import 'package:payment_app/models/authentication/user_model.dart';
+import 'package:payton/models/authentication/items/createpin_item.dart';
+import 'package:payton/models/authentication/items/log_in_item.dart';
+import 'package:payton/models/authentication/items/register_item.dart';
+import 'package:payton/models/authentication/items/user_details.dart';
+import 'package:payton/models/authentication/items/verify_email.dart';
+import 'package:payton/models/authentication/user_model.dart';
 
 abstract class AuthRemoteDataSource {
 //********** Register **********************/

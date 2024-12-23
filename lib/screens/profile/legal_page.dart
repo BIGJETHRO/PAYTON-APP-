@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
-import 'package:payment_app/constants/color_constants.dart';
+import 'package:payton/constants/color_constants.dart';
 
 class LegalPage extends StatelessWidget {
   const LegalPage({Key? key}) : super(key: key);

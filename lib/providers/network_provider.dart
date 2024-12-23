@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/core/network/network_info.dart';
-import 'package:payment_app/core/network/network_retry.dart';
+import 'package:payton/core/network/network_info.dart';
+import 'package:payton/core/network/network_retry.dart';
 
 import '../core/network/network_request.dart';
 

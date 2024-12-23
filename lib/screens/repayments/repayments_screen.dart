@@ -5,9 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:lottie/lottie.dart';
-import 'package:payment_app/constants/decorators.dart';
-import 'package:payment_app/constants/url_constants.dart';
-import 'package:payment_app/core/util/network_util.dart';
+import 'package:payton/constants/decorators.dart';
+import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/util/network_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RepaymentsScreen extends StatefulWidget {
@@ -81,8 +81,9 @@ class TransactionCell extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
           Container(
@@ -94,23 +95,15 @@ class TransactionCell extends StatelessWidget {
             ),
             child: Center(
               child: ClipOval(
-                child: iconUrl.endsWith('.svg')
-                    ? SvgPicture.asset(
-                        '$iconUrl',
-                        width: 30.0,
-                        height: 30.0,
-                        fit: BoxFit.cover,
-                        color: Colors
-                            .white, // Changed to white for better visibility
-                      )
-                    : Image.asset(
+                child: SvgPicture.asset(
                         iconUrl,
                         width: 30.0,
                         height: 30.0,
                         fit: BoxFit.cover,
                         color: Colors
                             .white, // Changed to white for better visibility
-                      ),
+                      )
+
               ),
             ),
           ),
@@ -141,7 +134,7 @@ class TransactionCell extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                amount,
+                "NGN $amount",
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -218,7 +211,7 @@ class TransactionList extends StatelessWidget {
             );
           } else {
             return ListView.builder(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.all(10),
               itemCount: snapshot.data!.length,
               itemBuilder: (context, index) {
                 final transaction = snapshot.data![index];

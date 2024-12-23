@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:payment_app/core/api/api_endpoints.dart';
-import 'package:payment_app/core/network/network_request.dart';
-import 'package:payment_app/core/network/network_retry.dart';
-import 'package:payment_app/data/sources/authentications/auth_remote/auth_remote_abstract.dart';
-import 'package:payment_app/models/authentication/items/createpin_item.dart';
-import 'package:payment_app/models/authentication/items/log_in_item.dart';
-import 'package:payment_app/models/authentication/items/register_item.dart';
-import 'package:payment_app/models/authentication/items/user_details.dart';
-import 'package:payment_app/models/authentication/items/verify_email.dart';
-import 'package:payment_app/models/authentication/user_model.dart';
-import 'package:payment_app/models/response/response_model.dart';
-import 'package:payment_app/services/user_manager/auth_manager.dart';
+import 'package:payton/core/api/api_endpoints.dart';
+import 'package:payton/core/network/network_request.dart';
+import 'package:payton/core/network/network_retry.dart';
+import 'package:payton/data/sources/authentications/auth_remote/auth_remote_abstract.dart';
+import 'package:payton/models/authentication/items/createpin_item.dart';
+import 'package:payton/models/authentication/items/log_in_item.dart';
+import 'package:payton/models/authentication/items/register_item.dart';
+import 'package:payton/models/authentication/items/user_details.dart';
+import 'package:payton/models/authentication/items/verify_email.dart';
+import 'package:payton/models/authentication/user_model.dart';
+import 'package:payton/models/response/response_model.dart';
+import 'package:payton/services/user_manager/auth_manager.dart';
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   // call network connection class

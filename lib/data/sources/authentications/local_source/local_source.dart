@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
-import 'package:payment_app/data/sources/authentications/local_source/local_source_abstract.dart';
-import 'package:payment_app/models/authentication/user_model.dart';
+import 'package:payton/data/sources/authentications/local_source/local_source_abstract.dart';
+import 'package:payton/models/authentication/user_model.dart';
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   static const String _userKey = 'auth_user';

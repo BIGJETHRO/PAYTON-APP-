@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:payment_app/models/authentication/user_model.dart';
+import 'package:payton/models/authentication/user_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SecureStorage {

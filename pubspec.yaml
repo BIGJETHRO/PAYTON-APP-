@@ -1,4 +1,4 @@
-name: payment_app
+name: payton
 description: "Pay a ton of bills with payment_app."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -85,7 +85,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/logo.png"
+  image_path: "assets/images/base logo.png"
 
   build_runner: ^2.2.0
   json_serializable: ^6.6.1

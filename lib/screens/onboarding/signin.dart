@@ -2,12 +2,12 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/screens/home/main_page.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/onboarding/forgot.dart';
+import 'package:payton/screens/home/main_page.dart';
+import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/onboarding/forgot.dart';
 
-import 'package:payment_app/screens/onboarding/signup.dart';
-import 'package:payment_app/screens/onboarding/transaction_pin.dart';
+import 'package:payton/screens/onboarding/signup.dart';
+import 'package:payton/screens/onboarding/transaction_pin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 

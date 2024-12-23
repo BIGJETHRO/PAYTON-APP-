@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:payment_app/core/api/api_endpoints.dart';
-import 'package:payment_app/core/network/network_request.dart';
-import 'package:payment_app/core/network/network_retry.dart';
-import 'package:payment_app/data/sources/paystack/paystack_remote_abstract.dart';
-import 'package:payment_app/models/paystack/items/paystack_initialize_item.dart';
-import 'package:payment_app/models/paystack/paystack_auth_response.dart';
-import 'package:payment_app/models/response/response_model.dart';
-import 'package:payment_app/services/user_manager/auth_manager.dart';
+import 'package:payton/core/api/api_endpoints.dart';
+import 'package:payton/core/network/network_request.dart';
+import 'package:payton/core/network/network_retry.dart';
+import 'package:payton/data/sources/paystack/paystack_remote_abstract.dart';
+import 'package:payton/models/paystack/items/paystack_initialize_item.dart';
+import 'package:payton/models/paystack/paystack_auth_response.dart';
+import 'package:payton/models/response/response_model.dart';
+import 'package:payton/services/user_manager/auth_manager.dart';
 
 class PaystackRemoteDataSourceImpl implements PaystackRemoteDataSource {
   // call network connection class

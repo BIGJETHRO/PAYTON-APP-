@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/constants/widgets/app_snackbar.dart';
-import 'package:payment_app/core/internet_check/internet_check.dart';
-import 'package:payment_app/data/repositories/paystack/paystack_repository_abstract.dart';
-import 'package:payment_app/models/paystack/items/paystack_initialize_item.dart';
-import 'package:payment_app/providers/repo_provider.dart';
-import 'package:payment_app/state/paystack/paystack_state.dart';
+import 'package:payton/constants/widgets/app_snackbar.dart';
+import 'package:payton/core/internet_check/internet_check.dart';
+import 'package:payton/data/repositories/paystack/paystack_repository_abstract.dart';
+import 'package:payton/models/paystack/items/paystack_initialize_item.dart';
+import 'package:payton/providers/repo_provider.dart';
+import 'package:payton/state/paystack/paystack_state.dart';
 
 //********************* CREATE PIN NOTIFIER  ************************//
 class PaystackStateNotifier extends StateNotifier<PaystackState> {

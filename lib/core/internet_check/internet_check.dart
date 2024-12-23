@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:payment_app/constants/error_strings.dart';
-import 'package:payment_app/constants/widgets/app_snackbar.dart';
+import 'package:payton/constants/error_strings.dart';
+import 'package:payton/constants/widgets/app_snackbar.dart';
 
 class InternetCheck {
   static int movedToIntenetScreen = 0;

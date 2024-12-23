@@ -1,4 +1,4 @@
-import 'package:payment_app/models/authentication/user_model.dart';
+import 'package:payton/models/authentication/user_model.dart';
 
 abstract class AuthLocalDataSource {
   Future<UserModel> saveAuthenticatedUser(UserModel authUser);

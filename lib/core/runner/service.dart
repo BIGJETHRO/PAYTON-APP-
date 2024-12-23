@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:payment_app/core/api_calls/api_call.dart';
-// import 'package:payment_app/core/api_calls/api_calls.dart';
-import 'package:payment_app/core/failures/failures.dart';
-import 'package:payment_app/core/network/network_info.dart';
-import 'package:payment_app/screens/onboarding/signin.dart';
-import 'package:payment_app/services/navigator.dart';
+import 'package:payton/core/api_calls/api_call.dart';
+// import 'package:payton/core/api_calls/api_calls.dart';
+import 'package:payton/core/failures/failures.dart';
+import 'package:payton/core/network/network_info.dart';
+import 'package:payton/screens/onboarding/signin.dart';
+import 'package:payton/services/navigator.dart';
 
 ///this service runner is used to shorten the repository code.
 ///It returns either a Failure or type [T].

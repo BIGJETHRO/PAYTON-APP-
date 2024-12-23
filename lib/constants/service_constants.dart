@@ -1,8 +1,8 @@
 // Define a list of network options with image paths and labels
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:payment_app/constants/decorators.dart';
-import 'package:payment_app/screens/utility/service_page.dart';
+import 'package:payton/constants/decorators.dart';
+import 'package:payton/screens/utility/service_page.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/constants/widgets/app_snackbar.dart';
-import 'package:payment_app/core/internet_check/internet_check.dart';
-import 'package:payment_app/data/repositories/authentication/auth_repository_abstract.dart';
-import 'package:payment_app/models/authentication/items/createpin_item.dart';
-import 'package:payment_app/models/authentication/items/log_in_item.dart';
-import 'package:payment_app/models/authentication/items/register_item.dart';
-import 'package:payment_app/models/authentication/items/verify_email.dart';
-import 'package:payment_app/providers/repo_provider.dart';
-import 'package:payment_app/state/authentication/auth_state.dart';
+import 'package:payton/constants/widgets/app_snackbar.dart';
+import 'package:payton/core/internet_check/internet_check.dart';
+import 'package:payton/data/repositories/authentication/auth_repository_abstract.dart';
+import 'package:payton/models/authentication/items/createpin_item.dart';
+import 'package:payton/models/authentication/items/log_in_item.dart';
+import 'package:payton/models/authentication/items/register_item.dart';
+import 'package:payton/models/authentication/items/verify_email.dart';
+import 'package:payton/providers/repo_provider.dart';
+import 'package:payton/state/authentication/auth_state.dart';
 
 class LoginStateNotifier extends StateNotifier<LoginAuthState> {
   final AuthenticationRepository _authenticationRepository;

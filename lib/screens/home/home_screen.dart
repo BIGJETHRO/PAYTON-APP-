@@ -10,24 +10,24 @@ import 'package:lottie/lottie.dart';
 import 'package:pay_with_paystack/pay_with_paystack.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payment_app/constants/asset_path.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/service_constants.dart';
-import 'package:payment_app/constants/text_constants.dart';
-import 'package:payment_app/constants/url_constants.dart';
-import 'package:payment_app/constants/widgets/app_loading.dart';
-import 'package:payment_app/constants/widgets/button_widget.dart';
-import 'package:payment_app/constants/widgets/text_field_widget.dart';
-import 'package:payment_app/core/util/network_util.dart';
-import 'package:payment_app/models/paystack/items/paystack_initialize_item.dart';
-import 'package:payment_app/providers/state_notifier_provider/paystack_provider.dart';
-import 'package:payment_app/screens/bills/bills_screen.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/profile/profile_screen.dart';
-import 'package:payment_app/screens/repayments/repayments_screen.dart';
+import 'package:payton/constants/asset_path.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/constants/service_constants.dart';
+import 'package:payton/constants/text_constants.dart';
+import 'package:payton/constants/url_constants.dart';
+import 'package:payton/constants/widgets/app_loading.dart';
+import 'package:payton/constants/widgets/button_widget.dart';
+import 'package:payton/constants/widgets/text_field_widget.dart';
+import 'package:payton/core/util/network_util.dart';
+import 'package:payton/models/paystack/items/paystack_initialize_item.dart';
+import 'package:payton/providers/state_notifier_provider/paystack_provider.dart';
+import 'package:payton/screens/bills/bills_screen.dart';
+import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/profile/profile_screen.dart';
+import 'package:payton/screens/repayments/repayments_screen.dart';
 
-import 'package:payment_app/screens/utility/service_page.dart';
-import 'package:payment_app/state/paystack/paystack_state.dart';
+import 'package:payton/screens/utility/service_page.dart';
+import 'package:payton/state/paystack/paystack_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
@@ -79,8 +79,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _loadUserDetails() async {
     final userData = await loadUserData();
+    print("I am inside data loader");
     if (userData != null) {
+      print("I am not null");
       ref.read(userDetailsProvider.notifier).state = userData;
+    } else {
+      print("I be null o");
     }
   }
 

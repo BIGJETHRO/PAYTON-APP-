@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/nav_constants.dart';
-import 'package:payment_app/constants/service_constants.dart';
-import 'package:payment_app/core/api_calls/api_call.dart';
-import 'package:payment_app/screens/bills/bills_screen.dart';
-import 'package:payment_app/screens/home/home_screen.dart';
-import 'package:payment_app/screens/profile/profile_screen.dart';
-import 'package:payment_app/screens/repayments/repayments_screen.dart';
-import 'package:payment_app/screens/utility/service_page.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/constants/nav_constants.dart';
+import 'package:payton/constants/service_constants.dart';
+import 'package:payton/core/api_calls/api_call.dart';
+import 'package:payton/screens/bills/bills_screen.dart';
+import 'package:payton/screens/home/home_screen.dart';
+import 'package:payton/screens/profile/profile_screen.dart';
+import 'package:payton/screens/repayments/repayments_screen.dart';
+import 'package:payton/screens/utility/service_page.dart';
 
 class MainPage extends ConsumerStatefulWidget {
   final int pageIndex;

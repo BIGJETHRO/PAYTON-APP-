@@ -1,7 +1,7 @@
 // import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/data/sources/authentications/local_source/local_source.dart';
-import 'package:payment_app/models/authentication/user_model.dart';
+import 'package:payton/data/sources/authentications/local_source/local_source.dart';
+import 'package:payton/models/authentication/user_model.dart';
 
 final authProvider = Provider<AuthManager?>((ref) => AuthManager.instance);
 
@@ -83,7 +83,7 @@ class AuthManager {
 
 // import 'dart:io';
 // import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:payment_app/models/authentication/user_model.dart';
+// import 'package:payton/models/authentication/user_model.dart';
 
 // final authProvider = Provider<AuthManager?>((ref) => AuthManager.instance);
 

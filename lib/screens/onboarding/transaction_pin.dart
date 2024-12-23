@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:payment_app/screens/home/main_page.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/home/main_page.dart';
+import 'package:payton/screens/onboarding/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart'; // Import Riverpod for providers
@@ -109,6 +109,7 @@ class _PinFormState extends State<PinForm> {
         _showErrorPopup(context, response.message);
       }
     } catch (e) {
+      print(e);
       // Handle any unexpected error
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
@@ -208,7 +209,7 @@ class _PinFormState extends State<PinForm> {
 const InputDecoration otpInputDecoration = InputDecoration(
   filled: false,
   border: UnderlineInputBorder(),
-  hintText: "0",
+  hintText: "",
 );
 
 class OtpTextFormField extends StatelessWidget {

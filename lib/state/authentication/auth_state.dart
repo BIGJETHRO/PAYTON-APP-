@@ -1,7 +1,7 @@
-import 'package:payment_app/core/failures/failures.dart';
-import 'package:payment_app/models/authentication/items/user_details.dart';
-import 'package:payment_app/models/authentication/user_model.dart';
-import 'package:payment_app/models/response/response_model.dart';
+import 'package:payton/core/failures/failures.dart';
+import 'package:payton/models/authentication/items/user_details.dart';
+import 'package:payton/models/authentication/user_model.dart';
+import 'package:payton/models/response/response_model.dart';
 
 //********************** LOGIN STATE  ******************************//
 class LoginAuthState {}

@@ -6,18 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart';
-import 'package:payment_app/constants/color_constants.dart';
-import 'package:payment_app/constants/decorators.dart';
-import 'package:payment_app/constants/service_constants.dart';
+import 'package:payton/constants/color_constants.dart';
+import 'package:payton/constants/decorators.dart';
+import 'package:payton/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payment_app/constants/url_constants.dart';
-import 'package:payment_app/core/util/network_util.dart';
-import 'package:payment_app/providers/local_storage.dart';
-import 'package:payment_app/screens/home/home_screen.dart';
-import 'package:payment_app/screens/onboarding/authen_provider.dart';
-import 'package:payment_app/screens/onboarding/signin.dart';
-import 'package:payment_app/screens/utility/receipt_page.dart';
-import 'package:payment_app/screens/utility/transaction_pin_drawer.dart';
+import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/util/network_util.dart';
+import 'package:payton/providers/local_storage.dart';
+import 'package:payton/screens/home/home_screen.dart';
+import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/onboarding/signin.dart';
+import 'package:payton/screens/utility/receipt_page.dart';
+import 'package:payton/screens/utility/transaction_pin_drawer.dart';
 
 Future<Map<String, dynamic>?> fetchUpdatedUserDetails() async {
   try {
@@ -97,11 +97,13 @@ class _TransactionSummaryPageState
           '/services/${widget.serviceType}/purchase/${widget.serviceId}',
           requestData,
         );
+
       }
 
       setState(() {
         _isLoading = false;
       });
+
 
       // Check if the statusCode indicates success
       if (response.statusCode == 200) {

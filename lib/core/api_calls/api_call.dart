@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payment_app/providers/state_notifier_provider/auth_provider.dart';
+import 'package:payton/providers/state_notifier_provider/auth_provider.dart';
 
 class AllApiCalls {
   static int isAPiCalled = 0;

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:payment_app/theme/theme.dart';
+import 'package:payton/theme/theme.dart';
 
 class ThemeProvider with ChangeNotifier {
   ThemeData _themeData = lightMode;

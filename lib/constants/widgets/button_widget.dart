@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payment_app/constants/asset_path.dart';
-import 'package:payment_app/constants/text_constants.dart';
-import 'package:payment_app/constants/color_constants.dart';
+import 'package:payton/constants/asset_path.dart';
+import 'package:payton/constants/text_constants.dart';
+import 'package:payton/constants/color_constants.dart';
 
 //************************************************************************************
 //////////        LONG BUTTON WIDGET
