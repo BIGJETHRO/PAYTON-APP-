@@ -20,6 +20,8 @@ import 'package:payton/constants/widgets/button_widget.dart';
 import 'package:payton/constants/widgets/text_field_widget.dart';
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/paystack/items/paystack_initialize_item.dart';
+import 'package:payton/models/response/api_response_model.dart';
+import 'package:payton/providers/local_storage.dart';
 import 'package:payton/providers/state_notifier_provider/paystack_provider.dart';
 import 'package:payton/screens/bills/bills_screen.dart';
 import 'package:payton/screens/onboarding/authen_provider.dart';
@@ -27,6 +29,7 @@ import 'package:payton/screens/profile/profile_screen.dart';
 import 'package:payton/screens/repayments/repayments_screen.dart';
 
 import 'package:payton/screens/utility/service_page.dart';
+import 'package:payton/screens/utility/transaction_summary_page.dart';
 import 'package:payton/state/paystack/paystack_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
@@ -616,16 +619,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         currency: "NGN",
         amount: amount1,
         transactionCompleted: () async {
-          var response = await _updaterequest("000", amounter);
-          if (response.statusCode == 200) {
-            _showSuccessPopup(context, "Wallet TopUp Successful");
-          }
+          _showSuccessPopup(context, "Wallet TopUp Successful");
         },
         transactionNotCompleted: () async {
-          var response = await _updaterequest("001", amounter);
-          if (response.statusCode == 200) {
-            _showErrorPopup(context, "Wallet TopUp Unsuccessful");
-          }
+          _showErrorPopup(context, "Wallet TopUp Unsuccessful");
         });
   }
 }
@@ -789,8 +786,10 @@ class TransactionList extends StatelessWidget {
 
     final response = await HttpUtil(baseUrl).get("/user/transactions");
 
-    if (response.statusCode == 200) {
-      List<dynamic> data = json.decode(response.body);
+    final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+    if (res.success) {
+      List<dynamic> data = res.data;
       return data.map((json) => Transaction.fromJson(json)).toList();
     } else {
       throw Exception('Failed to load transactions');
@@ -806,14 +805,14 @@ class TransactionList extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
                 child: SpinKitWaveSpinner(
-              color: Color(0xFF722F37),
+              color: basePurple,
               size: 60,
             ));
           } else if (snapshot.hasError) {
             // return Center(child: Text('Error: ${snapshot.error}'));
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json',
+                'assets/animation/empty.json',
                 // Replace with your Lottie file
                 width: 200,
                 height: 200,
@@ -826,7 +825,7 @@ class TransactionList extends StatelessWidget {
             // If the API returns null, show the animation
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json',
+                'assets/animation/empty.json',
                 // Replace with your Lottie file
                 width: 200,
                 height: 200,

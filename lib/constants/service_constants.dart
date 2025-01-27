@@ -708,11 +708,14 @@ class ModalHelper {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        option.label,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          option.label,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 2,
                         ),
                       )
                     ],
@@ -725,6 +728,110 @@ class ModalHelper {
       },
     );
   }
+
+
+
+  static void showBankSelectionModal({
+    required BuildContext context,
+    required List<dynamic> data,
+    required Function(dynamic) onSelect,
+  }) {
+    TextEditingController searchController = TextEditingController();
+    ValueNotifier<List<dynamic>> filteredData = ValueNotifier(data);
+
+    showModalBottomSheet(
+      backgroundColor: Colors.white,
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            return Container(
+              height: 400,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+              child: Column(
+                children: [
+                  // Search Field
+                  TextField(
+                    controller: searchController,
+                    decoration: InputDecoration(
+                      labelText: 'Search',
+                      hintText: 'Search banks...',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5.0),
+                      ),
+                    ),
+                    onChanged: (value) {
+                      filteredData.value = data
+                          .where((option) =>
+                          RegExp(value, caseSensitive: false)
+                              .hasMatch(option.label))
+                          .toList();
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  // Bank List
+                  Expanded(
+                    child: ValueListenableBuilder<List<dynamic>>(
+                      valueListenable: filteredData,
+                      builder: (context, filteredOptions, _) {
+                        if (filteredOptions.isEmpty) {
+                          return const Center(
+                            child: Text(
+                              'No banks found.',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          );
+                        }
+                        return ListView.builder(
+                          itemCount: filteredOptions.length,
+                          itemBuilder: (context, index) {
+                            final option = filteredOptions[index];
+                            return GestureDetector(
+                              onTap: () {
+                                onSelect(option);
+                                Navigator.pop(context);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                margin: const EdgeInsets.only(bottom: 20),
+                                decoration: shadowBox,
+                                child: Row(
+                                  children: [
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        option.label,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        maxLines: 2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
 }
 
 void showErrorPopup(BuildContext context, String message) {

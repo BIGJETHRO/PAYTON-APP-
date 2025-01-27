@@ -3,6 +3,7 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:payton/constants/color_constants.dart';
 import 'package:payton/models/authentication/items/log_in_item.dart';
 import 'package:payton/screens/onboarding/authen_provider.dart';
 import 'package:payton/providers/state_notifier_provider/auth_provider.dart';
@@ -10,13 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
-// class PinCodePage extends StatefulWidget {
-//   @override
-//   const PinCodePage({Key? key}) : super(key: key);
-//   _PinCodePageState createState() => _PinCodePageState();
-// }
 
-// class _PinCodePageState extends State<PinCodePage> {
 class PinPage extends ConsumerStatefulWidget {
   const PinPage({super.key});
 
@@ -225,7 +220,7 @@ class _PinPageState extends ConsumerState<PinPage> {
             SizedBox(height: 20),
             if (_isLoading)
               SpinKitCircle(
-                color: Color(0xFF722F37),
+                color: basePurple,
                 size: 50.0,
               )
             else

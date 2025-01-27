@@ -7,7 +7,9 @@ import 'package:payton/constants/color_constants.dart';
 import 'package:payton/constants/decorators.dart';
 import 'package:payton/models/authentication/items/user_details.dart';
 import 'package:payton/providers/state_notifier_provider/auth_provider.dart';
+import 'package:payton/providers/state_notifier_provider/bank_provider.dart';
 import 'package:payton/screens/home/home_screen.dart';
+import 'package:payton/screens/onboarding/bank_details.dart';
 import 'package:payton/screens/onboarding/landing.dart';
 import 'package:payton/screens/profile/about_page.dart';
 import 'package:payton/screens/profile/legal_page.dart';
@@ -15,7 +17,6 @@ import 'package:payton/screens/profile/profile_menu_widget.dart';
 import 'package:payton/screens/profile/settings_page.dart';
 import 'package:payton/screens/profile/support_page.dart';
 import 'package:payton/screens/profile/transaction_pin_page.dart';
-import 'package:payton/theme/theme_provider.dart';
 import 'package:payton/state/authentication/auth_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -221,6 +222,7 @@ void _showLogoutDialog(BuildContext context) {
     context: context,
     builder: (BuildContext context) {
       return AlertDialog(
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10.0),
         ),
@@ -248,7 +250,7 @@ void _showLogoutDialog(BuildContext context) {
         ),
         actions: [
           TextButton(
-            child: Text('Close'),
+            child: Text('Close', style: GoogleFonts.instrumentSans()),
             onPressed: () {
               Navigator.of(context).pop();
             },
@@ -257,7 +259,10 @@ void _showLogoutDialog(BuildContext context) {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
             ),
-            child: Text('Sign me Out'),
+            child: Text(
+              'Sign me Out',
+              style: GoogleFonts.instrumentSans(),
+            ),
             onPressed: () {
               logout(context);
               Navigator.of(context).pop();
@@ -271,7 +276,7 @@ void _showLogoutDialog(BuildContext context) {
 
 Future<void> logout(BuildContext context) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  await prefs.remove('email'); // Delete the email from shared preferences
+  await prefs.remove('token'); // Delete the email from shared preferences
 
   // Navigate back to the login page
   Navigator.of(context).pushReplacement(
@@ -324,6 +329,7 @@ class _UserPageState extends ConsumerState<UserPage> {
   @override
   Widget build(BuildContext context) {
     final userDetailState = ref.watch(getUserDetailsNotifierProvider);
+    final bankDetailState = ref.watch(bankDetailsProvider);
 
     if (userDetailState is GetUserDetailsSuccessState) {
       user = userDetailState.success;
@@ -374,7 +380,23 @@ class _UserPageState extends ConsumerState<UserPage> {
               );
             },
           ),
-
+          ListTile(
+            leading: Icon(
+              LineAwesomeIcons.building,
+              color: basePurple,
+            ),
+            title: Text('Update Withdrawal Details'),
+            subtitle: Text(
+                "${bankDetailState?.accountName ?? " "} - ${bankDetailState?.bankName ?? ""}"),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => BankDetails(),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );

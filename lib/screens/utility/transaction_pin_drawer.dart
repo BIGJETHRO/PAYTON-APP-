@@ -9,13 +9,13 @@ import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class TransactionPinModal extends StatelessWidget {
-  final double amount;
+  final double? amount;  // Make amount nullable
   final Function(String) onPinSubmitted;
   final VoidCallback onClose;
 
   const TransactionPinModal({
     Key? key,
-    required this.amount,
+    this.amount = 0.0,  // Default value if no amount is passed
     required this.onPinSubmitted,
     required this.onClose,
   }) : super(key: key);
@@ -52,34 +52,35 @@ class TransactionPinModal extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          // Amount display
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            decoration: BoxDecoration(
-              color: faintPurpleColorTwo,
-              borderRadius: BorderRadius.circular(5),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Amount",
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
+          // Amount display (only show if amount is not null or 0)
+          if (amount != null && amount! > 0)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                color: faintPurpleColorTwo,
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Amount",
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                ),
-                Text(
-                  "NGN$amount",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                  Text(
+                    "NGN$amount",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 24),
           // PIN Form
           Padding(

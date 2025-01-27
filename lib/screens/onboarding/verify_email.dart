@@ -51,6 +51,8 @@ class _OtpFormState extends State<OtpForm> {
     LengthLimitingTextInputFormatter(1),
   ];
 
+  bool _isLoading = false;
+
   late FocusNode _pin1Node;
   late FocusNode _pin2Node;
   late FocusNode _pin3Node;
@@ -86,6 +88,9 @@ class _OtpFormState extends State<OtpForm> {
 
   // Function to validate OTP and send to verifyEmail provider
   Future<void> _verifyOtp(WidgetRef ref) async {
+    setState(() {
+      _isLoading = true;
+    });
     String otp = getOtp();
 
     if (otp.length != 4) {
@@ -98,6 +103,10 @@ class _OtpFormState extends State<OtpForm> {
       dynamic response = await ref
           .read(authProvider.notifier)
           .confirmEmailOtp(otp, widget.userData.email);
+
+      setState(() {
+        _isLoading = false;
+      });
 
       if (response == "okay") {
         _showSuccessPopup(context, "Email Verification Successful");
@@ -184,24 +193,26 @@ class _OtpFormState extends State<OtpForm> {
           ),
           const SizedBox(height: 16.0),
           Consumer(builder: (context, ref, child) {
-            return ElevatedButton(
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  _formKey.currentState!.save();
-                  _verifyOtp(ref); // Call the OTP verification function
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-              child: const Text("Next"),
-            );
+            return _isLoading
+                ? CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        _verifyOtp(ref); // Call the OTP verification function
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    child: const Text("Next"),
+                  );
           }),
         ],
       ),

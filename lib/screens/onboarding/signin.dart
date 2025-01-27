@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payton/screens/home/main_page.dart';
 import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/onboarding/bank_details.dart';
 import 'package:payton/screens/onboarding/forgot.dart';
 
 import 'package:payton/screens/onboarding/signup.dart';
@@ -40,7 +41,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
         if (result is UserDet) {
           showSuccessPopup(context, "Login Successful");
-          print(result.pin_set);
+        
 
           // Navigate based on pin_set status
           if (!result.pin_set) {
@@ -49,6 +50,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               context,
               MaterialPageRoute(
                 builder: (context) => TransactionPinScreen(),
+              ),
+            );
+          } else if (!result.bank_set) {
+
+            // Navigate to the set pin screen if pin is not set
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => BankDetails(),
               ),
             );
           } else {

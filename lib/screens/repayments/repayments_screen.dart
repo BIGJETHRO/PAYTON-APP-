@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:lottie/lottie.dart';
+import 'package:payton/constants/color_constants.dart';
 import 'package:payton/constants/decorators.dart';
 import 'package:payton/constants/url_constants.dart';
 import 'package:payton/core/util/network_util.dart';
@@ -187,13 +188,13 @@ class TransactionList extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
                 child: SpinKitWaveSpinner(
-              color: Color(0xFF722F37),
+              color: basePurple,
               size: 60,
             ));
           } else if (snapshot.hasError) {
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json', // Replace with your Lottie file
+                'assets/animation/empty.json', // Replace with your Lottie file
                 width: 200,
                 height: 200,
                 fit: BoxFit.fill,
@@ -203,7 +204,7 @@ class TransactionList extends StatelessWidget {
             //return Center(child: Text('No transactions found'));
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json', // Replace with your Lottie file
+                'assets/animation/empty.json', // Replace with your Lottie file
                 width: 200,
                 height: 200,
                 fit: BoxFit.fill,

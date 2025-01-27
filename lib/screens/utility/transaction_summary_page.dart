@@ -12,6 +12,7 @@ import 'package:payton/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
 import 'package:payton/constants/url_constants.dart';
 import 'package:payton/core/util/network_util.dart';
+import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/providers/local_storage.dart';
 import 'package:payton/screens/home/home_screen.dart';
 import 'package:payton/screens/onboarding/authen_provider.dart';
@@ -86,6 +87,7 @@ class _TransactionSummaryPageState
             'transaction_pin': pin,
           },
         );
+
       } else {
         print('Request data: ${widget.info.toJson()}');
         final Map<String, dynamic> requestData = {
@@ -104,11 +106,14 @@ class _TransactionSummaryPageState
         _isLoading = false;
       });
 
+      final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+
 
       // Check if the statusCode indicates success
-      if (response.statusCode == 200) {
+      if (res.success) {
         // Parse response body into RechargeResponse model
-        final responseData = jsonDecode(response.body);
+        final responseData = res.data;
         print('Response JSON: $responseData');
 
         final updatedUser = await fetchUpdatedUserDetails();
@@ -117,11 +122,10 @@ class _TransactionSummaryPageState
           ref.read(userDetailsProvider.notifier).state =
               UserDet.fromJson(updatedUser);
 
-          // Also update stored user data
           saveUserData(updatedUser);
         }
 
-        print(responseData);
+
         final rechargeResponse = RechargeResponse.fromJson(responseData);
 
         // Pass the response to the next phase

@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:payton/constants/url_constants.dart';
 import 'package:payton/core/util/network_util.dart';
+import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/providers/local_storage.dart';
+import 'package:payton/providers/state_notifier_provider/bank_provider.dart';
 import 'package:payton/screens/home/home_screen.dart';
 
 class UserData {
@@ -41,17 +43,18 @@ class UserDet {
   final String user_tag;
   final bool pin_set;
   final String id;
+  final bool bank_set;
 
-  UserDet({
-    required this.fullname,
-    required this.phone,
-    required this.email,
-    required this.wallet,
-    required this.verified,
-    required this.user_tag,
-    required this.pin_set,
-    required this.id,
-  });
+  UserDet(
+      {required this.fullname,
+      required this.phone,
+      required this.email,
+      required this.wallet,
+      required this.verified,
+      required this.user_tag,
+      required this.pin_set,
+      required this.id,
+      required this.bank_set});
 
   // Factory method to create UserData from a map (i.e., API response)
   factory UserDet.fromJson(Map<String, dynamic> json) {
@@ -64,30 +67,31 @@ class UserDet {
       user_tag: json["user_tag"],
       pin_set: json["pin_set"],
       id: json["id"].toString(),
+      bank_set: json["bank_set"],
     );
   }
 
   // CopyWith method to create a new instance with updated values
-  UserDet copyWith({
-    String? fullname,
-    String? phone,
-    String? email,
-    String? wallet,
-    bool? verified,
-    String? user_tag,
-    bool? pin_set,
-    String? id,
-  }) {
+  UserDet copyWith(
+      {String? fullname,
+      String? phone,
+      String? email,
+      String? wallet,
+      bool? verified,
+      String? user_tag,
+      bool? pin_set,
+      String? id,
+      bool? bank_set}) {
     return UserDet(
-      fullname: fullname ?? this.fullname,
-      phone: phone ?? this.phone,
-      email: email ?? this.email,
-      wallet: wallet ?? this.wallet,
-      verified: verified ?? this.verified,
-      user_tag: user_tag ?? this.user_tag,
-      pin_set: pin_set ?? this.pin_set,
-      id: id ?? this.id,
-    );
+        fullname: fullname ?? this.fullname,
+        phone: phone ?? this.phone,
+        email: email ?? this.email,
+        wallet: wallet ?? this.wallet,
+        verified: verified ?? this.verified,
+        user_tag: user_tag ?? this.user_tag,
+        pin_set: pin_set ?? this.pin_set,
+        id: id ?? this.id,
+        bank_set: bank_set ?? this.bank_set);
   }
 }
 
@@ -95,7 +99,108 @@ class TransactionResponse {
   final bool success;
   final String message;
 
+
   TransactionResponse({required this.message, required this.success});
+}
+
+class SetTransactionResponse {
+  final bool success;
+  final String message;
+  final bool bankSet;
+
+  SetTransactionResponse({required this.message, required this.success, required this.bankSet});
+}
+
+class BankResponseModel {
+  final String bankName;
+  final String accountNumber;
+  final String accountName;
+  final String bankCode;
+  final String recipientId;
+
+  BankResponseModel(
+      {required this.bankCode,
+      required this.bankName,
+      required this.accountName,
+      required this.accountNumber,
+      required this.recipientId});
+
+  factory BankResponseModel.fromJson(Map<String, dynamic> json) {
+    return BankResponseModel(
+        bankName: json['bankName'] ?? '',
+        bankCode: json['bankCode'] ?? '',
+        accountNumber: json['accountNumber'] ?? "",
+        // Just pass the data as is, no conversion needed
+        accountName: json['accountName'] ?? "",
+        recipientId: json["recipientId"] ?? "");
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'bankName': bankName,
+      'bankCode': bankCode,
+      "accountName": accountName,
+      'accountNumber': accountNumber,
+      "recipientId": recipientId,
+    };
+  }
+}
+
+class BankRequestModel {
+  final String accountNumber;
+  final String bankCode;
+  final String transactionPin;
+  final String accountName;
+  final String bankName;
+
+  // Constructor with required named parameters
+  BankRequestModel({
+    required this.accountNumber,
+    required this.bankCode,
+    required this.transactionPin,
+    required this.accountName,
+    required this.bankName,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'bank_name': bankName,
+      'bank_code': bankCode,
+      "account_name": accountName,
+      'account_number': accountNumber,
+      "transaction_pin": transactionPin
+    };
+  }
+}
+
+class AccountQueryRequestModel {
+  final String accountNumber;
+  final String bankCode;
+
+  // Constructor with required named parameters
+  AccountQueryRequestModel({
+    required this.accountNumber,
+    required this.bankCode,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'bank_code': bankCode,
+      'account_number': accountNumber,
+    };
+  }
+}
+
+class AccountQueryResponseModel {
+  final String accountName;
+  final String accountNumber;
+  final int bankId;
+
+  AccountQueryResponseModel({
+    required this.accountName,
+    required this.accountNumber,
+    required this.bankId,
+  });
 }
 
 // Define the provider
@@ -113,6 +218,7 @@ class AuthProvider with ChangeNotifier {
   String? _userId;
 
   String? get token => _token;
+
   String? get userId => _userId;
 
   // Function to handle user registration
@@ -131,20 +237,19 @@ class AuthProvider with ChangeNotifier {
       }),
     );
 
-    final responseBody = jsonDecode(response.body);
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (response.statusCode == 200) {
+    if (res.success) {
       // Parse userData from API response
-      final userData = UserData.fromJson(responseBody['userData']);
+      final userData = UserData.fromJson(res.data['userData']);
 
       // Store the user data in the provider
       ref.read(userProvider.notifier).state = userData;
 
-
       return userData;
     } else {
       // Handle the error and print the error message
-      final error = responseBody['message'] ?? 'Registration failed';
+      final error = res.message ?? 'Registration failed';
       return error;
     }
   }
@@ -163,14 +268,14 @@ class AuthProvider with ChangeNotifier {
       }),
     );
 
-    final responseBody = jsonDecode(response.body);
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (response.statusCode == 200) {
-      saveLoginData(responseBody["token"], responseBody["user"]);
+    if (res.success) {
+      //  final responseBody = jsonDecode(res.data);
 
-      print(responseBody);
+      saveLoginData(res.data["token"], res.data["user"]);
 
-      final User = UserDet.fromJson(responseBody['user']);
+      final User = UserDet.fromJson(res.data['user']);
 
       // Store the user data in the provider
       ref.read(userDetailsProvider.notifier).state = User;
@@ -178,7 +283,7 @@ class AuthProvider with ChangeNotifier {
       return User;
     } else {
       // Handle the error and print the error message
-      final error = responseBody['message'] ?? 'Registration failed';
+      final error = res.message ?? 'Registration failed';
       return error;
     }
   }
@@ -197,13 +302,13 @@ class AuthProvider with ChangeNotifier {
       // }),
     );
 
-    final responseBody = jsonDecode(response.body);
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (response.statusCode == 200) {
-      return "okay";
+    if (res.success) {
+      return res.data;
     } else {
       // Handle the error and print the error message
-      final error = responseBody['message'] ?? 'Registration failed';
+      final error = res.message ?? 'Registration failed';
       return error;
     }
   }
@@ -213,14 +318,14 @@ class AuthProvider with ChangeNotifier {
     final response = await HttpUtil(baseUrl)
         .post("/auth/user/reset-password", {"email": email});
 
-    final responseBody = jsonDecode(response.body);
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (response.statusCode == 200) {
-      final stat = responseBody['status'] ?? 'Recovery email sent';
+    if (res.success) {
+      final stat = res.message ?? 'Recovery email sent';
       return stat;
     } else {
       // Handle the error and print the error message
-      final error = responseBody['message'] ?? 'Process failed';
+      final error = res.message ?? 'Process failed';
       return error;
     }
   }
@@ -230,31 +335,29 @@ class AuthProvider with ChangeNotifier {
     final response =
         await HttpUtil(baseUrl).post("/auth/user/set-password", data);
 
-    final responseBody = jsonDecode(response.body);
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (response.statusCode == 200) {
-      final stat = responseBody['status'] ?? 'Password successfully reset';
+    if (res.success == 200) {
+      final stat = res.message ?? 'Password successfully reset';
       return stat;
     } else {
       // Handle the error and print the error message
-      final error = responseBody['message'] ?? 'Process failed';
+      final error = res.message ?? 'Process failed';
       return error;
     }
   }
 
   // Function to sign in an existing user
-  Future<TransactionResponse> setTransactionPin(
+  Future<SetTransactionResponse> setTransactionPin(
       Map<String, dynamic> data, WidgetRef ref) async {
     try {
       final response =
           await HttpUtil(baseUrl).post("/auth/user/transaction-pin", data);
-      final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
 
-      print(responseBody);
+      final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-      if (response.statusCode == 200) {
-        final status =
-            responseBody['status'] as String? ?? 'Pin successfully set';
+      if (res.success) {
+        final status = res.message as String? ?? 'Pin successfully set';
 
         // Safely update user data
         ref.read(userDetailsProvider.notifier).update((state) {
@@ -263,45 +366,44 @@ class AuthProvider with ChangeNotifier {
           }
           return state;
         });
+        final userDet = ref.read(userDetailsProvider);
 
-        final response = TransactionResponse(message: status, success: true);
+        final response = SetTransactionResponse(message: status, success: true, bankSet: userDet!.bank_set);
 
         return response;
       } else {
-        return TransactionResponse(
-            message: responseBody['message'] as String? ?? 'Process failed',
-            success: false);
+        return SetTransactionResponse(
+          message: res.message as String? ?? 'Process failed',
+          success: false,
+          bankSet: false,
+        );
       }
     } catch (e) {
       // Handle network or other errors
-      return TransactionResponse(
-          message: 'An error occurred while setting the PIN', success: false);
+      return SetTransactionResponse(
+          message: 'An error occurred while setting the PIN', success: false, bankSet: false);
     }
   }
-
 
   Future<TransactionResponse> updateTransactionPin(
       Map<String, dynamic> data, WidgetRef ref) async {
     try {
-      final response =
-      await HttpUtil(baseUrl).post("/auth/user/transaction-pin/update", data);
-      final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
+      final response = await HttpUtil(baseUrl)
+          .post("/auth/user/transaction-pin/update", data);
 
-      print(responseBody);
+      final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-      if (response.statusCode == 200) {
-        final status =
-            responseBody['message'] as String? ?? 'Pin successfully updated';
-
-
+      if (res.success) {
+        final status = res.message as String? ?? 'Pin successfully updated';
 
         final response = TransactionResponse(message: status, success: true);
 
         return response;
       } else {
         return TransactionResponse(
-            message: responseBody['message'] as String? ?? 'Process failed',
-            success: false);
+          message: res.message as String? ?? 'Process failed',
+          success: false,
+        );
       }
     } catch (e) {
       // Handle network or other errors
@@ -309,6 +411,49 @@ class AuthProvider with ChangeNotifier {
           message: 'An error occurred while updating the PIN', success: false);
     }
   }
+
+  Future<ApiResponseModel> setBankDetails(
+      BankRequestModel data, WidgetRef ref) async {
+    try {
+      final response = await HttpUtil(baseUrl)
+          .post("/payment/create-recipient", data.toJson());
+
+      final res = ApiResponseModel.fromJson(jsonDecode(response.body));
+
+      if (res.success) {
+        ref.read(bankDetailsProvider.notifier).updateBankDetails(
+              BankResponseModel.fromJson(res.data),
+            );
+        final status =
+            res.message as String? ?? 'Bank details successfully created';
+
+        return res;
+      } else {
+        return res;
+      }
+    } catch (e) {
+      // Handle network or other errors
+      return ApiResponseModel(
+          status: "error", message: e.toString(), success: false);
+    }
+  }
+
+  Future<ApiResponseModel> verifyBankDetails(
+      AccountQueryRequestModel data, WidgetRef ref) async {
+    try {
+      final response =
+          await HttpUtil(baseUrl).post("/payment/verify", data.toJson());
+
+      final res = ApiResponseModel.fromJson(jsonDecode(response.body));
+
+      return res;
+    } catch (e) {
+      // Handle network or other errors
+      return ApiResponseModel(
+        status: "error",
+        message: e.toString(),
+        success: false,
+      );
+    }
+  }
 }
-
-

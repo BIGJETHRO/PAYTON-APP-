@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:payton/constants/color_constants.dart';
 
 import 'package:payton/constants/service_constants.dart';
 import 'package:payton/constants/url_constants.dart';
@@ -11,6 +12,7 @@ import 'package:payton/constants/url_constants.dart';
 import 'package:payton/constants/widgets/form_input.dart';
 import 'package:payton/core/util/date_util.dart';
 import 'package:payton/core/util/network_util.dart';
+import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/screens/utility/data_class.dart';
 import 'package:payton/screens/utility/service_item.dart';
 import 'package:payton/screens/utility/transaction_summary_page.dart';
@@ -376,8 +378,11 @@ class _ServicePageState extends State<ServicePage> {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
-          if (response.statusCode == 200) {
-            final List<dynamic> jsonResponse = json.decode(response.body);
+          final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+
+          if (res.success) {
+            final List<dynamic> jsonResponse = res.data;
             setState(() {
               _serviceProviders = jsonResponse
                   .map((data) => ProviderServiceItem.fromJson(data))
@@ -396,9 +401,11 @@ class _ServicePageState extends State<ServicePage> {
         try {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
+          final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-          if (response.statusCode == 200) {
-            final List<dynamic> jsonResponse = json.decode(response.body);
+
+          if (res.success) {
+            final List<dynamic> jsonResponse = res.data;
             setState(() {
               _serviceProviders = jsonResponse
                   .map((data) => ProviderServiceItem.fromJson(data))
@@ -417,10 +424,11 @@ class _ServicePageState extends State<ServicePage> {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
-          print(response);
+          final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-          if (response.statusCode == 200) {
-            final List<dynamic> jsonResponse = json.decode(response.body);
+
+          if (res.success) {
+            final List<dynamic> jsonResponse = res.data;
             setState(() {
               _serviceProviders = jsonResponse
                   .map((data) => ProviderServiceItem.fromJson(data))
@@ -443,8 +451,11 @@ class _ServicePageState extends State<ServicePage> {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
-          if (response.statusCode == 200) {
-            final List<dynamic> jsonResponse = json.decode(response.body);
+
+          final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+          if (res.success) {
+            final List<dynamic> jsonResponse = res.data;
             setState(() {
               _serviceProviders = jsonResponse
                   .map((data) => ProviderServiceItem.fromJson(data))
@@ -464,8 +475,14 @@ class _ServicePageState extends State<ServicePage> {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
-          if (response.statusCode == 200) {
-            final List<dynamic> jsonResponse = json.decode(response.body);
+        
+
+          final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+          print(json.decode(response.body));
+
+          if (res.success) {
+            final List<dynamic> jsonResponse = res.data;
             setState(() {
               _serviceProviders = jsonResponse
                   .map((data) => ProviderServiceItem.fromJson(data))
@@ -494,10 +511,13 @@ class _ServicePageState extends State<ServicePage> {
       final response = await HttpUtil(baseUrl)
           .get('/services/${widget.service_name}/variations/$providerId');
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> jsonResponse = json.decode(response.body);
+      final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+
+      if (res.success) {
+        final Map<String, dynamic> jsonResponse = res.data;
         setState(() {
-          _dataPlans = jsonResponse["content"]["variations"]
+          _dataPlans = jsonResponse["varations"]
               .map((data) => DataPlan.fromJson(data))
               .toList();
 
@@ -519,10 +539,13 @@ class _ServicePageState extends State<ServicePage> {
     final response1 = await HttpUtil(baseUrl)
         .get('/services/${widget.service_name}/variations/$provider');
 
-    if (response1.statusCode == 200) {
-      final Map<String, dynamic> jsonResponse = json.decode(response1.body);
+    final res = ApiResponseModel.fromJson(json.decode(response1.body));
+
+
+    if (res.success) {
+      final Map<String, dynamic> jsonResponse = res.data;
       setState(() {
-        _dataPlans = jsonResponse["content"]["variations"]
+        _dataPlans = jsonResponse["varations"]
             .map((data) => DataPlan.fromJson(data))
             .toList();
 
@@ -545,19 +568,18 @@ class _ServicePageState extends State<ServicePage> {
           .post("/services/${widget.service_name}/verify/$provider", {
         "recipient": cable_no,
       });
+      final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+      if (res.success) {
 
-        if (data['code'] == '000' && data['content'] != null) {
-          final customerName = data['content']['Customer_Name'];
+
+
+          final customerName = res.data['Customer_Name'];
           _controllers["customer"]!.text =
               customerName ?? 'Customer name not found';
           _controllers["amount"]!.text =
-              data['content']['Renewal_Amount'].toString();
-        } else {
-          _controllers["customer"]!.text = 'Invalid response format';
-        }
+              res.data['Renewal_Amount'].toString();
+
       } else {
         _controllers["customer"]!.text = 'Error fetching data';
       }
@@ -586,15 +608,15 @@ class _ServicePageState extends State<ServicePage> {
         },
       );
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['code'] == '000' && data['content'] != null) {
-          final customerName = data['content']['Customer_Name'];
+      final res = ApiResponseModel.fromJson(json.decode(response.body));
+
+
+      if (res.success) {
+
+          final customerName = res.data['Customer_Name'];
           _controllers["customer"]!.text =
               customerName ?? 'Customer name not found';
-        } else {
-          _controllers["customer"]!.text = 'Invalid response format';
-        }
+
       } else {
         _controllers["customer"]!.text = 'Error fetching data';
       }
@@ -615,10 +637,11 @@ class _ServicePageState extends State<ServicePage> {
 
     try {
       final response = await HttpUtil(baseUrl).get('/verify-user/$providerId');
+      final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        print(data);
+      if (res.data) {
+        final data = res.data;
+
         _controllers["customerId"]!.text = data["ID"].toString();
         _controllers["customer"]!.text = data["FName"];
       } else {
@@ -642,9 +665,10 @@ class _ServicePageState extends State<ServicePage> {
 
     final response = await HttpUtil(baseUrl)
         .get("/services/${widget.service_name}/variations/$providerName");
+    final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-    if (response.statusCode == 200) {
-      final List<dynamic> jsonResponse = json.decode(response.body);
+    if (res.data) {
+      final List<dynamic> jsonResponse = res.data;
       setState(() {
         _internetPlans =
             jsonResponse.map((data) => DataPlan.fromJson(data)).toList();
@@ -925,7 +949,7 @@ class _ServicePageState extends State<ServicePage> {
       child: _isLoading
           ? Center(
               child: SpinKitWaveSpinner(
-                color: Theme.of(context).primaryColor,
+                color: basePurple,
                 size: 60,
               ),
             )

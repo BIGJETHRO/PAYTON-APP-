@@ -342,14 +342,14 @@ class TransactionList extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
                 child: SpinKitWaveSpinner(
-              color: Color(0xFF722F37),
+              color: basePurple,
               size: 60,
             ));
           } else if (snapshot.hasError) {
             // return Center(child: Text('Error: ${snapshot.error}'));
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json', // Replace with your Lottie file
+                'assets/animation/empty.json', // Replace with your Lottie file
                 width: 200,
                 height: 200,
                 fit: BoxFit.fill,
@@ -358,7 +358,7 @@ class TransactionList extends StatelessWidget {
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return Center(
               child: Lottie.asset(
-                'assets/animation/transaction.json', // Replace with your Lottie file
+                'assets/animation/empty.json', // Replace with your Lottie file
                 width: 200,
                 height: 200,
                 fit: BoxFit.fill,

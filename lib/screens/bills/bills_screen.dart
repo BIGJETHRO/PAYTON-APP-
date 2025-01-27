@@ -76,18 +76,7 @@ class _BillsScreenState extends State<BillsScreen> {
         service_name: "electricity-bill",
       ),
     ),
-    ServiceItem(
-      'Internet',
-      Icon(
-        FluentIcons.globe_20_regular,
-        size: 40,
-        color: Colors.white,
-      ),
-      ServicePage(
-        service: ServiceFormType.internet,
-        service_name: "data",
-      ),
-    ),
+
     ServiceItem(
       'Betting',
       Icon(
@@ -101,18 +90,22 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
     ),
     ServiceItem(
-      'Tickets',
+      'Send User',
       Icon(
-        FluentIcons.ticket_diagonal_20_regular,
+
+        FluentIcons.gift_card_20_regular,
         size: 40,
         color: Colors.white,
       ),
-      OfflinePage(),
+      ServicePage(
+        service: ServiceFormType.transfer,
+        service_name: "transfer",
+      ),
     ),
     ServiceItem(
-      'Send User',
+      'Transfer',
       Icon(
-        FluentIcons.gift_card_20_regular,
+        FluentIcons.ticket_diagonal_20_regular,
         size: 40,
         color: Colors.white,
       ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:payton/constants/color_constants.dart';
 import 'package:payton/constants/url_constants.dart';
 import 'package:payton/core/util/network_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,7 +109,7 @@ class TransactionTiles extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
                 child: SpinKitWaveSpinner(
-              color: Color(0xFF722F37),
+              color: basePurple,
               size: 60,
             ));
           } else if (snapshot.hasError) {

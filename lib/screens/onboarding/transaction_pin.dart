@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:payton/screens/home/main_page.dart';
 import 'package:payton/screens/onboarding/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:payton/screens/onboarding/bank_details.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart'; // Import Riverpod for providers
 
@@ -46,6 +47,7 @@ class _PinFormState extends State<PinForm> {
     FilteringTextInputFormatter.digitsOnly,
     LengthLimitingTextInputFormatter(1),
   ];
+  bool _isLoading = false;
 
   late FocusNode _pin1Node;
   late FocusNode _pin2Node;
@@ -82,6 +84,9 @@ class _PinFormState extends State<PinForm> {
 
   // Function to validate OTP and send to verifyEmail provider
   Future<void> _verifyOtp(WidgetRef ref) async {
+    setState(() {
+      _isLoading = true;
+    });
     String otp = getOtp();
 
     if (otp.length != 4) {
@@ -92,18 +97,31 @@ class _PinFormState extends State<PinForm> {
     try {
       final Map<String, dynamic> data = {"transaction_pin": otp};
       // Call verifyEmail provider to verify the OTP
-      TransactionResponse response =
+      SetTransactionResponse response =
           await ref.read(authProvider.notifier).setTransactionPin(data, ref);
-
+      setState(() {
+        _isLoading = false;
+      });
       if (response.success) {
         _showSuccessPopup(context, "Pin Successfully Set");
+
+        if (response.bankSet) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => BankDetails(),
+            ),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => MainPage(),
+            ),
+          );
+        }
         // OTP verification successful, navigate to the next screen
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => MainPage(),
-          ),
-        );
+
       } else {
         // Show error message from the API
         _showErrorPopup(context, response.message);
@@ -181,24 +199,26 @@ class _PinFormState extends State<PinForm> {
           ),
           const SizedBox(height: 16.0),
           Consumer(builder: (context, ref, child) {
-            return ElevatedButton(
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  _formKey.currentState!.save();
-                  _verifyOtp(ref); // Call the OTP verification function
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-              child: const Text("Next"),
-            );
+            return _isLoading
+                ? CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        _verifyOtp(ref); // Call the OTP verification function
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    child: const Text("Next"),
+                  );
           }),
         ],
       ),

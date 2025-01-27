@@ -1,3 +1,4 @@
+import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -11,6 +12,7 @@ import 'package:payton/screens/home/home_screen.dart';
 import 'package:payton/screens/profile/profile_screen.dart';
 import 'package:payton/screens/repayments/repayments_screen.dart';
 import 'package:payton/screens/utility/service_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MainPage extends ConsumerStatefulWidget {
   final int pageIndex;
@@ -65,11 +67,12 @@ class _MainPageState extends ConsumerState<MainPage> {
                   child: ElevatedButton(
                     onPressed: () {
                       nextScreen(
-                          context,
-                          ServicePage(
-                            service: ServiceFormType.transfer,
-                            service_name: "transfer",
-                          ));
+                        context,
+                        ServicePage(
+                          service: ServiceFormType.transfer,
+                          service_name: "transfer",
+                        ),
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
@@ -154,6 +157,7 @@ class _MainPageState extends ConsumerState<MainPage> {
     super.initState();
     currentIndex = widget.pageIndex;
 
+
     pages = [
       HomeScreen(),
       const BillsScreen(),
@@ -169,6 +173,7 @@ class _MainPageState extends ConsumerState<MainPage> {
       },
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

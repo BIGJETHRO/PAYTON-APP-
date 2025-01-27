@@ -31,3 +31,5 @@ final getUserDetailsNotifierProvider =
     StateNotifierProvider<GetUserDetailsStateNotifier, GetUserDetailsAuthState>(
   (ref) => GetUserDetailsStateNotifier(ref),
 );
+
+
