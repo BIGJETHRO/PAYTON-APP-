@@ -1,4 +1,4 @@
-package com.example.payton
+package com.payton.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
