@@ -63,13 +63,14 @@ class AppSnackbar {
       child: toastWidget,
       toastDuration: Duration(seconds: seconds ?? 4),
       gravity: ToastGravity.BOTTOM,
-      positionedToastBuilder: (context, child) => Positioned(
-        //top: 0.h,
-        top: size.height * 0.039,
-        // bottom: size.height * 0.014,
-        //left: size.width * 0.0628,
-        child: Center(child: child),
-      ),
+      positionedToastBuilder: (BuildContext context, Widget child, ToastGravity? gravity) {
+        return Positioned(
+          top: size.height * 0.039,
+          left: 0,
+          right: 0,
+          child: Center(child: child),
+        );
+      },
     );
   }
 }

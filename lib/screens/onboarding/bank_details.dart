@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payton/constants/service_constants.dart';
 import 'package:payton/constants/url_constants.dart';
@@ -82,6 +83,7 @@ class _BankDetailsState extends ConsumerState<BankDetails> {
   Future<void> _showPinModal() async {
     showModalBottomSheet(
         context: context,
+
         builder: (BuildContext context) {
           return TransactionPinModal(
             onPinSubmitted: (pin) {
@@ -162,6 +164,21 @@ class _BankDetailsState extends ConsumerState<BankDetails> {
         appBar: AppBar(
           backgroundColor: Colors.white,
           titleSpacing: 0,
+          leading: GestureDetector(
+            onTap: () {
+              Navigator.pop(context); // Pops the current page
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(8.0), // Add padding for better sizing
+              child: SvgPicture.asset(
+                "assets/images/out-back.svg",
+                width: 24, // Adjust width as needed
+                height: 24, // Adjust height as needed
+                fit: BoxFit.contain,
+                matchTextDirection: true,
+              ),
+            ),
+          ),
           title: Text(
             "Set Bank Details",
             style: GoogleFonts.instrumentSans(

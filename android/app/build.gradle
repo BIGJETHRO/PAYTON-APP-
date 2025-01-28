@@ -31,7 +31,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.example.payton"
+    namespace "com.payton.app"
     compileSdk flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 

@@ -9,6 +9,7 @@ import 'package:payton/constants/color_constants.dart';
 import 'package:payton/constants/decorators.dart';
 import 'package:payton/constants/url_constants.dart';
 import 'package:payton/core/util/network_util.dart';
+import 'package:payton/models/response/api_response_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RepaymentsScreen extends StatefulWidget {
@@ -64,6 +65,7 @@ class _RepaymentsScreenState extends State<RepaymentsScreen> {
   }
 }
 
+
 class TransactionCell extends StatelessWidget {
   final String iconUrl;
   final String title;
@@ -80,6 +82,7 @@ class TransactionCell extends StatelessWidget {
     required this.amount,
     required this.status,
   });
+
   @override
   Widget build(BuildContext context) {
 
@@ -88,23 +91,21 @@ class TransactionCell extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width:
-                40.0, // Slightly larger than the SVG to create a circle background
+            width: 40.0,
             height: 40.0,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
+              color: Colors.black
             ),
             child: Center(
               child: ClipOval(
                 child: SvgPicture.asset(
-                        iconUrl,
-                        width: 30.0,
-                        height: 30.0,
-                        fit: BoxFit.cover,
-                        color: Colors
-                            .white, // Changed to white for better visibility
-                      )
-
+                  "$iconUrl",
+                  width: 30.0,
+                  height: 30.0,
+                  fit: BoxFit.cover,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -161,16 +162,19 @@ class TransactionCell extends StatelessWidget {
   }
 }
 
+
 class TransactionList extends StatelessWidget {
   late SharedPreferences prefs;
 
   Future<List<Transaction>> fetchTransactions() async {
     final response = await HttpUtil(baseUrl).get('/user/transactions');
 
-    if (response.statusCode == 200) {
-      print(response.body);
-      List<dynamic> data = json.decode(response.body);
-      print(data);
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
+
+    if (res.success) {
+
+      List<dynamic> data = res.data;
+
       return data.map((json) => Transaction.fromJson(json)).toList();
     } else {
       throw Exception('Failed to load transactions');

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -97,20 +98,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   SizedBox(
                     width: 10,
                   ),
-                  Container(
-                    height: 44,
-                    width: 41,
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: faintPurpleColorTwo,
+                  ElevatedButton(
+                    onPressed: () {
+                      Clipboard.setData(new ClipboardData(text: "${userDetailState?.user_tag ?? " "}"))
+                          .then((_) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Copied to your clipboard !')));
+                      });
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.zero, // Ensure the padding is zero to avoid extra padding around the button
+                      elevation: 0, // No elevation so it looks like a flat button
+                      backgroundColor: Colors.transparent, // Transparent background to use the Container's styling
                     ),
-                    child: SvgPicture.asset(
-                      "assets/images/copy.svg",
-                      width: 30,
-                      height: 30,
+                    child: Container(
+                      height: 44,
+                      width: 41,
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        color: faintPurpleColorTwo, // Add your desired background color here
+                      ),
+                      child: SvgPicture.asset(
+                        "assets/images/copy.svg",
+                        width: 30,
+                        height: 30,
+                      ),
                     ),
                   )
+
+
                 ],
               ),
 

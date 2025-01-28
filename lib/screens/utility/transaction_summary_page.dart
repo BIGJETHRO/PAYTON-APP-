@@ -20,13 +20,14 @@ import 'package:payton/screens/onboarding/signin.dart';
 import 'package:payton/screens/utility/receipt_page.dart';
 import 'package:payton/screens/utility/transaction_pin_drawer.dart';
 
-Future<Map<String, dynamic>?> fetchUpdatedUserDetails() async {
+Future<UserDet?> fetchUpdatedUserDetails() async {
   try {
     final response = await HttpUtil(baseUrl).get("/user");
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
-      return responseBody["user"];
+    if (res.success) {
+      saveUserData(res.data["user"]);
+      return UserDet.fromJson(res.data["user"]);
     }
     return null;
   } catch (e) {
@@ -120,9 +121,9 @@ class _TransactionSummaryPageState
         if (updatedUser != null) {
           // Update the user provider
           ref.read(userDetailsProvider.notifier).state =
-              UserDet.fromJson(updatedUser);
+              updatedUser;
 
-          saveUserData(updatedUser);
+
         }
 
 

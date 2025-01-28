@@ -9,6 +9,7 @@ class BankDetailsNotifier extends StateNotifier<BankResponseModel?> {
 
   /// Update bank details.
   void updateBankDetails(BankResponseModel details) {
+    print("Updating bank details: ${details.toString()}");
     state = details;
   }
 

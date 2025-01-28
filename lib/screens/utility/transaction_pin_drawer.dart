@@ -4,36 +4,84 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payton/constants/color_constants.dart';
 import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/screens/onboarding/bank_details.dart';
 import 'package:payton/screens/onboarding/transaction_pin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class TransactionPinModal extends StatelessWidget {
-  final double? amount;  // Make amount nullable
+  final double? amount; // Make amount nullable
   final Function(String) onPinSubmitted;
   final VoidCallback onClose;
+  final BankResponseModel? bankDetails;
 
   const TransactionPinModal({
     Key? key,
-    this.amount = 0.0,  // Default value if no amount is passed
+    this.amount = 0.0, // Default value if no amount is passed
+    this.bankDetails,
     required this.onPinSubmitted,
     required this.onClose,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+
     return Container(
+      height: double.infinity,
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(16),
           topRight: Radius.circular(16),
+
         ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 8),
+
+          if (bankDetails != null)
+            Container(
+              padding: EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10.0),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8.0,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Bank Details",
+                    style: TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 8.0),
+                  Text(
+                    "Bank Name: ${bankDetails!.bankName}",
+                    style: TextStyle(fontSize: 14.0),
+                  ),
+                  Text(
+                    "Account Number: ${bankDetails!.accountNumber}",
+                    style: TextStyle(fontSize: 14.0),
+                  ),
+                  Text(
+                    "Account Name: ${bankDetails!.accountName}",
+                    style: TextStyle(fontSize: 14.0),
+                  ),
+                ],
+              ),
+            ),
+
           // Handle bar
           Container(
             width: 40,
@@ -250,7 +298,7 @@ class _PinFormState extends State<PinForm> {
                 ),
               ),
               child: Text(
-                "Pay",
+                "Complete",
                 style: GoogleFonts.instrumentSans(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,

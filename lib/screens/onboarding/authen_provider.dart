@@ -99,7 +99,6 @@ class TransactionResponse {
   final bool success;
   final String message;
 
-
   TransactionResponse({required this.message, required this.success});
 }
 
@@ -108,7 +107,8 @@ class SetTransactionResponse {
   final String message;
   final bool bankSet;
 
-  SetTransactionResponse({required this.message, required this.success, required this.bankSet});
+  SetTransactionResponse(
+      {required this.message, required this.success, required this.bankSet});
 }
 
 class BankResponseModel {
@@ -271,11 +271,17 @@ class AuthProvider with ChangeNotifier {
     final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
     if (res.success) {
-      //  final responseBody = jsonDecode(res.data);
 
       saveLoginData(res.data["token"], res.data["user"]);
 
       final User = UserDet.fromJson(res.data['user']);
+
+      if (User.bank_set) {
+
+        ref.read(bankDetailsProvider.notifier).updateBankDetails(
+              BankResponseModel.fromJson(res.data["user"]["bank"]),
+            );
+      }
 
       // Store the user data in the provider
       ref.read(userDetailsProvider.notifier).state = User;
@@ -368,7 +374,8 @@ class AuthProvider with ChangeNotifier {
         });
         final userDet = ref.read(userDetailsProvider);
 
-        final response = SetTransactionResponse(message: status, success: true, bankSet: userDet!.bank_set);
+        final response = SetTransactionResponse(
+            message: status, success: true, bankSet: userDet!.bank_set);
 
         return response;
       } else {
@@ -381,7 +388,9 @@ class AuthProvider with ChangeNotifier {
     } catch (e) {
       // Handle network or other errors
       return SetTransactionResponse(
-          message: 'An error occurred while setting the PIN', success: false, bankSet: false);
+          message: 'An error occurred while setting the PIN',
+          success: false,
+          bankSet: false);
     }
   }
 
@@ -424,6 +433,15 @@ class AuthProvider with ChangeNotifier {
         ref.read(bankDetailsProvider.notifier).updateBankDetails(
               BankResponseModel.fromJson(res.data),
             );
+
+        final userDets = ref.read(userDetailsProvider);
+
+        if (userDets != null) {
+          // Update the state using copyWith
+          ref.read(userDetailsProvider.notifier).state =
+              userDets.copyWith(bank_set: true);
+        }
+
         final status =
             res.message as String? ?? 'Bank details successfully created';
 
