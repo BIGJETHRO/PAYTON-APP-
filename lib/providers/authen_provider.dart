@@ -271,13 +271,11 @@ class AuthProvider with ChangeNotifier {
     final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
     if (res.success) {
-
       saveLoginData(res.data["token"], res.data["user"]);
 
       final User = UserDet.fromJson(res.data['user']);
 
       if (User.bank_set) {
-
         ref.read(bankDetailsProvider.notifier).updateBankDetails(
               BankResponseModel.fromJson(res.data["user"]["bank"]),
             );
@@ -294,6 +292,29 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<dynamic> fetchUser(WidgetRef ref) async {
+    final response = await HttpUtil(baseUrl).get("/user");
+
+    print(jsonDecode(response.body));
+
+    final res = ApiResponseModel.fromJson(jsonDecode(response.body));
+
+    if (res.success) {
+      saveUserData(res.data["user"]);
+
+      final User = UserDet.fromJson(res.data['user']);
+
+      // Store the user data in the provider
+      ref.read(userDetailsProvider.notifier).state = User;
+
+      return User;
+    } else {
+      // Handle the error and print the error message
+      final error = res.message ?? 'Error fetching user failed';
+      return error;
+    }
+  }
+
   // Function to confirm email OTP
   Future<ApiResponseModel> confirmEmailOtp(String otp, String email) async {
     final response = await http.post(
@@ -303,7 +324,6 @@ class AuthProvider with ChangeNotifier {
         'email': email,
         'otp': otp,
       },
-
     );
 
     final res = ApiResponseModel.fromJson(jsonDecode(response.body));

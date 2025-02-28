@@ -4,7 +4,7 @@ description: "Pay a ton of bills with payment_app."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 
-version: 1.0.0+3
+version: 1.1.0+1
 
 environment:
   sdk: '>=3.3.4 <4.0.0'
@@ -57,7 +57,7 @@ dependencies:
   flutter_svg: ^2.0.16
   dotted_line: ^3.2.3
   dart_jsonwebtoken: ^2.14.2
-  isw_mobile_sdk: ^1.1.3
+
 
   
 dev_dependencies:
@@ -65,10 +65,7 @@ dev_dependencies:
     sdk: flutter
   flutter_launcher_icons: "^0.13.1"
 
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path: "assets/images/base logo.png"
+
 
   build_runner: ^2.2.0
   json_serializable: ^6.6.1

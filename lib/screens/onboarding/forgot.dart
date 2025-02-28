@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
@@ -24,6 +24,80 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _isCodeSent = false;
+  bool _isFormValid = false;
+
+  void _validateForm() {
+    setState(() {
+      if (!_isCodeSent) {
+        // For email verification form
+        _isFormValid = _emailController.text.isNotEmpty &&
+            _emailValidator(_emailController.text) == null;
+      } else {
+        // For password change form
+        _isFormValid = _formKey.currentState?.validate() ?? false;
+      }
+    });
+  }
+
+// Update password validators to handle both states
+  String? _passwordValidator(String? value) {
+    if (!_isCodeSent)
+      return null; // Skip validation if not in password change state
+
+    if (value == null || value.isEmpty) {
+      return 'Password cannot be empty';
+    }
+
+    if (value.length < 7) {
+      return 'Password must be at least 7 characters long';
+    }
+
+    final hasLetter = RegExp(r'[A-Za-z]');
+    if (!hasLetter.hasMatch(value)) {
+      return 'Password must contain at least one letter';
+    }
+
+    final hasNumber = RegExp(r'[0-9]');
+    if (!hasNumber.hasMatch(value)) {
+      return 'Password must contain at least one number';
+    }
+
+    return null;
+  }
+
+  String? _confirmPasswordValidator(String? value) {
+    if (!_isCodeSent)
+      return null; // Skip validation if not in password change state
+
+    if (value == null || value.isEmpty) {
+      return 'Password cannot be empty';
+    }
+
+    if (value.length < 7) {
+      return 'Password must be at least 7 characters long';
+    }
+
+    if (value != _passwordController.text) {
+      return "Passwords do not match";
+    }
+
+    return null;
+  }
+
+  String? _tokenValidator(String? value) {
+    if (!_isCodeSent)
+      return null; // Skip validation if not in email verification state
+
+    if (value == null || value.isEmpty) {
+      return 'Token cannot be empty';
+    }
+
+    if (value.length != 4) {
+      return 'Token must be 4 characters long';
+    }
+
+    return null;
+  }
 
 // Function to handle registration and make use of the provider
   Future<void> _forgotPassword() async {
@@ -38,10 +112,11 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
             .read(authProvider.notifier)
             .recoverPassword(_emailController.text, ref);
 
-        if (result == "200") {
+        if (result.success) {
           // Print user's fullname, email, and phone
           setState(() {
             _isCodeSent = true;
+            _isFormValid = false;
           });
 
           _showSuccessPopup(context, "Reset code sent");
@@ -49,7 +124,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
           // Registration successful, navigate to the next screen
         } else {
           // Registration failed, show error message
-          _showErrorPopup(context, result);
+          _showErrorPopup(context, result.message);
         }
       } catch (e) {
         // Handle any unexpected error that occurred during the registration process
@@ -80,8 +155,8 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
         // Call the registerUser function using the authProvider
         final result =
             await ref.read(authProvider.notifier).changePassword(data, ref);
-        print(result);
-        if (result == "200") {
+
+        if (result.success) {
           // Print user's fullname, email, and phone
           setState(() {
             _isCodeSent = true;
@@ -94,7 +169,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
           // Registration successful, navigate to the next screen
         } else {
           // Registration failed, show error message
-          _showErrorPopup(context, result);
+          _showErrorPopup(context, result.message);
         }
       } catch (e) {
         // Handle any unexpected error that occurred during the registration process
@@ -117,65 +192,6 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
     if (!emailRegex.hasMatch(value)) {
       return 'Enter a valid email';
     }
-    return null;
-  }
-
-  String? _passwordValidator(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password cannot be empty';
-    }
-
-    // Check if the password is at least 7 characters long
-    if (value.length < 7) {
-      return 'Password must be at least 7 characters long';
-    }
-
-    // Check if the password contains at least one letter
-    final hasLetter = RegExp(r'[A-Za-z]');
-    if (!hasLetter.hasMatch(value)) {
-      return 'Password must contain at least one letter';
-    }
-
-    // Check if the password contains at least one number
-    final hasNumber = RegExp(r'[0-9]');
-    if (!hasNumber.hasMatch(value)) {
-      return 'Password must contain at least one number';
-    }
-    if (value != _confirmPasswordController.text) {
-      return "Password does  not match";
-    }
-
-    // If all conditions are met, return null
-    return null;
-  }
-
-  String? _confirmPasswordValidator(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password cannot be empty';
-    }
-
-    // Check if the password is at least 7 characters long
-    if (value.length < 7) {
-      return 'Password must be at least 7 characters long';
-    }
-
-    if (value != _passwordController.text) {
-      return "Password does  not match";
-    }
-    // If all conditions are met, return null
-    return null;
-  }
-
-  String? _tokenValidator(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Token cannot be empty';
-    }
-
-    // Check if the password is at least 7 characters long
-    if (value.length != 4) {
-      return 'Token must be at 4 characters long';
-    }
-
     return null;
   }
 
@@ -213,6 +229,7 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
                 SizedBox(height: 10),
                 Form(
                   key: _formKey,
+                  onChanged: _validateForm,
                   child: Column(
                     children: [
                       const SizedBox(height: 16.0),
@@ -344,13 +361,16 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
                         child: _isLoading
                             ? CircularProgressIndicator()
                             : ElevatedButton(
-                                onPressed: _isCodeSent
-                                    ? _changePassword
-                                    : _forgotPassword,
+                                onPressed: _isFormValid
+                                    ? (_isCodeSent
+                                        ? _changePassword
+                                        : _forgotPassword)
+                                    : null,
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.surface,
+                                  backgroundColor: _isFormValid
+                                      ? Theme.of(context).colorScheme.surface
+                                      : Colors.grey,
                                   foregroundColor: Colors.white,
                                   minimumSize: const Size(double.infinity, 48),
                                   shape: RoundedRectangleBorder(

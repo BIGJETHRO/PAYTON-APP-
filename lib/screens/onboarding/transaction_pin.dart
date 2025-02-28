@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:payton/screens/home/main_page.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:payton/screens/onboarding/bank_details.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';

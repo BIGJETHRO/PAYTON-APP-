@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/models/response/api_response_model.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
@@ -100,7 +101,7 @@ class _OtpFormState extends State<OtpForm> {
 
     try {
       // Call verifyEmail provider to verify the OTP
-      dynamic response = await ref
+      ApiResponseModel response = await ref
           .read(authProvider.notifier)
           .confirmEmailOtp(otp, widget.userData.email);
 
@@ -108,7 +109,7 @@ class _OtpFormState extends State<OtpForm> {
         _isLoading = false;
       });
 
-      if (response == "okay") {
+      if (response.success) {
         _showSuccessPopup(context, "Email Verification Successful");
         // OTP verification successful, navigate to the next screen
         Navigator.push(
@@ -119,7 +120,7 @@ class _OtpFormState extends State<OtpForm> {
         );
       } else {
         // Show error message from the API
-        _showErrorPopup(context, response);
+        _showErrorPopup(context, response.message);
       }
     } catch (e) {
       // Handle any unexpected error

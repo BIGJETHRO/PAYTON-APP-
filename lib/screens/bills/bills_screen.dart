@@ -84,16 +84,12 @@ class _BillsScreenState extends State<BillsScreen> {
         size: 40,
         color: Colors.white,
       ),
-      ServicePage(
-        service: ServiceFormType.betting,
-        service_name: "betting",
-      ),
+      OfflinePage(),
     ),
     ServiceItem(
       'Send User',
       Icon(
-
-        FluentIcons.gift_card_20_regular,
+        FluentIcons.send_person_16_regular,
         size: 40,
         color: Colors.white,
       ),
@@ -103,7 +99,7 @@ class _BillsScreenState extends State<BillsScreen> {
       ),
     ),
     ServiceItem(
-      'Transfer',
+      'Tickets',
       Icon(
         FluentIcons.ticket_diagonal_20_regular,
         size: 40,

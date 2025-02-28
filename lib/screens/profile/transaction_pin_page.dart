@@ -8,7 +8,7 @@ import 'package:payton/screens/home/main_page.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
-import '../onboarding/authen_provider.dart';
+import '../../providers/authen_provider.dart';
 
 class TransactionPinPage extends ConsumerStatefulWidget {
   const TransactionPinPage({super.key});

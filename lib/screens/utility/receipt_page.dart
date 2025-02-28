@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
 import 'package:payton/constants/decorators.dart';
 import 'package:payton/constants/service_constants.dart';
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payton/screens/home/home_screen.dart';
 import 'package:payton/screens/home/main_page.dart';
 
 class RecieptPage extends StatelessWidget {

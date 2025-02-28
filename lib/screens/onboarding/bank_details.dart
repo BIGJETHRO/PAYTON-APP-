@@ -10,7 +10,7 @@ import 'package:payton/constants/widgets/form_input.dart';
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/screens/home/main_page.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:payton/screens/utility/service_item.dart';
 

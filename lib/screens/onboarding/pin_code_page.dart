@@ -5,12 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:payton/constants/color_constants.dart';
 import 'package:payton/models/authentication/items/log_in_item.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/providers/state_notifier_provider/auth_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
-
 
 class PinPage extends ConsumerStatefulWidget {
   const PinPage({super.key});
@@ -29,9 +28,10 @@ class _PinPageState extends ConsumerState<PinPage> {
         "assets/images/logo.png",
         [
           NotificationChannel(
-              channelKey: 'basic_channel',
-              channelName: 'Basic Notification',
-              channelDescription: 'the best notifications')
+            channelKey: 'basic_channel',
+            channelName: 'Basic Notification',
+            channelDescription: 'the best notifications',
+          )
         ],
         debug: true);
   }

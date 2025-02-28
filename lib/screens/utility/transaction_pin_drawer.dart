@@ -3,21 +3,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payton/constants/color_constants.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
-import 'package:payton/screens/onboarding/bank_details.dart';
-import 'package:payton/screens/onboarding/transaction_pin.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
+
 class TransactionPinModal extends StatelessWidget {
-  final double? amount; // Make amount nullable
+  final double? amount;
   final Function(String) onPinSubmitted;
   final VoidCallback onClose;
   final BankResponseModel? bankDetails;
 
   const TransactionPinModal({
     Key? key,
-    this.amount = 0.0, // Default value if no amount is passed
+    this.amount = 0.0,
     this.bankDetails,
     required this.onPinSubmitted,
     required this.onClose,
@@ -25,148 +24,157 @@ class TransactionPinModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Get the keyboard height
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
 
-    return Container(
-      height: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
+    return Padding(
+      // Add padding to push content above keyboard
+      padding: EdgeInsets.only(bottom: bottom),
+      child: SingleChildScrollView(
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+            ),
+          ),
+          // Wrap content in AnimatedContainer to smoothly animate height changes
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 8),
 
+                if (bankDetails != null)
+                  Container(
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10.0),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 8.0,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Bank Details",
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8.0),
+                        Text(
+                          "Bank Name: ${bankDetails!.bankName}",
+                          style: const TextStyle(fontSize: 14.0),
+                        ),
+                        Text(
+                          "Account Number: ${bankDetails!.accountNumber}",
+                          style: const TextStyle(fontSize: 14.0),
+                        ),
+                        Text(
+                          "Account Name: ${bankDetails!.accountName}",
+                          style: const TextStyle(fontSize: 14.0),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                Text(
+                  "Enter Transaction PIN",
+                  style: GoogleFonts.instrumentSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                if (amount != null && amount! > 0)
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    decoration: BoxDecoration(
+                      color: faintPurpleColorTwo,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Amount",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        Text(
+                          "NGN$amount",
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 24),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: PinForm(
+                    onPinSubmitted: onPinSubmitted,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: TextButton(
+                    onPressed: onClose,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                        side: BorderSide(color: Colors.grey[300]!),
+                      ),
+                    ),
+                    child: Text(
+                      "Cancel",
+                      style: GoogleFonts.instrumentSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(height: 8),
-
-          if (bankDetails != null)
-            Container(
-              padding: EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8.0,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Bank Details",
-                    style: TextStyle(
-                      fontSize: 16.0,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 8.0),
-                  Text(
-                    "Bank Name: ${bankDetails!.bankName}",
-                    style: TextStyle(fontSize: 14.0),
-                  ),
-                  Text(
-                    "Account Number: ${bankDetails!.accountNumber}",
-                    style: TextStyle(fontSize: 14.0),
-                  ),
-                  Text(
-                    "Account Name: ${bankDetails!.accountName}",
-                    style: TextStyle(fontSize: 14.0),
-                  ),
-                ],
-              ),
-            ),
-
-          // Handle bar
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            "Enter Transaction PIN",
-            style: GoogleFonts.instrumentSans(
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Amount display (only show if amount is not null or 0)
-          if (amount != null && amount! > 0)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: faintPurpleColorTwo,
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Amount",
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  Text(
-                    "NGN$amount",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 24),
-          // PIN Form
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: PinForm(
-              onPinSubmitted: onPinSubmitted,
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Cancel button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: TextButton(
-              onPressed: onClose,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5),
-                  side: BorderSide(color: Colors.grey[300]!),
-                ),
-              ),
-              child: Text(
-                "Cancel",
-                style: GoogleFonts.instrumentSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-        ],
       ),
     );
   }
 }
-
 class PinForm extends StatefulWidget {
   final Function(String) onPinSubmitted;
 
@@ -281,6 +289,9 @@ class _PinFormState extends State<PinForm> {
           const SizedBox(height: 16.0),
           Consumer(builder: (context, ref, child) {
             return ElevatedButton(
+              onLongPress: (){
+                print("I was long pressed");
+              },
               onPressed: () {
                 if (_formKey.currentState!.validate()) {
                   _formKey.currentState!.save();

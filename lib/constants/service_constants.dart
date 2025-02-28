@@ -87,7 +87,7 @@ class PaymentInfo {
 
 class RechargeResponse {
   final int amount;
-  final String token;
+  final String? token;
   final String status;
   final String phone;
   final String email;
@@ -100,7 +100,7 @@ class RechargeResponse {
 
   RechargeResponse({
     required this.amount,
-    required this.token,
+    this.token,
     required this.status,
     required this.phone,
     required this.email,
@@ -115,9 +115,11 @@ class RechargeResponse {
   // Factory constructor to create RechargeResponse from JSON
   factory RechargeResponse.fromJson(Map<String, dynamic> json) {
     return RechargeResponse(
-      amount: json['amount'],
-      token: json['token'] ?? '', // Ensure token is not null
-      status: json['status'] ?? '', // Ensure status is not null
+      amount: int.tryParse(json['amount'].toString()) ?? 0,
+      token: json['token'] ?? '',
+      // Ensure token is not null
+      status: json['status'] ?? '',
+      // Ensure status is not null
       phone: json['phone'] ?? '',
       email: json['email'] ?? '',
       productName: json['product_name'] ?? '',
@@ -278,6 +280,7 @@ class FormFieldConfig {
   final Future<void> Function()? onTap;
   final Future<void> Function(String)? onChanged;
   final String controllerName;
+  final bool isNumber;
 
   FormFieldConfig({
     required this.label,
@@ -288,6 +291,7 @@ class FormFieldConfig {
     this.validator,
     this.onTap,
     this.onChanged,
+    this.isNumber = false,
   });
 }
 
@@ -351,6 +355,7 @@ List<FormFieldConfig> getDataFormFields(
       hintText: "Enter Phone Number",
       validator: validators["phone"],
       controllerName: "phone",
+      isNumber: true,
     ),
     FormFieldConfig(
       label: "Amount",
@@ -381,12 +386,14 @@ List<FormFieldConfig> getAirtimeFormFields(
       hintText: "Enter Phone Number",
       validator: validators["phone"],
       controllerName: "phone",
+      isNumber: true,
     ),
     FormFieldConfig(
       label: "Amount",
       hintText: "Plan Amount",
       controllerName: "amount",
       validator: validators["amount"],
+      isNumber: true,
     ),
   ];
 }
@@ -454,6 +461,7 @@ List<FormFieldConfig> getCableFormFields(
       hintText: "Enter Phone Number",
       controllerName: "phone",
       validator: validators["phone"],
+      isNumber: true,
     ),
   ];
 }
@@ -473,6 +481,7 @@ List<FormFieldConfig> getElectricityFormFields(
       controllerName: "service",
       isDropdown: true,
       readOnly: true,
+      isNumber: true,
     ),
     FormFieldConfig(
       label: "Payment Type",
@@ -491,6 +500,7 @@ List<FormFieldConfig> getElectricityFormFields(
       validator: validators["meter"],
       controllerName: "meter",
       onChanged: changes["meter"],
+      isNumber: true,
     ),
     FormFieldConfig(
       label: "Customer",
@@ -504,12 +514,14 @@ List<FormFieldConfig> getElectricityFormFields(
       hintText: "Plan Amount",
       controllerName: "amount",
       validator: validators["amount"],
+      isNumber: true,
     ),
     FormFieldConfig(
       label: "Phone",
       hintText: "Enter Phone Number",
       controllerName: "phone",
       validator: validators["phone"],
+      isNumber: true,
     ),
   ];
 }
@@ -536,12 +548,14 @@ List<FormFieldConfig> getBettingFormFields(
       validator: validators["account"],
       controllerName: "account",
       onChanged: changes["account"],
+      isNumber: true,
     ),
     FormFieldConfig(
       label: "Amount",
       hintText: "Funding Amount",
       controllerName: "amount",
       validator: validators["amount"],
+      isNumber: true,
     ),
   ];
 }
@@ -625,6 +639,7 @@ List<FormFieldConfig> getTransferFormDetails(
       hintText: "Transfer Amount",
       controllerName: "amount",
       validator: validators["amount"],
+      isNumber: true,
     ),
   ];
 }
@@ -729,8 +744,6 @@ class ModalHelper {
     );
   }
 
-
-
   static void showBankSelectionModal({
     required BuildContext context,
     required List<dynamic> data,
@@ -742,88 +755,99 @@ class ModalHelper {
     showModalBottomSheet(
       backgroundColor: Colors.white,
       context: context,
+      isScrollControlled: true,
       builder: (BuildContext context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
-            return Container(
-              height: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-              child: Column(
-                children: [
-                  // Search Field
-                  TextField(
-                    controller: searchController,
-                    decoration: InputDecoration(
-                      labelText: 'Search',
-                      hintText: 'Search banks...',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(5.0),
-                      ),
-                    ),
-                    onChanged: (value) {
-                      filteredData.value = data
-                          .where((option) =>
-                          RegExp(value, caseSensitive: false)
-                              .hasMatch(option.label))
-                          .toList();
-                    },
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: SingleChildScrollView(
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(context).size.height * 0.7,
                   ),
-                  const SizedBox(height: 10),
-                  // Bank List
-                  Expanded(
-                    child: ValueListenableBuilder<List<dynamic>>(
-                      valueListenable: filteredData,
-                      builder: (context, filteredOptions, _) {
-                        if (filteredOptions.isEmpty) {
-                          return const Center(
-                            child: Text(
-                              'No banks found.',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          );
-                        }
-                        return ListView.builder(
-                          itemCount: filteredOptions.length,
-                          itemBuilder: (context, index) {
-                            final option = filteredOptions[index];
-                            return GestureDetector(
-                              onTap: () {
-                                onSelect(option);
-                                Navigator.pop(context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                margin: const EdgeInsets.only(bottom: 20),
-                                decoration: shadowBox,
-                                child: Row(
-                                  children: [
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        option.label,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        maxLines: 2,
-                                      ),
-                                    ),
-                                  ],
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: searchController,
+                        decoration: InputDecoration(
+                          labelText: 'Search',
+                          hintText: 'Search banks...',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          filteredData.value = data
+                              .where((option) =>
+                                  RegExp(value, caseSensitive: false)
+                                      .hasMatch(option.label))
+                              .toList();
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      Flexible(
+                        child: ValueListenableBuilder<List<dynamic>>(
+                          valueListenable: filteredData,
+                          builder: (context, filteredOptions, _) {
+                            if (filteredOptions.isEmpty) {
+                              return const Center(
+                                child: Text(
+                                  'No banks found.',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey,
+                                  ),
                                 ),
-                              ),
+                              );
+                            }
+                            return ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: filteredOptions.length,
+                              itemBuilder: (context, index) {
+                                final option = filteredOptions[index];
+                                return GestureDetector(
+                                  onTap: () {
+                                    onSelect(option);
+                                    Navigator.pop(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    margin: const EdgeInsets.only(bottom: 20),
+                                    decoration: shadowBox,
+                                    child: Row(
+                                      children: [
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            option.label,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            maxLines: 2,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             );
                           },
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             );
           },
@@ -831,7 +855,6 @@ class ModalHelper {
       },
     );
   }
-
 }
 
 void showErrorPopup(BuildContext context, String message) {

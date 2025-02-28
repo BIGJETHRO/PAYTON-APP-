@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payton/constants/color_constants.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/constants/widgets/form_input.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:payton/screens/onboarding/verify_email.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
@@ -25,6 +26,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
+  bool _isFormValid = false;
+
+  void _validateForm() {
+    setState(() {
+      _isFormValid = _formKey.currentState?.validate() ?? false;
+    });
+  }
 
 // Function to handle registration and make use of the provider
   Future<void> _register() async {
@@ -78,6 +86,32 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return null;
   }
 
+  String? _passwordValidator(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Password cannot be empty';
+    }
+
+    if (value.length < 6) {
+      return 'Password must be at least 6 characters long';
+    }
+
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Password must contain at least one number';
+    }
+
+    return null;
+  }
+
+  String? _confirmPasswordValidator(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Confirm password cannot be empty';
+    }
+    if (value != _passwordController.text) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
+
   String? _requiredValidator(String? value) {
     if (value == null || value.isEmpty) {
       return 'This field cannot be empty';
@@ -118,149 +152,44 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 SizedBox(height: 50),
                 Form(
                   key: _formKey,
+                  onChanged: _validateForm,
                   child: Column(
                     children: [
-                      TextFormField(
+                      FormInput(
                         controller: _nameController,
-                        decoration: InputDecoration(
-                          labelText: 'Full name',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(
-                            FluentIcons.person_32_regular,
-                            color: Color(0xFF646464),
-                          ),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
+                        label: "Full name",
                         validator: _requiredValidator,
+                        suffixIcon: FluentIcons.person_32_regular,
                       ),
                       const SizedBox(height: 16.0),
-                      TextFormField(
+                      FormInput(
                         controller: _emailController,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.mail_32_regular,
-                              color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
+                        label: "Email",
                         validator: _emailValidator,
+                        suffixIcon: FluentIcons.mail_32_regular,
                       ),
                       const SizedBox(height: 16.0),
-                      TextFormField(
+                      FormInput(
                         controller: _phoneController,
-                        decoration: InputDecoration(
-                          labelText: 'Phone Number',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.call_32_regular,
-                              color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
-                        keyboardType: TextInputType.phone,
+                        label: "Phone Number",
                         validator: _requiredValidator,
+                        suffixIcon: FluentIcons.call_32_regular,
                       ),
                       const SizedBox(height: 16.0),
-                      TextFormField(
+                      FormInput(
                         controller: _passwordController,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular,
-                              color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
-                        obscureText: true,
-                        validator: _requiredValidator,
+                        label: "Password",
+                        validator: _passwordValidator,
+                        suffixIcon: FluentIcons.lock_closed_32_regular,
+                        isPassword: true,
                       ),
                       const SizedBox(height: 16.0),
-                      TextFormField(
+                      FormInput(
                         controller: _confirmPasswordController,
-                        decoration: InputDecoration(
-                          labelText: 'Confirm Password',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular,
-                              color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
-                        obscureText: true,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Confirm password cannot be empty';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
+                        label: "Confirm Password",
+                        validator: _confirmPasswordValidator,
+                        suffixIcon: FluentIcons.lock_closed_32_regular,
+                        isPassword: true,
                       ),
                       SizedBox(height: 40),
                       Padding(
@@ -268,11 +197,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         child: _isLoading
                             ? CircularProgressIndicator()
                             : ElevatedButton(
-                                onPressed: _register,
+                                onPressed: _isFormValid ? _register : null,
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.surface,
+                                  backgroundColor: _isFormValid
+                                      ? Theme.of(context).colorScheme.surface
+                                      : Colors.grey,
                                   foregroundColor: Colors.white,
                                   minimumSize: const Size(double.infinity, 48),
                                   shape: RoundedRectangleBorder(

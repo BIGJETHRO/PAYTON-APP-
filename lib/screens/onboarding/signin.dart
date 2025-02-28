@@ -2,8 +2,9 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:payton/constants/widgets/form_input.dart';
 import 'package:payton/screens/home/main_page.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/screens/onboarding/bank_details.dart';
 import 'package:payton/screens/onboarding/forgot.dart';
 
@@ -27,6 +28,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _isFormValid = false;
+
+  void _validateForm() {
+    setState(() {
+      _isFormValid = _formKey.currentState?.validate() ?? false;
+    });
+  }
 
   Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
@@ -41,7 +49,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
         if (result is UserDet) {
           showSuccessPopup(context, "Login Successful");
-        
 
           // Navigate based on pin_set status
           if (!result.pin_set) {
@@ -53,7 +60,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
             );
           } else if (!result.bank_set) {
-
             // Navigate to the set pin screen if pin is not set
             Navigator.pushReplacement(
               context,
@@ -138,59 +144,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 SizedBox(height: 30),
                 Form(
                   key: _formKey,
+                  onChanged: _validateForm,
                   child: Column(
                     children: [
                       const SizedBox(height: 16.0),
-                      TextFormField(
+                      FormInput(
                         controller: _emailController,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.mail_32_regular,
-                              color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
+                        label: "Email",
                         validator: _emailValidator,
+                        suffixIcon: FluentIcons.mail_32_regular,
                       ),
                       const SizedBox(height: 16.0),
-                      TextFormField(
+                      FormInput(
                         controller: _passwordController,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          floatingLabelStyle:
-                              TextStyle(color: Color(0xFF646464)),
-                          suffixIcon: Icon(FluentIcons.lock_closed_32_regular,
-                              color: Color(0xFF646464)),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16.0 * 1.5, vertical: 16.0),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 1.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Color(0xFF646464), width: 2.0),
-                            borderRadius: BorderRadius.all(Radius.circular(5)),
-                          ),
-                        ),
-                        obscureText: true,
+                        label: "Password",
+                        isPassword: true,
+                        suffixIcon: FluentIcons.lock_closed_32_regular,
                         validator: _requiredValidator,
                       ),
                       Align(
@@ -225,11 +194,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         child: _isLoading
                             ? CircularProgressIndicator()
                             : ElevatedButton(
-                                onPressed: _login,
+                                onPressed: _isFormValid ? _login : null,
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.surface,
+                                  backgroundColor: _isFormValid
+                                      ? Theme.of(context).colorScheme.surface
+                                      : Colors.grey,
                                   foregroundColor: Colors.white,
                                   minimumSize: const Size(double.infinity, 48),
                                   shape: RoundedRectangleBorder(

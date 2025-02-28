@@ -37,6 +37,7 @@ class ServicePage extends StatefulWidget {
 class _ServicePageState extends State<ServicePage> {
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
+  bool _isFormValid = false;
   final Map<String, TextEditingController> _controllers = {};
   final Map<String, String? Function(String?)?> _validators = {};
   final Map<String, FormFieldAction> _actions = {};
@@ -54,6 +55,12 @@ class _ServicePageState extends State<ServicePage> {
     _initializeActions();
     _initializeChanges();
     _initializeServices();
+  }
+
+  void _validateForm() {
+    setState(() {
+      _isFormValid = _formKey.currentState?.validate() ?? false;
+    });
   }
 
   void _initializeControllers() {
@@ -133,8 +140,25 @@ class _ServicePageState extends State<ServicePage> {
       if (value == null || value.isEmpty) {
         return 'Amount cannot be empty';
       }
+
+      // Check if the value is a valid number
+      if (!RegExp(r'^\d+$').hasMatch(value)) {
+        return 'Amount must contain only numbers';
+      }
+
+      // Convert to number and check for negative values
+      double? amount = double.tryParse(value);
+      if (amount == null) {
+        return 'Please enter a valid amount';
+      }
+
+      if (amount <= 0) {
+        return 'Amount must be greater than 0';
+      }
+
       return null;
     };
+
     _validators['account'] = (value) {
       if (value == null || value.isEmpty) {
         return 'Account cannot be empty';
@@ -380,7 +404,6 @@ class _ServicePageState extends State<ServicePage> {
 
           final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-
           if (res.success) {
             final List<dynamic> jsonResponse = res.data;
             setState(() {
@@ -403,7 +426,6 @@ class _ServicePageState extends State<ServicePage> {
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
           final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-
           if (res.success) {
             final List<dynamic> jsonResponse = res.data;
             setState(() {
@@ -425,7 +447,6 @@ class _ServicePageState extends State<ServicePage> {
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
           final res = ApiResponseModel.fromJson(json.decode(response.body));
-
 
           if (res.success) {
             final List<dynamic> jsonResponse = res.data;
@@ -451,7 +472,6 @@ class _ServicePageState extends State<ServicePage> {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
 
-
           final res = ApiResponseModel.fromJson(json.decode(response.body));
 
           if (res.success) {
@@ -474,8 +494,6 @@ class _ServicePageState extends State<ServicePage> {
         try {
           final response =
               await HttpUtil(baseUrl).get('/services/${widget.service_name}');
-
-        
 
           final res = ApiResponseModel.fromJson(json.decode(response.body));
 
@@ -513,7 +531,6 @@ class _ServicePageState extends State<ServicePage> {
 
       final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-
       if (res.success) {
         final Map<String, dynamic> jsonResponse = res.data;
         setState(() {
@@ -540,7 +557,6 @@ class _ServicePageState extends State<ServicePage> {
         .get('/services/${widget.service_name}/variations/$provider');
 
     final res = ApiResponseModel.fromJson(json.decode(response1.body));
-
 
     if (res.success) {
       final Map<String, dynamic> jsonResponse = res.data;
@@ -571,15 +587,10 @@ class _ServicePageState extends State<ServicePage> {
       final res = ApiResponseModel.fromJson(json.decode(response.body));
 
       if (res.success) {
-
-
-
-          final customerName = res.data['Customer_Name'];
-          _controllers["customer"]!.text =
-              customerName ?? 'Customer name not found';
-          _controllers["amount"]!.text =
-              res.data['Renewal_Amount'].toString();
-
+        final customerName = res.data['Customer_Name'];
+        _controllers["customer"]!.text =
+            customerName ?? 'Customer name not found';
+        _controllers["amount"]!.text = res.data['Renewal_Amount'].toString();
       } else {
         _controllers["customer"]!.text = 'Error fetching data';
       }
@@ -610,13 +621,10 @@ class _ServicePageState extends State<ServicePage> {
 
       final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-
       if (res.success) {
-
-          final customerName = res.data['Customer_Name'];
-          _controllers["customer"]!.text =
-              customerName ?? 'Customer name not found';
-
+        final customerName = res.data['Customer_Name'];
+        _controllers["customer"]!.text =
+            customerName ?? 'Customer name not found';
       } else {
         _controllers["customer"]!.text = 'Error fetching data';
       }
@@ -639,7 +647,7 @@ class _ServicePageState extends State<ServicePage> {
       final response = await HttpUtil(baseUrl).get('/verify-user/$providerId');
       final res = ApiResponseModel.fromJson(json.decode(response.body));
 
-      if (res.data) {
+      if (res.success) {
         final data = res.data;
 
         _controllers["customerId"]!.text = data["ID"].toString();
@@ -692,55 +700,55 @@ class _ServicePageState extends State<ServicePage> {
     switch (widget.service) {
       case ServiceFormType.data:
         serviceSummary = ServiceSummary(
-          recipient: _controllers["phone"]!.text,
-          amount: _controllers["amount"]!.text,
-          service: _controllers["service"]!.text,
-          description: _controllers["plan"]!.text,
+          recipient: _controllers["phone"]!.text.toString(),
+          amount: _controllers["amount"]!.text.toString(),
+          service: _controllers["service"]!.text.toString(),
+          description: _controllers["plan"]!.text.toString(),
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         paymentInfo = PaymentInfo(
-          amount: _controllers["amount"]!.text,
-          phone: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
+          phone: _controllers["phone"]!.text.toString(),
           variation_code: _controllers["variation"]!.text,
-          recipient: _controllers["phone"]!.text,
+          recipient: _controllers["phone"]!.text.toString(),
         );
         break;
       case ServiceFormType.airtime:
         serviceSummary = ServiceSummary(
-          recipient: _controllers["phone"]!.text,
-          amount: _controllers["amount"]!.text,
+          recipient: _controllers["phone"]!.text.toString(),
+          amount: _controllers["amount"]!.text.toString(),
           service: _controllers["service"]!.text,
           description: widget.service.name,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         paymentInfo = PaymentInfo(
-          amount: _controllers["amount"]!.text,
-          phone: _controllers["phone"]!.text,
-          recipient: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
+          phone: _controllers["phone"]!.text.toString(),
+          recipient: _controllers["phone"]!.text.toString(),
         );
 
         break;
       case ServiceFormType.cable:
         serviceSummary = serviceSummary = ServiceSummary(
-          recipient: _controllers["decoder"]!.text,
-          amount: _controllers["amount"]!.text,
-          service: _controllers["service"]!.text,
+          recipient: _controllers["decoder"]!.text.toString(),
+          amount: _controllers["amount"]!.text.toString(),
+          service: _controllers["service"]!.text.toString(),
           description: _controllers["plan"]!.text,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         if (_controllers["paymentType"]!.text == "renew") {
           paymentInfo = PaymentInfo(
-            amount: _controllers["amount"]!.text,
-            phone: _controllers["phone"]!.text,
+            amount: _controllers["amount"]!.text.toString(),
+            phone: _controllers["phone"]!.text.toString(),
             recipient: _controllers["decoder"]!.text,
             subscription_type: _controllers["paymentType"]!.text,
           );
         } else {
           paymentInfo = PaymentInfo(
-            amount: _controllers["amount"]!.text,
-            phone: _controllers["phone"]!.text,
+            amount: _controllers["amount"]!.text.toString(),
+            phone: _controllers["phone"]!.text.toString(),
             variation_code: _controllers["variation"]!.text,
-            recipient: _controllers["decoder"]!.text,
+            recipient: _controllers["decoder"]!.text.toString(),
             quantity: _controllers["quantity"]?.text ?? "1",
             subscription_type: _controllers["paymentType"]!.text,
           );
@@ -750,33 +758,33 @@ class _ServicePageState extends State<ServicePage> {
       case ServiceFormType.electricity:
         serviceSummary = serviceSummary = ServiceSummary(
           recipient: _controllers["customer"]!.text,
-          amount: _controllers["amount"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
           service: _controllers["service"]!.text,
           description: "Meter Purchase for ${_controllers["meter"]!.text}",
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         paymentInfo = PaymentInfo(
-          amount: _controllers["amount"]!.text,
-          phone: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
+          phone: _controllers["phone"]!.text.toString(),
           variation_code: _controllers["paymentType"]!.text.toLowerCase(),
-          recipient: _controllers["meter"]!.text,
+          recipient: _controllers["meter"]!.text.toString(),
         );
         break;
       case ServiceFormType.betting:
         serviceSummary = serviceSummary = ServiceSummary(
           recipient:
               "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
-          amount: _controllers["amount"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
           service: _controllers["service"]!.text,
           description:
               "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         paymentInfo = PaymentInfo(
-          amount: _controllers["amount"]!.text,
-          phone: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
+          phone: _controllers["phone"]!.text.toString(),
           variation_code: _controllers["variation"]!.text,
-          recipient: _controllers["phone"]!.text,
+          recipient: _controllers["phone"]!.text.toString(),
         );
         break;
 
@@ -784,24 +792,24 @@ class _ServicePageState extends State<ServicePage> {
         serviceSummary = serviceSummary = ServiceSummary(
           recipient:
               "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
-          amount: _controllers["amount"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
           service: _controllers["service"]!.text,
           description:
-              "${_controllers["service"]!.text} : ${_controllers["account"]!.text}",
+              "${_controllers["service"]!.text} : ${_controllers["account"]!.text.toString()}",
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         paymentInfo = PaymentInfo(
-          amount: _controllers["amount"]!.text,
-          phone: _controllers["phone"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
+          phone: _controllers["phone"]!.text.toString(),
           variation_code: _controllers["variation"]!.text,
-          recipient: _controllers["phone"]!.text,
+          recipient: _controllers["phone"]!.text.toString(),
         );
         break;
 
       case ServiceFormType.transfer:
         serviceSummary = ServiceSummary(
           recipient: _controllers["customer"]!.text,
-          amount: _controllers["amount"]!.text,
+          amount: _controllers["amount"]!.text.toString(),
           description: "Transfer To ${_controllers["tag"]!.text}",
           service: widget.service.name,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
@@ -915,6 +923,7 @@ class _ServicePageState extends State<ServicePage> {
                     child: SingleChildScrollView(
                       child: Form(
                           key: _formKey,
+                          onChanged: _validateForm,
                           child: Column(
                             children: [
                               ..._getFormFields().map((field) => Padding(
@@ -941,6 +950,7 @@ class _ServicePageState extends State<ServicePage> {
       readOnly: field.readOnly,
       dropDown: field.isDropdown,
       onChanged: field.onChanged,
+      isNumber: field.isNumber,
     );
   }
 
@@ -954,10 +964,12 @@ class _ServicePageState extends State<ServicePage> {
               ),
             )
           : ElevatedButton(
-              onPressed: _handleSubmit,
+              onPressed: _isFormValid ? _handleSubmit : null,
               style: ElevatedButton.styleFrom(
+                backgroundColor: _isFormValid
+                    ? Theme.of(context).colorScheme.surface
+                    : Colors.grey,
                 elevation: 0,
-                backgroundColor: Theme.of(context).colorScheme.surface,
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 48),
                 shape: RoundedRectangleBorder(

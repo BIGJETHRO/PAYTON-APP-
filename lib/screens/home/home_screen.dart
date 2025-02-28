@@ -10,6 +10,8 @@ import 'package:lottie/lottie.dart';
 import 'package:pay_with_paystack/pay_with_paystack.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:payton/components/quick_action_button.dart';
+import 'package:payton/components/transaction_components.dart';
 import 'package:payton/constants/asset_path.dart';
 import 'package:payton/constants/color_constants.dart';
 import 'package:payton/constants/service_constants.dart';
@@ -26,7 +28,7 @@ import 'package:payton/providers/state_notifier_provider/bank_provider.dart';
 import 'package:payton/providers/state_notifier_provider/paystack_provider.dart';
 import 'package:payton/screens/amount_sheet.dart';
 import 'package:payton/screens/bills/bills_screen.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:payton/screens/profile/profile_screen.dart';
 import 'package:payton/screens/repayments/repayments_screen.dart';
@@ -47,7 +49,7 @@ import '../../constants/decorators.dart';
 final userDetailsProvider = StateProvider<UserDet?>((ref) => null);
 
 // Add this function to load user data on app startup
-Future<UserDet?> loadUserData() async {
+Future<UserDet?> loadUserData(bool) async {
   try {
     final prefs = await SharedPreferences.getInstance();
     final userData = prefs.getString('user');
@@ -70,6 +72,13 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   StreamSubscription? _sub;
+  bool _isLoading = false;
+  bool _isProcessing = false;
+  late SharedPreferences prefs;
+
+  TextEditingController amountController = TextEditingController();
+  UserDet? user;
+  bool _isBalanceHidden = false;
 
   @override
   void initState() {
@@ -86,26 +95,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _loadUserDetails() async {
-    final userData = await loadUserData();
+    final userData = await loadUserData(true);
 
     if (userData != null) {
       ref.read(userDetailsProvider.notifier).state = userData;
     }
   }
 
+  Future<void> _refreshBalance() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await ref.read(authProvider.notifier).fetchUser(ref);
+      await _loadUserDetails(); // Reload user details after refresh
+    } catch (e) {
+      print(e);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('An unexpected error occurred: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     _sub?.cancel();
+    amountController.dispose();
     super.dispose();
   }
-
-  bool _isLoading = false;
-  bool _isProcessing = false;
-  late SharedPreferences prefs;
-
-  TextEditingController amountController = TextEditingController();
-  UserDet? user;
-  bool _isBalanceHidden = false;
 
   void initialize() {
     if (amountController.text.isEmpty) {
@@ -333,186 +359,189 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       },
       child: Scaffold(
           backgroundColor: Colors.white,
-          body: SingleChildScrollView(
-            physics: NeverScrollableScrollPhysics(),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 10.sp),
-              height: MediaQuery.of(context).size.height,
-              width: MediaQuery.of(context).size.width,
-              color: Colors.white,
-              child: Stack(children: [
-                if (_isProcessing)
-                  Center(
-                    child: SpinKitWaveSpinner(
-                      color: basePurple,
-                      size: 100.0,
-                    ),
-                  ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: 40.sp,
+          body: RefreshIndicator(
+            onRefresh: _refreshBalance,
+            child: SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: Container(
+                padding:
+                    EdgeInsets.symmetric(horizontal: 10.sp, vertical: 10.sp),
+                height: MediaQuery.of(context).size.height,
+                width: MediaQuery.of(context).size.width,
+                color: Colors.white,
+                child: Stack(children: [
+                  if (_isProcessing)
+                    Center(
+                      child: SpinKitWaveSpinner(
+                        color: basePurple,
+                        size: 100.0,
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    if (userDetails != null) {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => ProfileScreen(),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                ),
-                                width: 33.sp,
-                                height: 33.sp,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    fit: BoxFit.cover,
-                                    image:
-                                        AssetImage(ImageAssetsPath.spalshOne),
+                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: 40.sp,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      if (userDetails != null) {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                ProfileScreen(),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                  width: 33.sp,
+                                  height: 33.sp,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    image: DecorationImage(
+                                      fit: BoxFit.cover,
+                                      image: AssetImage(
+                                          "assets/images/handsome.png"),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              SizedBox(
-                                width: 10,
-                              ),
+                                SizedBox(
+                                  width: 10,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (userDetails != null)
+                                      ProjectText(
+                                        text:
+                                            "Hi, ${userDetails.fullname.split(" ")[0]}",
+                                        fontSize: 15.sp,
+                                        textColor: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    Text(
+                                      "Welcome Back",
+                                      style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontStyle: FontStyle.normal,
+                                          color: Colors.black.withOpacity(0.5)),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            Icon(
+                              Icons.notifications_none_outlined,
+                              size: 40,
+                              color: Colors.black.withOpacity(0.5),
+                            )
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: 34.sp,
+                      ),
+                      Container(
+                        width: double.infinity,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 15.0.sp, vertical: 2.sp),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
                               Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (userDetails != null)
-                                    ProjectText(
-                                      text:
-                                          "Hi, ${userDetails.fullname.split(" ")[0]}",
-                                      fontSize: 15.sp,
-                                      textColor: Colors.black,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  Text(
-                                    "Welcome Back",
-                                    style: TextStyle(
-                                        fontSize: 14.sp,
-                                        fontStyle: FontStyle.normal,
-                                        color: Colors.black.withOpacity(0.5)),
+                                  ProjectText(
+                                    fontSize: 11.sp,
+                                    text: "Wallet Balance",
+                                    fontWeight: FontWeight.w400,
+                                    textColor: Colors.black.withOpacity(0.5),
                                   ),
+                                  SizedBox(
+                                    height: 10.sp,
+                                  ),
+                                  if (userDetails != null)
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.baseline,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                              "NGN",
+                                              textAlign: TextAlign.end,
+                                              style: GoogleFonts.instrumentSans(
+                                                  fontSize: 18.sp,
+                                                  letterSpacing: 0.3,
+                                                  fontStyle: FontStyle.normal,
+                                                  color: Colors.black
+                                                      .withOpacity(0.5)),
+                                            ),
+                                            SizedBox(
+                                              width: 5,
+                                            ),
+                                            ProjectText(
+                                              fontSize: 26.sp,
+                                              text: _isBalanceHidden
+                                                  ? "****"
+                                                  : "${userDetails.wallet}",
+                                              fontWeight: FontWeight.w800,
+                                              textColor: faintPurpleColor,
+                                            ),
+                                            //SizedBox(width: 8.sp),
+                                            IconButton(
+                                              icon: Icon(
+                                                _isBalanceHidden
+                                                    ? FluentIcons.eye_12_regular
+                                                    : FluentIcons
+                                                        .eye_off_16_regular,
+                                                color: purpleColor,
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  _isBalanceHidden =
+                                                      !_isBalanceHidden;
+                                                });
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                 ],
                               ),
                             ],
                           ),
-                          Icon(
-                            Icons.notifications_none_outlined,
-                            size: 40,
-                            color: Colors.black.withOpacity(0.5),
-                          )
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      height: 30.sp,
-                    ),
-                    Container(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 15.0.sp, vertical: 10.sp),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ProjectText(
-                                  fontSize: 11.sp,
-                                  text: "Wallet Balance",
-                                  fontWeight: FontWeight.w400,
-                                  textColor: Colors.black.withOpacity(0.5),
-                                ),
-                                SizedBox(
-                                  height: 10.sp,
-                                ),
-                                if (userDetails != null)
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.baseline,
-                                    textBaseline: TextBaseline.alphabetic,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            "NGN",
-                                            textAlign: TextAlign.end,
-                                            style: GoogleFonts.instrumentSans(
-                                                fontSize: 18.sp,
-                                                letterSpacing: 0.3,
-                                                fontStyle: FontStyle.normal,
-                                                color: Colors.black
-                                                    .withOpacity(0.5)),
-                                          ),
-                                          SizedBox(
-                                            width: 5,
-                                          ),
-                                          ProjectText(
-                                            fontSize: 26.sp,
-                                            text: _isBalanceHidden
-                                                ? "****"
-                                                : "${userDetails.wallet}",
-                                            fontWeight: FontWeight.w800,
-                                            textColor: faintPurpleColor,
-                                          ),
-                                          //SizedBox(width: 8.sp),
-                                          IconButton(
-                                            icon: Icon(
-                                              _isBalanceHidden
-                                                  ? FluentIcons.eye_12_regular
-                                                  : FluentIcons
-                                                      .eye_off_16_regular,
-                                              color: purpleColor,
-                                            ),
-                                            onPressed: () {
-                                              setState(() {
-                                                _isBalanceHidden =
-                                                    !_isBalanceHidden;
-                                              });
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                    SizedBox(
-                      height: 36.sp,
-                    ),
+                      SizedBox(
+                        height: 24.sp,
+                      ),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
+                      Row(
+                        children: [
+                          GestureDetector(
                             onTap: () {
                               initiateFundAction(context);
                             },
                             child: Container(
                               height: 50.sp,
-                              width: double.infinity,
+                              width: 250,
                               // Takes full width of the parent
                               decoration: BoxDecoration(
                                 color: Colors.white,
@@ -550,216 +579,217 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                             ),
                           ),
-                        ),
-                        SizedBox(width: 10.sp),
-                        // Add spacing between buttons
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                builder: (BuildContext context) {
-                                  return AmountModal(
-                                    amountController: amountController,
-                                    onContinue: (amount) {
-                                      showModalBottomSheet(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return TransactionPinModal(
-                                              onPinSubmitted: (pin) {
-                                                Navigator.pop(context);
-                                                _makeWithdrawal(
-                                                  pin,
-                                                  double.tryParse(amount)!,
-                                                );
-                                                Navigator.pop(context);
-                                              },
-                                              onClose: () =>
-                                                  Navigator.pop(context),
-                                              bankDetails: bankDetails,
-                                            );
-                                          });
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: 50.sp,
-                              width: double.infinity,
-                              // Takes full width of the parent
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(10.sp),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x1F000000),
-                                    blurRadius: 39.4,
-                                    offset: Offset(0, 14),
-                                  ),
-                                  BoxShadow(
-                                    color: Color(0x0F000000),
-                                    blurRadius: 39.4,
-                                    offset: Offset(0, 14),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Transform.rotate(
-                                    angle: 3.14159,
-                                    // 180 degrees in radians (π radians)
-                                    child: SvgPicture.asset(
-                                      "assets/images/down-in.svg",
-                                    ),
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.circular(10.sp),
-                                    ),
-                                    child: ProjectText(
-                                      fontSize: 14.sp,
-                                      text: "Withdraw",
-                                      fontWeight: FontWeight.w500,
-                                      textColor: purpleColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(
-                      height: 36.sp,
-                    ),
-                    //this is for the quick actions
-                    Container(
-                      padding: const EdgeInsets.all(16.0),
-                      decoration: shadowBox,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ProjectText(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w400,
-                            text: "Services",
-                            textColor: Colors.black.withOpacity(0.5),
-                          ),
-                          SizedBox(
-                            height: 12.sp,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              QuickActionButton(
-                                icon: SvgPicture.asset(
-                                  'assets/images/airtime.svg',
-                                  // Replace with the path to your SVG file
-                                  width: 35.0, // Set the desired width
-                                  height: 35.0, // Set the desired height
-                                  color: Colors.white,
-                                ),
-                                label: 'Airtime',
-                                page: ServicePage(
-                                  service: ServiceFormType.airtime,
-                                  service_name: "airtime",
-                                ),
-                              ),
-                              QuickActionButton(
-                                icon: SvgPicture.asset(
-                                  'assets/images/antenna.svg',
-                                  // Replace with the path to your SVG file
-                                  width: 35.0, // Set the desired width
-                                  height: 35.0, // Set the desired height
-                                  color: Colors.white,
-                                ),
-                                label: 'Data',
-                                page: ServicePage(
-                                  service: ServiceFormType.data,
-                                  service_name: "data",
-                                ),
-                              ),
-                              QuickActionButton(
-                                icon: SvgPicture.asset(
-                                  'assets/images/cable.svg',
-                                  // Replace with the path to your SVG file
-                                  width: 35.0, // Set the desired width
-                                  height: 35.0, // Set the desired height
-                                  color: Colors.white,
-                                ),
-                                label: 'Cable',
-                                page: ServicePage(
-                                  service: ServiceFormType.cable,
-                                  service_name: "tv-subscription",
-                                ),
-                              ),
-                              QuickActionButton(
-                                icon: Icon(FluentIcons.add_12_regular,
-                                    color: Colors.white, size: 35),
-                                label: 'More',
-                                page: BillsScreen(),
-                              ),
-                            ],
-                          ),
+                          SizedBox(width: 10.sp),
+                          // Add spacing between buttons
+                          // Expanded(
+                          //   child: GestureDetector(
+                          //     onTap: () {
+                          //       showModalBottomSheet(
+                          //         context: context,
+                          //         isScrollControlled: true,
+                          //         builder: (BuildContext context) {
+                          //           return AmountModal(
+                          //             amountController: amountController,
+                          //             onContinue: (amount) {
+                          //               showModalBottomSheet(
+                          //                   context: context,
+                          //                   builder: (BuildContext context) {
+                          //                     return TransactionPinModal(
+                          //                       onPinSubmitted: (pin) {
+                          //                         Navigator.pop(context);
+                          //                         _makeWithdrawal(
+                          //                           pin,
+                          //                           double.tryParse(amount)!,
+                          //                         );
+                          //                         Navigator.pop(context);
+                          //                       },
+                          //                       onClose: () =>
+                          //                           Navigator.pop(context),
+                          //                       bankDetails: bankDetails,
+                          //                     );
+                          //                   });
+                          //             },
+                          //           );
+                          //         },
+                          //       );
+                          //     },
+                          //     child: Container(
+                          //       height: 50.sp,
+                          //       width: double.infinity,
+                          //       // Takes full width of the parent
+                          //       decoration: BoxDecoration(
+                          //         color: Colors.white,
+                          //         borderRadius: BorderRadius.circular(10.sp),
+                          //         boxShadow: [
+                          //           BoxShadow(
+                          //             color: Color(0x1F000000),
+                          //             blurRadius: 39.4,
+                          //             offset: Offset(0, 14),
+                          //           ),
+                          //           BoxShadow(
+                          //             color: Color(0x0F000000),
+                          //             blurRadius: 39.4,
+                          //             offset: Offset(0, 14),
+                          //           ),
+                          //         ],
+                          //       ),
+                          //       child: Row(
+                          //         mainAxisAlignment: MainAxisAlignment.center,
+                          //         children: [
+                          //           Transform.rotate(
+                          //             angle: 3.14159,
+                          //             // 180 degrees in radians (π radians)
+                          //             child: SvgPicture.asset(
+                          //               "assets/images/down-in.svg",
+                          //             ),
+                          //           ),
+                          //           Container(
+                          //             decoration: BoxDecoration(
+                          //               borderRadius:
+                          //                   BorderRadius.circular(10.sp),
+                          //             ),
+                          //             child: ProjectText(
+                          //               fontSize: 14.sp,
+                          //               text: "Withdraw",
+                          //               fontWeight: FontWeight.w500,
+                          //               textColor: purpleColor,
+                          //             ),
+                          //           ),
+                          //         ],
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
-                    ),
 
-                    SizedBox(
-                      height: 36.sp,
-                    ),
-
-                    //This is for transactions
-                    Expanded(
-                      child: Container(
+                      SizedBox(
+                        height: 24.sp,
+                      ),
+                      //this is for the quick actions
+                      Container(
                         padding: const EdgeInsets.all(16.0),
+                        decoration: shadowBox,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                ProjectText(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w400,
-                                  text: "Recent Transactions",
-                                  textColor: Colors.black.withOpacity(0.5),
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              RepaymentsScreen()),
-                                    );
-                                  },
-                                  child: ProjectText(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w400,
-                                    text: "view more",
-                                    textColor: basePurple,
-                                  ),
-                                )
-                              ],
+                            ProjectText(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w400,
+                              text: "Services",
+                              textColor: Colors.black.withOpacity(0.5),
                             ),
                             SizedBox(
-                              height: 2.sp,
+                              height: 12.sp,
                             ),
-                            _buildRecentActivity(),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                QuickActionButton(
+                                  icon: SvgPicture.asset(
+                                    'assets/images/airtime.svg',
+                                    // Replace with the path to your SVG file
+                                    width: 35.0, // Set the desired width
+                                    height: 35.0, // Set the desired height
+                                    color: Colors.white,
+                                  ),
+                                  label: 'Airtime',
+                                  page: ServicePage(
+                                    service: ServiceFormType.airtime,
+                                    service_name: "airtime",
+                                  ),
+                                ),
+                                QuickActionButton(
+                                  icon: SvgPicture.asset(
+                                    'assets/images/antenna.svg',
+                                    // Replace with the path to your SVG file
+                                    width: 35.0, // Set the desired width
+                                    height: 35.0, // Set the desired height
+                                    color: Colors.white,
+                                  ),
+                                  label: 'Data',
+                                  page: ServicePage(
+                                    service: ServiceFormType.data,
+                                    service_name: "data",
+                                  ),
+                                ),
+                                QuickActionButton(
+                                  icon: SvgPicture.asset(
+                                    'assets/images/cable.svg',
+                                    // Replace with the path to your SVG file
+                                    width: 35.0, // Set the desired width
+                                    height: 35.0, // Set the desired height
+                                    color: Colors.white,
+                                  ),
+                                  label: 'Cable',
+                                  page: ServicePage(
+                                    service: ServiceFormType.cable,
+                                    service_name: "tv-subscription",
+                                  ),
+                                ),
+                                QuickActionButton(
+                                  icon: Icon(FluentIcons.add_12_regular,
+                                      color: Colors.white, size: 35),
+                                  label: 'More',
+                                  page: BillsScreen(),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
-                    )
-                  ],
-                ),
-              ]),
+
+                      SizedBox(
+                        height: 36.sp,
+                      ),
+
+                      //This is for transactions
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  ProjectText(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w400,
+                                    text: "Recent Transactions",
+                                    textColor: Colors.black.withOpacity(0.5),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) =>
+                                                RepaymentsScreen()),
+                                      );
+                                    },
+                                    child: ProjectText(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w400,
+                                      text: "view more",
+                                      textColor: basePurple,
+                                    ),
+                                  )
+                                ],
+                              ),
+                              SizedBox(
+                                height: 2.sp,
+                              ),
+                              _buildRecentActivity(),
+                            ],
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ]),
+              ),
             ),
           )),
     );
@@ -796,52 +826,6 @@ Widget _buildRecentActivity() {
   );
 }
 
-class QuickActionButton extends StatelessWidget {
-  final Widget icon;
-  final String label;
-  final Widget page;
-
-  const QuickActionButton({
-    required this.icon,
-    required this.label,
-    required this.page,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => page),
-        );
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Center(child: icon),
-          ),
-          SizedBox(height: 7),
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.black.withOpacity(0.9),
-              fontSize: 11.sp,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 void _showErrorPopup(BuildContext context, String message) {
   showTopSnackBar(
     Overlay.of(context),
@@ -858,198 +842,4 @@ void _showSuccessPopup(BuildContext context, String message) {
       message: message,
     ),
   );
-}
-
-class TransactionItem extends StatelessWidget {
-  final String iconUrl;
-  final String title;
-  final String date;
-  final String time;
-  final String amount;
-  final String status;
-
-  TransactionItem({
-    required this.iconUrl,
-    required this.title,
-    required this.date,
-    required this.time,
-    required this.amount,
-    required this.status,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    print(iconUrl);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Container(
-        height: 40,
-        child: Row(
-          children: [
-            ClipOval(
-              child: SvgPicture.asset(
-                iconUrl,
-                width: 50.0,
-                height: 50.0,
-                fit: BoxFit.cover,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '$date • $time',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  amount,
-                  style: TextStyle(fontSize: 16),
-                ),
-                SizedBox(height: 4),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: status == 'Approved' ? Colors.green : Colors.red,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    status,
-                    style: TextStyle(fontSize: 12),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class TransactionList extends StatelessWidget {
-  late final dynamic result;
-
-  late SharedPreferences prefs;
-
-  Future<List<Transaction>> fetchTransactions() async {
-    prefs = await SharedPreferences.getInstance();
-
-    final response = await HttpUtil(baseUrl).get("/user/transactions");
-
-    final res = ApiResponseModel.fromJson(json.decode(response.body));
-
-    if (res.success) {
-      List<dynamic> data = res.data;
-      return data.map((json) => Transaction.fromJson(json)).toList();
-    } else {
-      throw Exception('Failed to load transactions');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      child: FutureBuilder<List<Transaction>>(
-        future: fetchTransactions(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-                child: SpinKitWaveSpinner(
-              color: basePurple,
-              size: 60,
-            ));
-          } else if (snapshot.hasError) {
-            // return Center(child: Text('Error: ${snapshot.error}'));
-            return Center(
-              child: Lottie.asset(
-                'assets/animation/empty.json',
-                // Replace with your Lottie file
-                width: 200,
-                height: 200,
-                fit: BoxFit.fill,
-              ),
-            );
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(child: Text('No transactions found'));
-          } else if (snapshot.data == null) {
-            // If the API returns null, show the animation
-            return Center(
-              child: Lottie.asset(
-                'assets/animation/empty.json',
-                // Replace with your Lottie file
-                width: 200,
-                height: 200,
-                fit: BoxFit.fill,
-              ),
-            );
-          } else {
-            return Expanded(
-                child: ListView.builder(
-              padding: EdgeInsets.all(16),
-              itemCount: snapshot.data!.length,
-              itemBuilder: (context, index) {
-                final transaction = snapshot.data![index];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TransactionCell(
-                      iconUrl: transaction.icon_url,
-                      title: transaction.title,
-                      date: transaction.date,
-                      time: transaction.time,
-                      amount: transaction.amount,
-                      status: transaction.status,
-                    ),
-                  ],
-                );
-              },
-            ));
-          }
-        },
-      ),
-    );
-  }
-}
-
-class Transaction {
-  final String icon_url;
-  final String title;
-  final String date;
-  final String time;
-  final String amount;
-  final String status;
-
-  Transaction({
-    required this.icon_url,
-    required this.title,
-    required this.date,
-    required this.time,
-    required this.amount,
-    required this.status,
-  });
-
-  factory Transaction.fromJson(Map<String, dynamic> json) {
-    return Transaction(
-      icon_url: json['icon_url'],
-      title: json['title'],
-      date: json['date'],
-      time: json['time'],
-      amount: json['amount'],
-      status: json['status'],
-    );
-  }
 }

@@ -1,0 +1,12 @@
+// Create or modify: android/uni_links/build.gradle
+android {
+    namespace "name.avioli.unilinks"  // This is the standard namespace for uni_links
+
+    compileSdkVersion 33
+
+    defaultConfig {
+        minSdkVersion 16
+        targetSdkVersion 33
+    }
+}
+

@@ -15,7 +15,7 @@ import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/providers/local_storage.dart';
 import 'package:payton/screens/home/home_screen.dart';
-import 'package:payton/screens/onboarding/authen_provider.dart';
+import 'package:payton/providers/authen_provider.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:payton/screens/utility/receipt_page.dart';
 import 'package:payton/screens/utility/transaction_pin_drawer.dart';
@@ -42,11 +42,12 @@ class TransactionSummaryPage extends ConsumerStatefulWidget {
   final String? serviceType;
   final String? serviceId;
 
-  const TransactionSummaryPage(
-      {required this.summary,
-      required this.info,
-      required this.serviceId,
-      required this.serviceType});
+  const TransactionSummaryPage({
+    required this.summary,
+    required this.info,
+    required this.serviceId,
+    required this.serviceType,
+  });
 
   @override
   ConsumerState<TransactionSummaryPage> createState() =>
@@ -56,6 +57,60 @@ class TransactionSummaryPage extends ConsumerStatefulWidget {
 class _TransactionSummaryPageState
     extends ConsumerState<TransactionSummaryPage> {
   bool _isLoading = false;
+  bool _isProcessingPin = false; // For pin entry processing
+  bool _isProcessingTransaction = false;
+
+  bool _validTransaction = false;
+  String amount = "0";
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Widget _buildLoadingOverlay() {
+    if (!_isProcessingTransaction) return SizedBox.shrink();
+
+    return Container(
+      color: Colors.black.withOpacity(0.5),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(
+              color: Colors.white,
+            ),
+            SizedBox(height: 20),
+            Text(
+              'Processing Transaction...',
+              style: GoogleFonts.instrumentSans(
+                color: Colors.white,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadUserData() async {
+    final user = await getUserDetails();
+
+    if (user != null) {
+      // Safely parse widget.summary.amount
+      final int? transactionAmount = int.tryParse(widget.summary.amount);
+
+      if (transactionAmount != null && user.wallet != null) {
+        setState(() {
+          _validTransaction = transactionAmount < int.tryParse(user.wallet)!;
+        });
+      } else {
+        print("Invalid transaction amount or user balance is null.");
+      }
+    }
+  }
 
   Future<void> _showPinModal() async {
     showModalBottomSheet(
@@ -74,7 +129,7 @@ class _TransactionSummaryPageState
 
   Future<void> _makeRechargeRequest(String pin) async {
     setState(() {
-      _isLoading = true;
+      _isProcessingTransaction = true;
     });
 
     try {
@@ -88,7 +143,6 @@ class _TransactionSummaryPageState
             'transaction_pin': pin,
           },
         );
-
       } else {
         print('Request data: ${widget.info.toJson()}');
         final Map<String, dynamic> requestData = {
@@ -100,16 +154,11 @@ class _TransactionSummaryPageState
           '/services/${widget.serviceType}/purchase/${widget.serviceId}',
           requestData,
         );
-
       }
 
-      setState(() {
-        _isLoading = false;
-      });
+      print(json.decode(response.body));
 
       final res = ApiResponseModel.fromJson(json.decode(response.body));
-
-
 
       // Check if the statusCode indicates success
       if (res.success) {
@@ -120,15 +169,13 @@ class _TransactionSummaryPageState
         final updatedUser = await fetchUpdatedUserDetails();
         if (updatedUser != null) {
           // Update the user provider
-          ref.read(userDetailsProvider.notifier).state =
-              updatedUser;
-
-
+          ref.read(userDetailsProvider.notifier).state = updatedUser;
         }
 
-
         final rechargeResponse = RechargeResponse.fromJson(responseData);
-
+        setState(() {
+          _isProcessingTransaction = false;
+        });
         // Pass the response to the next phase
         showSuccessPopup(context, "Transaction Successful");
         Navigator.pushAndRemoveUntil(
@@ -146,12 +193,12 @@ class _TransactionSummaryPageState
         print('Transaction failed with status code: ${response.statusCode}');
         print('Response body: ${response.body}');
 
-        showErrorPopup(context, "Transaction Failed");
+        showErrorPopup(context, res.message);
         Navigator.pop(context);
       }
     } catch (e) {
       setState(() {
-        _isLoading = false;
+        _isProcessingTransaction = false;
       });
 
       // Log the error to understand what went wrong
@@ -166,94 +213,105 @@ class _TransactionSummaryPageState
   Widget build(BuildContext context) {
     final userDetails = ref.watch(userDetailsProvider);
     print(userDetails);
-    return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          titleSpacing: 0,
-          title: Text(
-            "Confirm Payment",
-            style: GoogleFonts.instrumentSans(
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          ),
-          leading: GestureDetector(
-            onTap: () {
-              Navigator.pop(context); // Pops the current page
-            },
-            child: Padding(
-              padding:
-                  const EdgeInsets.all(8.0), // Add padding for better sizing
-              child: SvgPicture.asset(
-                "assets/images/out-back.svg",
-                width: 24, // Adjust width as needed
-                height: 24, // Adjust height as needed
-                fit: BoxFit.contain,
-                matchTextDirection: true,
+    return WillPopScope(
+      onWillPop: () async => !_isProcessingTransaction,
+      child: Stack(
+        children: [
+          Scaffold(
+              backgroundColor: Colors.white,
+              appBar: AppBar(
+                backgroundColor: Colors.white,
+                titleSpacing: 0,
+                title: Text(
+                  "Confirm Payment",
+                  style: GoogleFonts.instrumentSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+                leading: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context); // Pops the current page
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(
+                        8.0), // Add padding for better sizing
+                    child: SvgPicture.asset(
+                      "assets/images/out-back.svg",
+                      width: 24, // Adjust width as needed
+                      height: 24, // Adjust height as needed
+                      fit: BoxFit.contain,
+                      matchTextDirection: true,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Container(
-                decoration: shadowBox,
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                child: Column(
-                  children: [
-                    DetailPill("Recipient", widget.summary.recipient),
-                    DetailPill("Service", widget.summary.service),
-                    DetailPill("Description", widget.summary.description),
-                    DetailPill("Date/Time", widget.summary.date),
-                    DetailPill("Amount", "NGN${widget.summary.amount}"),
-                    SizedBox(
-                      height: 30,
-                    ),
-                    DottedLine(
-                      dashLength: 4.0,
-                      dashGapLength: 2.0,
-                      lineThickness: 1.0,
-                      dashColor: Colors.grey,
-                    ),
-                    SizedBox(
-                      height: 30,
-                    ),
-                    AmountPill("Wallet balance", "NGN${userDetails!.wallet}"),
-                    SizedBox(
-                      height: 30,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: _isLoading
-                          ? CircularProgressIndicator()
-                          : ElevatedButton(
-                              onPressed: () => _showPinModal(),
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                backgroundColor:
-                                    Theme.of(context).colorScheme.surface,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(double.infinity, 48),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                              ),
-                              child: Text(
-                                'Continue',
-                                style: GoogleFonts.instrumentSans(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 24,
-                                ),
-                              ),
-                            ),
-                    ),
-                  ],
-                )),
-          ),
-        ));
+              body: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: Container(
+                      decoration: shadowBox,
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                      child: Column(
+                        children: [
+                          DetailPill("Recipient", widget.summary.recipient),
+                          DetailPill("Service", widget.summary.service),
+                          DetailPill("Description", widget.summary.description),
+                          DetailPill("Date/Time", widget.summary.date),
+                          DetailPill("Amount", "NGN${widget.summary.amount}"),
+                          SizedBox(
+                            height: 30,
+                          ),
+                          DottedLine(
+                            dashLength: 4.0,
+                            dashGapLength: 2.0,
+                            lineThickness: 1.0,
+                            dashColor: Colors.grey,
+                          ),
+                          SizedBox(
+                            height: 30,
+                          ),
+                          AmountPill(
+                              "Wallet balance", "NGN${userDetails!.wallet}"),
+                          SizedBox(
+                            height: 30,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: _isLoading
+                                ? CircularProgressIndicator()
+                                : ElevatedButton(
+                                    onPressed: () => _showPinModal(),
+                                    style: ElevatedButton.styleFrom(
+                                      elevation: 0,
+                                      backgroundColor:
+                                          Theme.of(context).colorScheme.surface,
+                                      foregroundColor: Colors.white,
+                                      minimumSize:
+                                          const Size(double.infinity, 48),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Continue',
+                                      style: GoogleFonts.instrumentSans(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 24,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ],
+                      )),
+                ),
+              )),
+          _buildLoadingOverlay(),
+        ],
+      ),
+    );
   }
 
   Container DetailPill(String label, String value) {

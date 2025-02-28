@@ -14,9 +14,6 @@ class AuthManager {
   final AuthLocalDataSourceImpl _authlocalDataSource =
       AuthLocalDataSourceImpl();
 
-  // final ProfileLocalDataSourceImpl _profileLocalDataSource =
-  //     ProfileLocalDataSourceImpl();
-
   UserModel? userCred;
 
   AuthManager._() {
@@ -26,13 +23,6 @@ class AuthManager {
   Future<void> init() async {
     userCred = await _authlocalDataSource.getAuthenticatedUser();
   }
-
-  // Future<bool> updateLocalUserImage(File file) async {
-  //   final isUpdated =
-  //       await _profileLocalDataSource.updateUserDetailsLocalProfileImage(file);
-
-  //   return isUpdated;
-  // }
 
   Future<UserModel> saveAuthenticatedUser(UserModel authUser) async {
     return userCred =
@@ -73,13 +63,6 @@ class AuthManager {
         .asBroadcastStream();
   }
 }
-
-
-
-
-
-
-
 
 // import 'dart:io';
 // import 'package:flutter_riverpod/flutter_riverpod.dart';
