@@ -241,7 +241,7 @@ class AuthProvider with ChangeNotifier {
 
     if (res.success) {
       // Parse userData from API response
-      final userData = UserData.fromJson(res.data['userData']);
+      final userData = UserData.fromJson(res.data);
 
       // Store the user data in the provider
       ref.read(userProvider.notifier).state = userData;
@@ -295,7 +295,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   // Function to confirm email OTP
-  Future<dynamic> confirmEmailOtp(String otp, String email) async {
+  Future<ApiResponseModel> confirmEmailOtp(String otp, String email) async {
     final response = await http.post(
       Uri.parse('$baseUrl/auth/user/verifyotp'),
       headers: {
@@ -303,24 +303,22 @@ class AuthProvider with ChangeNotifier {
         'email': email,
         'otp': otp,
       },
-      // body: jsonEncode({
-      //   'otp': otp,
-      // }),
+
     );
 
     final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
     if (res.success) {
-      return res.data;
+      return res;
     } else {
       // Handle the error and print the error message
       final error = res.message ?? 'Registration failed';
-      return error;
+      return res;
     }
   }
 
   // Function to sign in an existing user
-  Future<dynamic> recoverPassword(String email, WidgetRef ref) async {
+  Future<ApiResponseModel> recoverPassword(String email, WidgetRef ref) async {
     final response = await HttpUtil(baseUrl)
         .post("/auth/user/reset-password", {"email": email});
 
@@ -328,28 +326,28 @@ class AuthProvider with ChangeNotifier {
 
     if (res.success) {
       final stat = res.message ?? 'Recovery email sent';
-      return stat;
+      return res;
     } else {
       // Handle the error and print the error message
       final error = res.message ?? 'Process failed';
-      return error;
+      return res;
     }
   }
 
-  Future<dynamic> changePassword(
+  Future<ApiResponseModel> changePassword(
       Map<String, dynamic> data, WidgetRef ref) async {
     final response =
         await HttpUtil(baseUrl).post("/auth/user/set-password", data);
 
     final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
-    if (res.success == 200) {
+    if (res.success) {
       final stat = res.message ?? 'Password successfully reset';
-      return stat;
+      return res;
     } else {
       // Handle the error and print the error message
       final error = res.message ?? 'Process failed';
-      return error;
+      return res;
     }
   }
 
