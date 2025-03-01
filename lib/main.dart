@@ -18,7 +18,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 // Initialize the local notifications plugin
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-FlutterLocalNotificationsPlugin();
+    FlutterLocalNotificationsPlugin();
 
 // Channel for Android notifications
 const AndroidNotificationChannel channel = AndroidNotificationChannel(
@@ -46,15 +46,22 @@ Future<void> setupToken() async {
 
 // Initialize notification settings and handlers
 Future<void> initializeNotifications() async {
+  // Request notification permission
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+    provisional: false,
+  );
   // Set up background message handler
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   // Initialize local notifications plugin
   const AndroidInitializationSettings initializationSettingsAndroid =
-  AndroidInitializationSettings('@mipmap/ic_launcher');
+      AndroidInitializationSettings('@mipmap/ic_launcher');
 
   const DarwinInitializationSettings initializationSettingsIOS =
-  DarwinInitializationSettings(
+      DarwinInitializationSettings(
     requestAlertPermission: true,
     requestBadgePermission: true,
     requestSoundPermission: true,
@@ -77,7 +84,7 @@ Future<void> initializeNotifications() async {
   // Create notification channel for Android
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
-      AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
 
   // Request permission for iOS
@@ -87,15 +94,15 @@ Future<void> initializeNotifications() async {
     sound: true,
   );
 
-  // Handle foreground messages
+// Handle foreground messages
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     print("Foreground message received: ${message.notification?.title}");
 
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
 
-    // Show notification if it has a notification payload and we're on Android
-    if (notification != null && android != null) {
+    // Show notification if it has a notification payload
+    if (notification != null) {
       flutterLocalNotificationsPlugin.show(
         notification.hashCode,
         notification.title,
@@ -105,7 +112,8 @@ Future<void> initializeNotifications() async {
             channel.id,
             channel.name,
             channelDescription: channel.description,
-            icon: android.smallIcon,
+            // Use the resource name directly instead of android.smallIcon
+            //  icon: '@mipmap/ic_launcher', // or 'ic_launcher' if you don't have a custom icon
           ),
           iOS: const DarwinNotificationDetails(),
         ),
@@ -113,7 +121,6 @@ Future<void> initializeNotifications() async {
       );
     }
   });
-
   // Handle notification click when app is terminated
   FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {
     if (message != null) {
