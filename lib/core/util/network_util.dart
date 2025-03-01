@@ -14,6 +14,11 @@ class HttpUtil {
     return prefs.getString('token');
   }
 
+  Future<String?> _getFCMToken() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString('fcmToken');
+  }
+
   // Make an HTTP GET request
   Future<http.Response> get(String endpoint,
       {bool authenticated = true}) async {
@@ -43,6 +48,10 @@ class HttpUtil {
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
       }
+    }
+    String? fcmToken = await _getFCMToken();
+    if (fcmToken != null) {
+      headers['deviceId'] = '$fcmToken';
     }
 
     headers['Content-Type'] = 'application/json';

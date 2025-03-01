@@ -57,6 +57,7 @@ dependencies:
   flutter_svg: ^2.0.16
   dotted_line: ^3.2.3
   dart_jsonwebtoken: ^2.14.2
+  flutter_local_notifications: ^18.0.1
 
 
   

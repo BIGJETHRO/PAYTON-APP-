@@ -6,14 +6,14 @@ import 'package:payton/screens/onboarding/checker.dart';
 import 'package:payton/screens/onboarding/signin.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SplashScren extends StatefulWidget {
-  const SplashScren({super.key});
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
 
   @override
-  State<SplashScren> createState() => _SplashScrenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScrenState extends State<SplashScren>
+class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   @override
   void initState() {

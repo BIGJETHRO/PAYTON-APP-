@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "216384918962",
-    "project_id": "pushnotifications-ad0eb",
-    "storage_bucket": "pushnotifications-ad0eb.appspot.com"
+    "project_number": "191806510781",
+    "project_id": "payton-867d4",
+    "storage_bucket": "payton-867d4.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:216384918962:android:f29f7821ac31b89e4200ab",
+        "mobilesdk_app_id": "1:191806510781:android:4444d8290dce0b43fc09d4",
         "android_client_info": {
-          "package_name": "com.example.payton"
+          "package_name": "com.payton.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAIjLUQm9nnK_cYYsq8sz60oRuehBJcAko"
+          "current_key": "AIzaSyCrc1SUtTSLFa6B-9y2KHoF53IKA7eSIBY"
         }
       ],
       "services": {
