@@ -141,9 +141,15 @@ class _ServicePageState extends State<ServicePage> {
         return 'Amount cannot be empty';
       }
 
-      // Check if the value is a valid number
-      if (!RegExp(r'^\d+$').hasMatch(value)) {
-        return 'Amount must contain only numbers';
+      if (widget.service == ServiceFormType.cable) {
+        // Check if the value is a valid number
+        if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(value)) {
+          return 'Amount must be a valid number';
+        }
+      } else {
+        if (!RegExp(r'^\d+$').hasMatch(value)) {
+          return 'Amount must contain only numbers';
+        }
       }
 
       // Convert to number and check for negative values
