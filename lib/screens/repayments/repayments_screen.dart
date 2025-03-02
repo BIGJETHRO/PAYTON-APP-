@@ -20,9 +20,9 @@ class RepaymentsScreen extends StatefulWidget {
   State<RepaymentsScreen> createState() => _RepaymentsScreenState();
 }
 
-bool _isLoading = false;
-
 class _RepaymentsScreenState extends State<RepaymentsScreen> {
+  bool _isLoading = false;
+
   Future<void> _handleRefresh() async {
     return await Future.delayed(Duration(seconds: 3));
   }
@@ -58,42 +58,15 @@ class _RepaymentsScreenState extends State<RepaymentsScreen> {
           ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20),
-        child: TransactionList(),
+      // Make sure the body fills the available space with a Column or Flex widget
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            child: TransactionList(),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-
-
-
-class Transaction {
-  final String icon_url;
-  final String title;
-  final String date;
-  final String time;
-  final String amount;
-  final String status;
-
-  Transaction({
-    required this.icon_url,
-    required this.title,
-    required this.date,
-    required this.time,
-    required this.amount,
-    required this.status,
-  });
-
-  factory Transaction.fromJson(Map<String, dynamic> json) {
-    return Transaction(
-      icon_url: json['icon_url'],
-      title: json['title'],
-      date: json['date'],
-      time: json['time'],
-      amount: json['amount'],
-      status: json['status'],
     );
   }
 }
