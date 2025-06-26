@@ -3,36 +3,34 @@ import 'dart:convert';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 
-import 'package:pay_with_paystack/pay_with_paystack.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payton/components/quick_action_button.dart';
-import 'package:payton/components/transaction_components.dart';
 
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/service_constants.dart';
-import 'package:payton/constants/text_constants.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/decorators.dart';
+import 'package:payton/core/constants/service_constants.dart'
+    show ServiceFormType;
+import 'package:payton/core/constants/text_constants.dart';
 
-import 'package:payton/constants/widgets/text_field_widget.dart';
-
-import 'package:payton/screens/bills/bills_screen.dart';
 import 'package:payton/providers/authen_provider.dart';
+import 'package:payton/ui/components/funding_modal.dart';
 
-import 'package:payton/screens/profile/profile_screen.dart';
-import 'package:payton/screens/transactions/transactions_screen.dart';
+import 'package:payton/ui/components/quick_action_button.dart';
+import 'package:payton/ui/components/transaction_components.dart';
+import 'package:payton/ui/screens/profile/profile_screen.dart';
+import 'package:payton/ui/screens/transactions/transactions_screen.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
-import 'package:uni_links/uni_links.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../constants/decorators.dart';
+import '../bills/bills_screen.dart';
 import '../utility/sevice_page_v2.dart';
 
 final userDetailsProvider = StateProvider<UserDet?>((ref) => null);
@@ -80,13 +78,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.initState();
     _loadUserDetails();
 
-    // Listen for deep link changes
-    _sub = uriLinkStream.listen((Uri? uri) {
-      if (uri?.host == 'homepage1') {
-        // Navigate to homepage
-        Navigator.pushNamed(context, '/homepage1');
-      }
-    });
   }
 
   Future<void> _loadUserDetails() async {
@@ -94,6 +85,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (userData != null) {
       ref.read(userDetailsProvider.notifier).state = userData;
+      user = userData;
     }
   }
 
@@ -168,154 +160,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final userDetails = ref.watch(userDetailsProvider);
 
-    void initiateFundAction(BuildContext context) {
+    void showFundingDrawer(BuildContext context, UserDet user) {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        builder: (BuildContext context) {
-          return SingleChildScrollView(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 20.sp,
-                  vertical: 20.sp,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ProjectText(
-                      fontSize: 16.sp,
-                      text: "Fund Wallet",
-                      fontWeight: FontWeight.w500,
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 20.sp),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ProjectText(
-                            fontSize: 13.sp,
-                            text: "Amount to Fund",
-                            fontWeight: FontWeight.w300,
-                            textColor: Colors.black.withOpacity(0.8),
-                          ),
-                          SizedBox(height: 4.sp),
-                          TextFieldBox(
-                            hintText: "Enter amount",
-                            height: 50.sp,
-                            controller: amountController,
-                            keyboardType: TextInputType.number,
-                            obscureText: false,
-                            hintStyle: GoogleFonts.instrumentSans(
-                              color: grayBorder,
-                              fontSize: 13.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      height: 40.sp,
-                    ),
-                    SizedBox(
-                      height: 40.sp,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+        backgroundColor: Colors.transparent,
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: FundingBottomDrawer(
+            email: user.email,
+            userData: userDetails!,
+            onClose: () => Navigator.pop(context),
+          ),
+        ),
       );
     }
-
-    // Future<void> _makeWithdrawal(String pin, double amount) async {
-    //   setState(() {
-    //     _isProcessing = true;
-    //   });
-    //
-    //   try {
-    //     final Map<String, dynamic> requestData = {
-    //       "amount": amount.toInt(),
-    //       'transaction_pin': pin,
-    //     };
-    //     print(requestData);
-    //
-    //     http.Response response = await HttpUtil(baseUrl).post(
-    //       '/payment/withdraw',
-    //       requestData,
-    //     );
-    //
-    //     setState(() {
-    //       _isProcessing = false;
-    //     });
-    //
-    //     final res = ApiResponseModel.fromJson(json.decode(response.body));
-    //
-    //     // Check if the statusCode indicates success
-    //     if (res.success) {
-    //       // Parse response body into RechargeResponse model
-    //       final responseData = res.data;
-    //       final transactionId = responseData["transaction_id"];
-    //       final date = responseData["transaction_date"];
-    //
-    //       final updatedUser = await fetchUpdatedUserDetails();
-    //       if (updatedUser != null) {
-    //         // Update the user provider
-    //         ref.read(userDetailsProvider.notifier).state = updatedUser;
-    //       }
-    //
-    //       final rechargeResponse = RechargeResponse(
-    //           amount: amount.toInt(),
-    //           token: "token",
-    //           status: "status",
-    //           phone: "phone",
-    //           email: updatedUser!.email,
-    //           productName: "Withdrawal",
-    //           transactionId: transactionId,
-    //           transactionDate: date);
-    //
-    //       // Pass the response to the next phase
-    //       showSuccessPopup(context, "Transaction Successful");
-    //       Navigator.pushAndRemoveUntil(
-    //         context,
-    //         MaterialPageRoute(
-    //           builder: (context) => RecieptPage(
-    //             summary: ServiceSummary(
-    //               recipient:
-    //                   "${bankDetails!.accountNumber} ${bankDetails.accountName}",
-    //               amount: amount.toString(),
-    //               service: "Withdrawal",
-    //               description: "Withdrew $amount to ${bankDetails.accountName}",
-    //               date: date,
-    //             ),
-    //             transaction: rechargeResponse,
-    //           ),
-    //         ),
-    //         (Route<dynamic> route) => false,
-    //       );
-    //     } else {
-    //       showErrorPopup(context, "Transaction Failed");
-    //     }
-    //   } catch (e) {
-    //     setState(() {
-    //       _isProcessing = false;
-    //     });
-    //
-    //     // Log the error to understand what went wrong
-    //     print('Error during payment request: $e');
-    //
-    //     showErrorPopup(context, "An error occurred: $e");
-    //   }
-    // }
 
     return WillPopScope(
       onWillPop: () async {
@@ -501,9 +362,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Row(
                         children: [
                           GestureDetector(
-                            onTap: () {
-                              initiateFundAction(context);
-                            },
+                            onTap: () => showFundingDrawer(context, user!),
                             child: Container(
                               height: 50.sp,
                               width: 250,
@@ -511,13 +370,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(10.sp),
-                                boxShadow: [
-                                  const BoxShadow(
+                                boxShadow: const [
+                                  BoxShadow(
                                     color: Color(0x1F000000),
                                     blurRadius: 39.4,
                                     offset: Offset(0, 14),
                                   ),
-                                  const BoxShadow(
+                                  BoxShadow(
                                     color: Color(0x0F000000),
                                     blurRadius: 39.4,
                                     offset: Offset(0, 14),
@@ -545,86 +404,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                           SizedBox(width: 10.sp),
-                          // Add spacing between buttons
-                          // Expanded(
-                          //   child: GestureDetector(
-                          //     onTap: () {
-                          //       showModalBottomSheet(
-                          //         context: context,
-                          //         isScrollControlled: true,
-                          //         builder: (BuildContext context) {
-                          //           return AmountModal(
-                          //             amountController: amountController,
-                          //             onContinue: (amount) {
-                          //               showModalBottomSheet(
-                          //                   context: context,
-                          //                   builder: (BuildContext context) {
-                          //                     return TransactionPinModal(
-                          //                       onPinSubmitted: (pin) {
-                          //                         Navigator.pop(context);
-                          //                         _makeWithdrawal(
-                          //                           pin,
-                          //                           double.tryParse(amount)!,
-                          //                         );
-                          //                         Navigator.pop(context);
-                          //                       },
-                          //                       onClose: () =>
-                          //                           Navigator.pop(context),
-                          //                       bankDetails: bankDetails,
-                          //                     );
-                          //                   });
-                          //             },
-                          //           );
-                          //         },
-                          //       );
-                          //     },
-                          //     child: Container(
-                          //       height: 50.sp,
-                          //       width: double.infinity,
-                          //       // Takes full width of the parent
-                          //       decoration: BoxDecoration(
-                          //         color: Colors.white,
-                          //         borderRadius: BorderRadius.circular(10.sp),
-                          //         boxShadow: [
-                          //           BoxShadow(
-                          //             color: Color(0x1F000000),
-                          //             blurRadius: 39.4,
-                          //             offset: Offset(0, 14),
-                          //           ),
-                          //           BoxShadow(
-                          //             color: Color(0x0F000000),
-                          //             blurRadius: 39.4,
-                          //             offset: Offset(0, 14),
-                          //           ),
-                          //         ],
-                          //       ),
-                          //       child: Row(
-                          //         mainAxisAlignment: MainAxisAlignment.center,
-                          //         children: [
-                          //           Transform.rotate(
-                          //             angle: 3.14159,
-                          //             // 180 degrees in radians (π radians)
-                          //             child: SvgPicture.asset(
-                          //               "assets/images/down-in.svg",
-                          //             ),
-                          //           ),
-                          //           Container(
-                          //             decoration: BoxDecoration(
-                          //               borderRadius:
-                          //                   BorderRadius.circular(10.sp),
-                          //             ),
-                          //             child: ProjectText(
-                          //               fontSize: 14.sp,
-                          //               text: "Withdraw",
-                          //               fontWeight: FontWeight.w500,
-                          //               textColor: purpleColor,
-                          //             ),
-                          //           ),
-                          //         ],
-                          //       ),
-                          //     ),
-                          //   ),
-                          // ),
                         ],
                       ),
 
@@ -758,30 +537,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           )),
     );
-  }
-
-  Future<void> _paystackCard(String amounter, String email) async {
-    double amount1 = double.parse(amounter);
-    final uniqueTransRef = PayWithPayStack().generateUuidV4();
-
-    PayWithPayStack().now(
-        context: context,
-        secretKey: dotenv.env["PAYSTACK_SECRET_KEY"]!,
-        customerEmail: "${email}",
-        reference: uniqueTransRef,
-        callbackUrl: dotenv.env["PAYSTACK_CALLBACK_URL"]!,
-        currency: "NGN",
-        amount: amount1,
-        transactionCompleted: (data) async {
-          _showSuccessPopup(context, "Wallet TopUp Processing");
-          // Pop the current screen after showing the success popup
-          Navigator.pop(context);
-        },
-        transactionNotCompleted: (data) async {
-          _showErrorPopup(context, "Wallet TopUp Unsuccessful");
-          // Pop the current screen after showing the error popup
-          Navigator.pop(context);
-        });
   }
 }
 

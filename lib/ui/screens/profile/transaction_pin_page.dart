@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/nav_constants.dart';
-import 'package:payton/screens/home/main_page.dart';
+import 'package:payton/core/constants/nav_constants.dart';
+import 'package:payton/providers/authen_provider.dart';
+import 'package:payton/ui/screens/home/main_page.dart';
+
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
-import '../../providers/authen_provider.dart';
 
 class TransactionPinPage extends ConsumerStatefulWidget {
   const TransactionPinPage({super.key});

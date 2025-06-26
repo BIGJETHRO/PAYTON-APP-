@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+
 import 'package:payton/core/util/network_util.dart';
 
 Future<Map<String, dynamic>> fetchData(String url) async {

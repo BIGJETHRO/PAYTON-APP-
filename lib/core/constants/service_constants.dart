@@ -1,10 +1,10 @@
 // Define a list of network options with image paths and labels
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:payton/constants/decorators.dart';
-import 'package:payton/screens/utility/service_page.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
+
+import 'decorators.dart';
 
 enum ServiceFormType {
   data,
@@ -196,18 +196,20 @@ class CategoryProductItem {
   final String amount;
   final bool isAmountFixed;
 
-  CategoryProductItem(
-      {required this.validity,
-      required this.amount,
-      required this.bundleCode,
-      required this.isAmountFixed});
+  CategoryProductItem({
+    required this.validity,
+    required this.amount,
+    required this.bundleCode,
+    required this.isAmountFixed,
+  });
 
   factory CategoryProductItem.fromJson(Map<String, dynamic> json) {
     return CategoryProductItem(
-        validity: json['validity'],
-        bundleCode: json['bundleCode'],
-        amount: json['amount'],
-        isAmountFixed: json["isAmountFixed"]);
+      validity: json['validity'] != "" ? json["validity"] : json["bundleCode"],
+      bundleCode: json['bundleCode'],
+      amount: json['amount'].toString(),
+      isAmountFixed: json["isAmountFixed"],
+    );
   }
 }
 
@@ -436,9 +438,9 @@ List<FormFieldConfig> getSafeHavenDataFormFields(
       hintText: "Select Plan",
       isDropdown: true,
       readOnly: true,
-      controllerName: "bundle_code",
-      onTap: actions["bundle_code"]?.onTap != null
-          ? () => actions["bundle_code"]!.onTap!(context, [])
+      controllerName: "validity",
+      onTap: actions["validity"]?.onTap != null
+          ? () => actions["validity"]!.onTap!(context, [])
           : null,
     ),
     FormFieldConfig(
@@ -610,9 +612,9 @@ List<FormFieldConfig> getSafeHavenCableFormFields(
       hintText: "Select Plan",
       isDropdown: true,
       readOnly: true,
-      controllerName: "bundle_code",
-      onTap: actions["bundle_code"]?.onTap != null
-          ? () => actions["bundle_code"]!.onTap!(context, [])
+      controllerName: "validity",
+      onTap: actions["validity"]?.onTap != null
+          ? () => actions["validity"]!.onTap!(context, [])
           : null,
     ),
     FormFieldConfig(
@@ -713,21 +715,13 @@ List<FormFieldConfig> getSafeHavenElectricityFormFields(
     required Map<String, FormFieldAction> actions}) {
   return [
     FormFieldConfig(
-      label: "Electricity Provider",
-      hintText: "Select Biller",
+      label: "Electricity",
+      hintText: "Select Electricity Provider",
       onTap: actions["service_category_name"]?.onTap != null
           ? () => actions["service_category_name"]!.onTap!(context, [])
           : null,
       controllerName: "service_category_name",
       isDropdown: true,
-      readOnly: true,
-      isNumber: true,
-    ),
-    FormFieldConfig(
-      label: "Vend Type",
-      hintText: "Vend Type",
-      validator: validators["vend_type"],
-      controllerName: "vend_type",
       readOnly: true,
     ),
     FormFieldConfig(
@@ -743,6 +737,13 @@ List<FormFieldConfig> getSafeHavenElectricityFormFields(
       hintText: "Customer Name",
       validator: validators["customer"],
       controllerName: "customer",
+      readOnly: true,
+    ),
+    FormFieldConfig(
+      label: "Vend Type",
+      hintText: "Vend Type",
+      validator: validators["vend_type"],
+      controllerName: "vend_type",
       readOnly: true,
     ),
     FormFieldConfig(
@@ -929,7 +930,7 @@ class ModalHelper {
             itemBuilder: (context, index) {
               final item = data[index];
               return ListTile(
-                title: Text(item.bundleCode),
+                title: Text(item.validity),
                 onTap: () {
                   onSelect(item);
                   Navigator.pop(context);

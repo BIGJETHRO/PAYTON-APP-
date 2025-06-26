@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/decorators.dart';
-import 'package:payton/constants/service_constants.dart';
+
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payton/constants/widgets/transaction_history_widget.dart';
-import 'package:payton/screens/home/main_page.dart';
+import 'package:payton/core/constants/decorators.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/ui/screens/home/main_page.dart';
+
 
 class ReceiptTransaction {
   final String icon_url;
@@ -13,9 +14,12 @@ class ReceiptTransaction {
   final String time;
   final String amount;
   final String status;
-  String? service;
-  final int id;
-  String? token;
+  final int id; // The internal DB ID of the transaction
+  final String? service; // e.g., "airtime", "data"
+ // final String transactionId; // Maps to 'token' in the JSON (e.g., "202506261752FebstB8oarB3")
+  final String? userId; // Maps to 'user' in the JSON (e.g., "5")
+  final String? recipient; // Maps to 'recipient' in the JSON
+  final String? token; // Maps to 'purchase_token' in the JSON (e.g., for electricity token)
 
   ReceiptTransaction({
     required this.icon_url,
@@ -25,24 +29,31 @@ class ReceiptTransaction {
     required this.amount,
     required this.status,
     required this.id,
+   // required this.transactionId, // Make this required as it's the main identifier
     this.service,
+    this.userId,
+    this.recipient,
     this.token,
   });
 
   factory ReceiptTransaction.fromJson(Map<String, dynamic> json) {
     return ReceiptTransaction(
-      icon_url: json['iconurl'],
-      id: json["id"],
-      title: json['title'],
-      date: json['date'],
-      time: json['time'],
-      amount: json['amount'],
-      status: json['status'],
-      service: json["service"] ?? "",
-      token: json["purchasetoken"] ?? "",
+      icon_url: json['icon_url'] as String,
+      id: json["id"] as int,
+      title: json['title'] as String,
+      date: json['date'] as String,
+      time: json['time'] as String,
+      amount: json['amount'] as String, // Amount can be String or int/double, keeping as String for consistency with form inputs
+      status: json['status'] as String,
+      service: json["service"] as String?,
+     // transactionId: json["token"] as String, // Maps 'token' from JSON to transactionId
+      userId: json["user"]?.toString(), // 'user' might be int in JSON, convert to String
+      recipient: json["recipient"] as String?,
+      token: json["purchase_token"] as String?, // Maps 'purchase_token' from JSON
     );
   }
 }
+
 
 class RecieptPageV2 extends StatelessWidget {
   final ReceiptTransaction transaction;

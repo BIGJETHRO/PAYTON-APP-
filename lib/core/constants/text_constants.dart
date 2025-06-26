@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
+
+import 'color_constants.dart';
 
 class ProjectText extends StatelessWidget {
   final String? text;

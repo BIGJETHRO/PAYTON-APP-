@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/decorators.dart';
-import 'package:payton/constants/service_constants.dart';
-import 'package:payton/screens/utility/coming_page.dart';
-import 'package:payton/screens/utility/service_page.dart';
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/decorators.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/ui/screens/utility/coming_page.dart';
+import 'package:payton/ui/screens/utility/service_page.dart';
+import 'package:payton/ui/screens/utility/sevice_page_v2.dart';
 
 class BillsScreen extends StatefulWidget {
   const BillsScreen({super.key});
@@ -30,7 +32,7 @@ class _BillsScreenState extends State<BillsScreen> {
           ),
         ),
       ),
-      const ServicePage(
+      const ServicePageV2(
         service: ServiceFormType.airtime,
         service_name: "airtime",
       ),
@@ -44,7 +46,7 @@ class _BillsScreenState extends State<BillsScreen> {
         color: Colors.white,
         fit: BoxFit.contain,
       ),
-      const ServicePage(
+      const ServicePageV2(
         service: ServiceFormType.data,
         service_name: "data",
       ),
@@ -58,9 +60,9 @@ class _BillsScreenState extends State<BillsScreen> {
         color: Colors.white,
         fit: BoxFit.contain,
       ),
-      const ServicePage(
+      const ServicePageV2(
         service: ServiceFormType.cable,
-        service_name: "tv-subscription",
+        service_name: "cable-tv",
       ),
     ),
     ServiceItem(
@@ -72,9 +74,9 @@ class _BillsScreenState extends State<BillsScreen> {
         color: Colors.white,
         fit: BoxFit.contain,
       ),
-      const ServicePage(
+      const ServicePageV2(
         service: ServiceFormType.electricity,
-        service_name: "electricity-bill",
+        service_name: "utility",
       ),
     ),
     ServiceItem(
@@ -93,10 +95,7 @@ class _BillsScreenState extends State<BillsScreen> {
         size: 40,
         color: Colors.white,
       ),
-      const ServicePage(
-        service: ServiceFormType.transfer,
-        service_name: "transfer",
-      ),
+      const OfflinePage(),
     ),
     ServiceItem(
       'Tickets',

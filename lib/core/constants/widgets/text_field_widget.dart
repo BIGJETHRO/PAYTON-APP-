@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payton/constants/color_constants.dart';
+
+import '../color_constants.dart';
 
 class TextFieldBox extends StatelessWidget {
   final String? hintText;

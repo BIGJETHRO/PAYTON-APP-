@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/url_constants.dart';
+
 import 'package:payton/core/util/network_util.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+
+import '../color_constants.dart';
+import '../url_constants.dart';
 
 class TransactionItem extends StatelessWidget {
   final String iconUrl;

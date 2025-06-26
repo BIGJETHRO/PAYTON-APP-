@@ -4,15 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
 
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
-import 'package:payton/screens/utility/receipt_page.dart';
+import 'package:payton/ui/screens/utility/receipt_page.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/constants/color_constants.dart';
-import '../core/constants/service_constants.dart';
-import '../core/constants/url_constants.dart';
 
 class TransactionItem extends StatelessWidget {
   final String iconUrl;

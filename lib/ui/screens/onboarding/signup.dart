@@ -2,11 +2,13 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/widgets/form_input.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/widgets/form_input.dart';
+
 import 'package:payton/providers/authen_provider.dart';
-import 'package:payton/screens/onboarding/signin.dart';
-import 'package:payton/screens/onboarding/verify_email.dart';
+import 'package:payton/ui/screens/onboarding/signin.dart';
+import 'package:payton/ui/screens/onboarding/verify_email.dart';
+
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 

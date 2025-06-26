@@ -4,8 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:http/http.dart' as http;
+import 'package:payton/ui/components/transaction_components.dart';
 
-import 'package:payton/components/transaction_components.dart';
 
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});

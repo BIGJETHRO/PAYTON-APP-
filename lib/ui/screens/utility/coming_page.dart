@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
+import 'package:payton/core/constants/color_constants.dart';
 
 class OfflinePage extends StatelessWidget {
   const OfflinePage({super.key});
@@ -68,7 +68,7 @@ class OfflinePage extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: basePurple,
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.wifi_off,
                       size: 50,
                       color: Colors.white,
@@ -76,15 +76,15 @@ class OfflinePage extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 32),
-              Text(
+              const SizedBox(height: 32),
+              const Text(
                 'Coming Soon!',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: 5),
+              const SizedBox(height: 5),
               Text(
                 'This service will be available for you very soon!',
                 textAlign: TextAlign.center,

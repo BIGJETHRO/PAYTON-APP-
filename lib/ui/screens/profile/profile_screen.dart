@@ -4,21 +4,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:line_awesome_flutter/line_awesome_flutter.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/decorators.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/decorators.dart';
+
 import 'package:payton/models/authentication/items/user_details.dart';
-import 'package:payton/providers/state_notifier_provider/auth_provider.dart';
-import 'package:payton/providers/state_notifier_provider/bank_provider.dart';
-import 'package:payton/screens/home/home_screen.dart';
-import 'package:payton/screens/onboarding/bank_details.dart';
-import 'package:payton/screens/onboarding/landing.dart';
-import 'package:payton/screens/profile/about_page.dart';
-import 'package:payton/screens/profile/legal_page.dart';
-import 'package:payton/screens/profile/profile_menu_widget.dart';
-import 'package:payton/screens/profile/settings_page.dart';
-import 'package:payton/screens/profile/support_page.dart';
-import 'package:payton/screens/profile/transaction_pin_page.dart';
-import 'package:payton/state/authentication/auth_state.dart';
+import 'package:payton/providers/authen_provider.dart';
+import 'package:payton/providers/bank_provider.dart';
+import 'package:payton/ui/screens/home/home_screen.dart';
+import 'package:payton/ui/screens/onboarding/bank_details.dart';
+import 'package:payton/ui/screens/onboarding/landing.dart';
+import 'package:payton/ui/screens/profile/about_page.dart';
+import 'package:payton/ui/screens/profile/legal_page.dart';
+import 'package:payton/ui/screens/profile/profile_menu_widget.dart';
+import 'package:payton/ui/screens/profile/settings_page.dart';
+import 'package:payton/ui/screens/profile/support_page.dart';
+import 'package:payton/ui/screens/profile/transaction_pin_page.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -74,7 +75,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 10),
               Text(
                 "${userDetailState?.fullname ?? ""}",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 20),
               Row(
@@ -82,7 +84,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   Container(
                     height: 44,
-                    padding: EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       color: faintPurpleColorTwo,
@@ -95,29 +97,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           color: basePurple),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      Clipboard.setData(new ClipboardData(text: "${userDetailState?.user_tag ?? " "}"))
+                      Clipboard.setData(new ClipboardData(
+                              text: "${userDetailState?.user_tag ?? " "}"))
                           .then((_) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Copied to your clipboard !')));
+                            const SnackBar(
+                                content: Text('Copied to your clipboard !')));
                       });
                     },
                     style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.zero, // Ensure the padding is zero to avoid extra padding around the button
-                      elevation: 0, // No elevation so it looks like a flat button
-                      backgroundColor: Colors.transparent, // Transparent background to use the Container's styling
+                      padding: EdgeInsets.zero,
+                      // Ensure the padding is zero to avoid extra padding around the button
+                      elevation: 0,
+                      // No elevation so it looks like a flat button
+                      backgroundColor: Colors
+                          .transparent, // Transparent background to use the Container's styling
                     ),
                     child: Container(
                       height: 44,
                       width: 41,
-                      padding: EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
-                        color: faintPurpleColorTwo, // Add your desired background color here
+                        color:
+                            faintPurpleColorTwo, // Add your desired background color here
                       ),
                       child: SvgPicture.asset(
                         "assets/images/copy.svg",
@@ -126,18 +134,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                   )
-
-
                 ],
               ),
 
               /// -- BUTTON
-              SizedBox(
+              const SizedBox(
                 width: 200,
               ),
               const SizedBox(height: 30),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: shadowBox,
                 child: Column(
                   children: [
@@ -150,7 +157,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => SettingPage()),
+                                builder: (context) => const SettingPage()),
                           );
                         }),
                     ProfileMenuWidget(
@@ -162,7 +169,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => LegalPage()),
+                                builder: (context) => const LegalPage()),
                           );
                         }),
                     ProfileMenuWidget(
@@ -175,7 +182,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             context,
                             MaterialPageRoute(
                                 builder: (context) =>
-                                    UserPage(userDetailState)),
+                                    UserPage(userDetailState!)),
                           );
                         }),
                   ],
@@ -185,7 +192,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 30),
 
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: shadowBox,
                 child: Column(
                   children: [
@@ -210,7 +218,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => HelpSupportPage()),
+                                builder: (context) => const HelpSupportPage()),
                           );
                         }),
                     ProfileMenuWidget(
@@ -245,8 +253,8 @@ void _showLogoutDialog(BuildContext context) {
         ),
         title: Column(
           children: [
-            Icon(Icons.exit_to_app, size: 50, color: Colors.red),
-            SizedBox(height: 10),
+            const Icon(Icons.exit_to_app, size: 50, color: Colors.red),
+            const SizedBox(height: 10),
             Text(
               'Are you sure you want to sign out?',
               textAlign: TextAlign.start,
@@ -297,12 +305,12 @@ Future<void> logout(BuildContext context) async {
 
   // Navigate back to the login page
   Navigator.of(context).pushReplacement(
-    MaterialPageRoute(builder: (context) => LoginOrRegister()),
+    MaterialPageRoute(builder: (context) => const LoginOrRegister()),
   );
 }
 
 class UserPage extends ConsumerStatefulWidget {
-  final dynamic result;
+  final UserDet result;
 
   const UserPage(this.result, {super.key});
 
@@ -322,7 +330,7 @@ class _UserPageState extends ConsumerState<UserPage> {
   void initState() {
     super.initState();
     //_initializeTextController();
-    Future.delayed(Duration(seconds: 5), _initializeTextController);
+    Future.delayed(const Duration(seconds: 5), _initializeTextController);
   }
 
   void _initializeTextController() {
@@ -345,12 +353,7 @@ class _UserPageState extends ConsumerState<UserPage> {
 
   @override
   Widget build(BuildContext context) {
-    final userDetailState = ref.watch(getUserDetailsNotifierProvider);
     final bankDetailState = ref.watch(bankDetailsProvider);
-
-    if (userDetailState is GetUserDetailsSuccessState) {
-      user = userDetailState.success;
-    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -388,8 +391,8 @@ class _UserPageState extends ConsumerState<UserPage> {
               LineAwesomeIcons.file_alt_solid,
               color: basePurple,
             ),
-            title: Text('Transaction Pin'),
-            subtitle: Text('Change Your Transaction Pin'),
+            title: const Text('Transaction Pin'),
+            subtitle: const Text('Change Your Transaction Pin'),
             onTap: () {
               Navigator.push(
                 context,
@@ -402,7 +405,7 @@ class _UserPageState extends ConsumerState<UserPage> {
               LineAwesomeIcons.building,
               color: basePurple,
             ),
-            title: Text('Update Withdrawal Details'),
+            title: const Text('Update Withdrawal Details'),
             subtitle: Text(
                 "${bankDetailState?.accountName ?? " "} - ${bankDetailState?.bankName ?? ""}"),
             onTap: () {

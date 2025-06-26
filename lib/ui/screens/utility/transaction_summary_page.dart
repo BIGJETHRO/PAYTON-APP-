@@ -6,19 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/decorators.dart';
-import 'package:payton/constants/service_constants.dart';
+
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/decorators.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/providers/local_storage.dart';
-import 'package:payton/screens/home/home_screen.dart';
+
 import 'package:payton/providers/authen_provider.dart';
-import 'package:payton/screens/onboarding/signin.dart';
-import 'package:payton/screens/utility/receipt_page.dart';
-import 'package:payton/screens/utility/transaction_pin_drawer.dart';
+import 'package:payton/ui/screens/home/home_screen.dart';
+import 'package:payton/ui/screens/onboarding/signin.dart';
+import 'package:payton/ui/screens/utility/receipt_page.dart';
+import 'package:payton/ui/screens/utility/transaction_pin_drawer.dart';
 
 
 
@@ -72,7 +75,7 @@ class _TransactionSummaryPageState
   }
 
   Widget _buildLoadingOverlay() {
-    if (!_isProcessingTransaction) return SizedBox.shrink();
+    if (!_isProcessingTransaction) return const SizedBox.shrink();
 
     return Container(
       color: Colors.black.withOpacity(0.5),
@@ -80,10 +83,10 @@ class _TransactionSummaryPageState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(
+            const CircularProgressIndicator(
               color: Colors.white,
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Text(
               'Processing Transaction...',
               style: GoogleFonts.instrumentSans(
@@ -251,11 +254,11 @@ class _TransactionSummaryPageState
               ),
               body: SingleChildScrollView(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   child: Container(
                       decoration: shadowBox,
                       padding:
-                          EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                       child: Column(
                         children: [
                           DetailPill("Recipient", widget.summary.recipient),
@@ -263,27 +266,27 @@ class _TransactionSummaryPageState
                           DetailPill("Description", widget.summary.description),
                           DetailPill("Date/Time", widget.summary.date),
                           DetailPill("Amount", "NGN${widget.summary.amount}"),
-                          SizedBox(
+                          const SizedBox(
                             height: 30,
                           ),
-                          DottedLine(
+                          const DottedLine(
                             dashLength: 4.0,
                             dashGapLength: 2.0,
                             lineThickness: 1.0,
                             dashColor: Colors.grey,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 30,
                           ),
                           AmountPill(
                               "Wallet balance", "NGN${userDetails!.wallet}"),
-                          SizedBox(
+                          const SizedBox(
                             height: 30,
                           ),
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: _isLoading
-                                ? CircularProgressIndicator()
+                                ? const CircularProgressIndicator()
                                 : ElevatedButton(
                                     onPressed: () => _showPinModal(),
                                     style: ElevatedButton.styleFrom(
@@ -318,19 +321,19 @@ class _TransactionSummaryPageState
 
   Container DetailPill(String label, String value) {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 15),
+      margin: const EdgeInsets.symmetric(vertical: 15),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           // Wrap the Text widget with a Flexible widget for multi-line support
           Flexible(
             child: Text(
               value,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
               ),
               softWrap: true, // Allows the text to wrap
@@ -349,19 +352,19 @@ class _TransactionSummaryPageState
         color: faintPurpleColorTwo,
         borderRadius: BorderRadius.circular(5),
       ),
-      margin: EdgeInsets.symmetric(vertical: 15),
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      margin: const EdgeInsets.symmetric(vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
           ),
           Text(
             value,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           )
         ],
       ),

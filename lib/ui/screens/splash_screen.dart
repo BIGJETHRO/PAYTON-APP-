@@ -1,10 +1,11 @@
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:payton/screens/home/main_page.dart';
-import 'package:payton/screens/onboarding/checker.dart';
-import 'package:payton/screens/onboarding/signin.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'home/main_page.dart';
+import 'onboarding/signin.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

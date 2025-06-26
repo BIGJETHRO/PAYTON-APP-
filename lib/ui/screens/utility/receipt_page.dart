@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/decorators.dart';
-import 'package:payton/constants/service_constants.dart';
+
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payton/screens/home/main_page.dart';
+import 'package:payton/core/constants/decorators.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/ui/screens/home/main_page.dart';
+
 
 class RecieptPage extends StatelessWidget {
   final RechargeResponse transaction;
@@ -33,10 +35,10 @@ class RecieptPage extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Container(
                 decoration: shadowBox,
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                 child: Column(
                   children: [
                     DetailPill("Recipient", summary.recipient),
@@ -50,19 +52,19 @@ class RecieptPage extends StatelessWidget {
                       DetailPill("Token", transaction.mainToken!),
                       DetailPill("Units", transaction.mainTokenUnits!),
                     ],
-                    SizedBox(
+                    const SizedBox(
                       height: 30,
                     ),
-                    DottedLine(
+                    const DottedLine(
                       dashLength: 4.0,
                       dashGapLength: 2.0,
                       lineThickness: 1.0,
                       dashColor: Colors.grey,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       height: 30,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       height: 30,
                     ),
                     ElevatedButton(
@@ -87,7 +89,7 @@ class RecieptPage extends StatelessWidget {
                             color: Theme.of(context).colorScheme.surface),
                       ),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       height: 10,
                     ),
                     ElevatedButton(
@@ -125,17 +127,17 @@ class RecieptPage extends StatelessWidget {
 
   Container DetailPill(String label, String value) {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 15),
+      margin: const EdgeInsets.symmetric(vertical: 15),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           Text(
             value,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
             ),
           )

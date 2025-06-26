@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:payton/screens/home/main_page.dart';
+
 import 'package:payton/providers/authen_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:payton/screens/onboarding/bank_details.dart';
+import 'package:payton/ui/screens/home/main_page.dart';
+import 'package:payton/ui/screens/onboarding/bank_details.dart';
+
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart'; // Import Riverpod for providers
 
@@ -121,7 +123,6 @@ class _PinFormState extends State<PinForm> {
           );
         }
         // OTP verification successful, navigate to the next screen
-
       } else {
         // Show error message from the API
         _showErrorPopup(context, response.message);

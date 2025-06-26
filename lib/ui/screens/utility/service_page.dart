@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+import 'package:payton/core/constants/widgets/form_input.dart';
 
-import 'package:payton/constants/service_constants.dart';
-import 'package:payton/constants/url_constants.dart';
-
-import 'package:payton/constants/widgets/form_input.dart';
 import 'package:payton/core/util/date_util.dart';
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
-import 'package:payton/screens/utility/data_class.dart';
-import 'package:payton/screens/utility/service_item.dart';
-import 'package:payton/screens/utility/transaction_summary_page.dart';
+import 'package:payton/ui/screens/utility/data_class.dart';
+import 'package:payton/ui/screens/utility/service_item.dart';
+import 'package:payton/ui/screens/utility/transaction_summary_page.dart';
+
 
 
 

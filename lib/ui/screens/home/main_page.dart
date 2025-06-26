@@ -3,16 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/nav_constants.dart';
-import 'package:payton/constants/service_constants.dart';
-import 'package:payton/core/api_calls/api_call.dart';
-import 'package:payton/screens/bills/bills_screen.dart';
-import 'package:payton/screens/home/home_screen.dart';
-import 'package:payton/screens/profile/profile_screen.dart';
-import 'package:payton/screens/transactions/transactions_screen.dart';
-import 'package:payton/screens/utility/service_page.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/nav_constants.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/ui/screens/home/home_screen.dart';
+import 'package:payton/ui/screens/profile/profile_screen.dart';
+import 'package:payton/ui/screens/transactions/transactions_screen.dart';
+import 'package:payton/ui/screens/utility/service_page.dart';
+
+import '../bills/bills_screen.dart';
 
 class MainPage extends ConsumerStatefulWidget {
   final int pageIndex;
@@ -66,33 +65,7 @@ class _MainPageState extends ConsumerState<MainPage> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      nextScreen(
-                        context,
-                        ServicePage(
-                          service: ServiceFormType.transfer,
-                          service_name: "transfer",
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      backgroundColor: faintPurpleColorTwo,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: _buildButtonContent(
-                      'assets/images/transfer.svg',
-                      "Make Transfer",
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      nextScreen(context, BillsScreen());
+                      nextScreen(context, const BillsScreen());
                     },
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
@@ -124,7 +97,7 @@ class _MainPageState extends ConsumerState<MainPage> {
           width:
               30.0, // Slightly larger than the SVG to create a circle background
           height: 50.0,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.black,
           ),
@@ -157,23 +130,12 @@ class _MainPageState extends ConsumerState<MainPage> {
     super.initState();
     currentIndex = widget.pageIndex;
 
-
     pages = [
-      HomeScreen(),
+      const HomeScreen(),
       const BillsScreen(),
-      ProfileScreen(),
+      const ProfileScreen(),
     ];
-
-    WidgetsBinding.instance.addPostFrameCallback(
-      (timeStamp) {
-        onTap(widget.pageIndex);
-        if (AllApiCalls.isAPiCalled == 0) {
-          AllApiCalls.makeAllApiCalls(ref, context);
-        }
-      },
-    );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +152,7 @@ class _MainPageState extends ConsumerState<MainPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(25),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
                 color: const Color(0x12000000), // #00000012 in ARGB format
                 offset: const Offset(0, 14),

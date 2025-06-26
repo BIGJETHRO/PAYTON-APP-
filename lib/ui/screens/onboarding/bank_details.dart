@@ -4,15 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/service_constants.dart';
-import 'package:payton/constants/url_constants.dart';
-import 'package:payton/constants/widgets/form_input.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+import 'package:payton/core/constants/widgets/form_input.dart';
+
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
-import 'package:payton/screens/home/main_page.dart';
+
 import 'package:payton/providers/authen_provider.dart';
-import 'package:payton/screens/onboarding/signin.dart';
-import 'package:payton/screens/utility/service_item.dart';
+import 'package:payton/ui/screens/home/main_page.dart';
+import 'package:payton/ui/screens/onboarding/signin.dart';
+
 
 import '../utility/transaction_pin_drawer.dart';
 
@@ -124,11 +126,7 @@ class _BankDetailsState extends ConsumerState<BankDetails> {
       () => _isLoading = true,
     );
     try {
-      print(_accountNumberController.text);
-      print(_bankCodeController.text);
-      print(pin);
-      print(_accountNameController.text);
-      print(_bankNameController.text);
+
       final data = BankRequestModel(
         accountNumber: _accountNumberController.text,
         bankCode: _bankCodeController.text,

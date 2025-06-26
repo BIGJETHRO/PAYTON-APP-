@@ -5,15 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:lottie/lottie.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/text_constants.dart';
-import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/text_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/authentication/items/user_details.dart';
 import 'package:payton/models/paystack/items/paystack_initialize_item.dart';
-import 'package:payton/providers/state_notifier_provider/auth_provider.dart';
-import 'package:payton/providers/state_notifier_provider/paystack_provider.dart';
-import 'package:payton/state/authentication/auth_state.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widget_and_text_animator/widget_and_text_animator.dart';
 
@@ -34,45 +33,34 @@ class _WalletPageState extends ConsumerState<WalletPage> {
     if (amountController.text.isEmpty) {
       return;
     }
-    //int amount = int.parse(amountController.text);
-    ref.read(payStackNotifierProvider.notifier).initializePaystack(
-        data: PaystackIntializeItem(amount: amountController.text.trim()),
-        context: context);
-    //log("Seen Area" as num);
   }
 
   @override
   Widget build(BuildContext context) {
-    final userDetailState = ref.watch(getUserDetailsNotifierProvider);
-
-    if (userDetailState is GetUserDetailsSuccessState) {
-      user = userDetailState.success;
-    }
-
     return WillPopScope(
         onWillPop: () async {
           return false;
         },
         child: Scaffold(
           appBar: PreferredSize(
-            preferredSize: Size.fromHeight(80.0),
+            preferredSize: const Size.fromHeight(80.0),
             child: AppBar(
               automaticallyImplyLeading: false,
               flexibleSpace: ClipRRect(
                 //borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
                 child: Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Color(0xFF722F37),
                     image: DecorationImage(
-                      image: AssetImage(
-                          'assets/background.png'), // Add your background image here
+                      image: AssetImage('assets/background.png'),
+                      // Add your background image here
                       fit: BoxFit.cover,
                     ),
                   ),
-                  child: Align(
+                  child: const Align(
                     alignment: Alignment.bottomCenter,
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 20.0),
+                      padding: EdgeInsets.only(bottom: 20.0),
                       child: Text(
                         'My Wallets',
                         style: TextStyle(
@@ -94,21 +82,21 @@ class _WalletPageState extends ConsumerState<WalletPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'My Wallet',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   'Your central hub for managing your funds, and track your wallet history.',
                   style:
                       TextStyle(color: Theme.of(context).colorScheme.primary),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 _buildBalanceCard(),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 _buildTransactionsHeader(),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 _buildRecentActivity(),
               ],
             ),
@@ -121,7 +109,7 @@ class _WalletPageState extends ConsumerState<WalletPage> {
       height: 160.sp,
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [
+        gradient: const LinearGradient(colors: [
           Color.fromARGB(255, 247, 106, 94),
           Color.fromARGB(255, 226, 156, 150),
         ]),
@@ -182,7 +170,7 @@ class _WalletPageState extends ConsumerState<WalletPage> {
             SizedBox(
               height: 15.sp,
             ),
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [],
             )
@@ -219,26 +207,6 @@ class _WalletPageState extends ConsumerState<WalletPage> {
       child: TransactionList(),
     );
   }
-
-  // Future<void> _paystackCard(String amounter) async {
-  //   double amount1 = double.parse(amounter);
-  //   final uniqueTransRef = PayWithPayStack().generateUuidV4();
-
-  //   PayWithPayStack().now(
-  //       context: context,
-  //       secretKey: "sk_test_ed6cc6f3a3849df9674b0a9fd05291bfee567c1f",
-  //       customerEmail: "joshuaomonemu@gmail.com",
-  //       reference: uniqueTransRef,
-  //       callbackUrl: "",
-  //       currency: "NGN",
-  //       amount: amount1,
-  //       transactionCompleted: () {
-  //         print("Transaction Successful");
-  //       },
-  //       transactionNotCompleted: () {
-  //         print("Transaction Not Successful!");
-  //       });
-  // }
 }
 
 class TransactionItem extends StatelessWidget {
@@ -273,19 +241,19 @@ class TransactionItem extends StatelessWidget {
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
-          SizedBox(width: 16),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 16),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   '$date • $time',
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                  style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
               ],
             ),
@@ -295,18 +263,18 @@ class TransactionItem extends StatelessWidget {
             children: [
               Text(
                 amount,
-                style: TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 16),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: status == 'Approved' ? Colors.green : Colors.red,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   status,
-                  style: TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: 12),
                 ),
               ),
             ],
@@ -367,7 +335,7 @@ class TransactionList extends StatelessWidget {
           } else {
             return Expanded(
                 child: ListView.builder(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               itemCount: snapshot.data!.length,
               itemBuilder: (context, index) {
                 final transaction = snapshot.data![index];
@@ -439,7 +407,7 @@ class ErrorIconWidget extends StatelessWidget {
       child: Container(
         width: 100,
         height: 100,
-        child: Icon(
+        child: const Icon(
           Icons.error, // Using an error icon
           color: Colors.red,
           size: 50,

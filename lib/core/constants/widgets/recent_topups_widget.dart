@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:payton/constants/asset_path.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/text_constants.dart';
+
+import '../asset_path.dart';
+import '../color_constants.dart';
+import '../text_constants.dart';
 
 class RecentTopupsWidget extends StatefulWidget {
   final String transaction;

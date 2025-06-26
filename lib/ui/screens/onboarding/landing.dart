@@ -1,12 +1,13 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/nav_constants.dart';
-import 'package:payton/constants/widgets/button_widget.dart';
-import 'package:payton/screens/onboarding/signin.dart';
-import 'package:payton/screens/onboarding/signup.dart';
+
 import "package:flutter_svg/flutter_svg.dart";
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/nav_constants.dart';
+import 'package:payton/core/constants/widgets/button_widget.dart';
+import 'package:payton/ui/screens/onboarding/signin.dart';
+import 'package:payton/ui/screens/onboarding/signup.dart';
 
 class LoginOrRegister extends StatefulWidget {
   const LoginOrRegister({super.key});
@@ -42,7 +43,7 @@ class _LoginOrRegisterState extends State<LoginOrRegister> {
             child: Container(
               width: 900,
               height: 400,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Color.fromARGB(255, 1, 171, 255), // #01ABFF
               ),
@@ -67,25 +68,25 @@ class _LoginOrRegisterState extends State<LoginOrRegister> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
+                    const Column(
                       children: [
-                        const SizedBox(height: 100),
-                        const Text(
+                        SizedBox(height: 100),
+                        Text(
                           "Let's Get Started",
                           style: TextStyle(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
                               color: Colors.white),
                         ),
-                        const SizedBox(height: 2),
-                        const Text(
+                        SizedBox(height: 2),
+                        Text(
                           "Your automated bill payment platform",
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.normal,
                               color: Colors.white),
                         ),
-                        const SizedBox(height: 20),
+                        SizedBox(height: 20),
                       ],
                     ),
                     Image.asset(
@@ -118,7 +119,7 @@ class _LoginOrRegisterState extends State<LoginOrRegister> {
                           ),
                         ),
                         const SizedBox(height: 15),
-                        Row(
+                        const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Expanded(

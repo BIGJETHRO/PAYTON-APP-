@@ -1,10 +1,10 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:payton/providers/authen_provider.dart';
-import 'package:payton/screens/onboarding/signin.dart';
+import 'package:payton/ui/screens/onboarding/signin.dart';
+
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
@@ -129,7 +129,9 @@ class _ForgotScreenState extends ConsumerState<ForgotScreen> {
       } catch (e) {
         // Handle any unexpected error that occurred during the registration process
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error sending request, Check internet and try again')),
+          SnackBar(
+              content:
+                  Text('Error sending request, Check internet and try again')),
         );
       } finally {
         setState(() {

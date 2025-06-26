@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/service_constants.dart';
-import 'package:payton/constants/url_constants.dart';
-import 'package:payton/constants/widgets/form_input.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+import 'package:payton/core/constants/widgets/form_input.dart';
+
 import 'package:payton/core/util/date_util.dart';
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
-import 'package:payton/screens/utility/transaction_summary_page.dart';
-import 'package:payton/screens/utility/transaction_summary_page_v2.dart';
+import 'package:payton/ui/screens/utility/transaction_summary_page_v2.dart';
 
 class ServicePageV2 extends StatefulWidget {
   final ServiceFormType service;
@@ -67,17 +67,20 @@ class _ServicePageState extends State<ServicePageV2> {
     switch (widget.service) {
       case ServiceFormType.data:
         _controllers['bundle_code'] = TextEditingController();
-
+        _controllers['validity'] = TextEditingController();
         break;
+
       case ServiceFormType.airtime:
         _controllers['amount'] = TextEditingController();
         break;
+
       case ServiceFormType.cable:
         _controllers['card_number'] = TextEditingController();
         _controllers['bundle_code'] = TextEditingController();
         _controllers["customer"] = TextEditingController();
-
+        _controllers['validity'] = TextEditingController();
         break;
+
       case ServiceFormType.electricity:
         _controllers['meter_number'] = TextEditingController();
         _controllers["customer"] = TextEditingController();
@@ -135,29 +138,75 @@ class _ServicePageState extends State<ServicePageV2> {
   }
 
   void _initializeActions() {
-    _actions['service_category_name'] = FormFieldAction(
-      onTap: (context, data) async {
-        ModalHelper.showServiceCategorySelectionModal(
-          context: context,
-          data: _serviceProviders,
-          onSelect: (provider) async {
-            _controllers['service_category_name']!.text = provider.name;
-            _controllers['service_category_id']!.text = provider.id;
-            await _fetchCategoryProducts(provider.name);
+    switch (widget.service) {
+      case ServiceFormType.airtime:
+        _actions['service_category_name'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceCategorySelectionModal(
+              context: context,
+              data: _serviceProviders,
+              onSelect: (provider) async {
+                _controllers['service_category_name']!.text = provider.name;
+                _controllers['service_category_id']!.text = provider.id;
+              },
+            );
           },
         );
-      },
-    );
 
-    switch (widget.service) {
       case ServiceFormType.data:
-        _actions['bundle_code'] = FormFieldAction(
+        _actions['validity'] = FormFieldAction(
           onTap: (context, data) async {
             ModalHelper.showCategoryProductSelectionModal(
               context: context,
               data: _categoryProducts,
               onSelect: (plan) {
                 _controllers['bundle_code']!.text = plan.bundleCode;
+                _controllers["validity"]!.text = plan.validity;
+                _controllers['amount']!.text = '${plan.amount}';
+              },
+            );
+          },
+        );
+
+        _actions['service_category_name'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceCategorySelectionModal(
+              context: context,
+              data: _serviceProviders,
+              onSelect: (provider) async {
+                _controllers['service_category_name']!.text = provider.name;
+                _controllers['service_category_id']!.text = provider.id;
+                await _fetchCategoryProducts(provider.id);
+              },
+            );
+          },
+        );
+
+        break;
+
+      case ServiceFormType.cable:
+        _actions['service_category_name'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showServiceCategorySelectionModal(
+              context: context,
+              data: _serviceProviders,
+              onSelect: (provider) async {
+                _controllers['service_category_name']!.text = provider.name;
+                _controllers['service_category_id']!.text = provider.id;
+                await _fetchCategoryProducts(provider.id);
+              },
+            );
+          },
+        );
+
+        _actions['validity'] = FormFieldAction(
+          onTap: (context, data) async {
+            ModalHelper.showCategoryProductSelectionModal(
+              context: context,
+              data: _categoryProducts,
+              onSelect: (plan) {
+                _controllers['bundle_code']!.text = plan.bundleCode;
+                _controllers['validity']!.text = plan.validity;
                 _controllers['amount']!.text = '${plan.amount}';
               },
             );
@@ -165,15 +214,15 @@ class _ServicePageState extends State<ServicePageV2> {
         );
         break;
 
-      case ServiceFormType.cable:
-        _actions['bundle_code'] = FormFieldAction(
+      case ServiceFormType.electricity:
+        _actions['service_category_name'] = FormFieldAction(
           onTap: (context, data) async {
-            ModalHelper.showCategoryProductSelectionModal(
+            ModalHelper.showServiceCategorySelectionModal(
               context: context,
-              data: _categoryProducts,
-              onSelect: (plan) {
-                _controllers['bundle_code']!.text = plan.bundleCode;
-                _controllers['amount']!.text = '${plan.amount}';
+              data: _serviceProviders,
+              onSelect: (provider) async {
+                _controllers['service_category_name']!.text = provider.name;
+                _controllers['service_category_id']!.text = provider.id;
               },
             );
           },
@@ -224,6 +273,7 @@ class _ServicePageState extends State<ServicePageV2> {
   Future<void> _initializeServiceCategories() async {
     setState(() => _isLoading = true);
     try {
+      print(widget.service_name);
       final response = await HttpUtil(baseUrl)
           .get('/safehaven/services/${widget.service_name}/categories');
 
@@ -231,6 +281,7 @@ class _ServicePageState extends State<ServicePageV2> {
 
       if (res.success) {
         final List<dynamic> jsonResponse = res.data;
+
         setState(() {
           _serviceProviders = jsonResponse
               .map((data) => ServiceCategoryItem.fromJson(data))
@@ -250,6 +301,7 @@ class _ServicePageState extends State<ServicePageV2> {
 
     setState(() => _isLoading = true);
     try {
+      print(providerId);
       final response = await HttpUtil(baseUrl)
           .get('/safehaven/categories/$providerId/products');
 
@@ -335,7 +387,7 @@ class _ServicePageState extends State<ServicePageV2> {
           recipient: phoneNumber,
           amount: amount,
           service: serviceCategoryName,
-          description: _controllers["bundle_code"]!.text,
+          description: _controllers["validity"]!.text,
           date: DateTimeUtils.getCurrentFormattedDateTime(),
         );
         safeHavenPaymentInfo = SafeHavenPaymentInfo(
@@ -343,7 +395,7 @@ class _ServicePageState extends State<ServicePageV2> {
           serviceCategoryName: serviceCategoryName,
           amount: amount,
           phoneNumber: phoneNumber,
-          bundleCode: _controllers["bundle_code"]!.text,
+          bundleCode: _controllers["validity"]!.text,
         );
         break;
       case ServiceFormType.airtime:

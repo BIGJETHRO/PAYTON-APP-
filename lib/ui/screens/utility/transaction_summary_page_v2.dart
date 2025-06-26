@@ -7,20 +7,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart';
-import 'package:payton/constants/color_constants.dart';
-import 'package:payton/constants/decorators.dart';
-import 'package:payton/constants/service_constants.dart'; // For ServiceFormType
+
 import 'package:dotted_line/dotted_line.dart';
-import 'package:payton/constants/url_constants.dart';
+import 'package:payton/core/constants/color_constants.dart';
+import 'package:payton/core/constants/decorators.dart';
+import 'package:payton/core/constants/service_constants.dart';
+import 'package:payton/core/constants/url_constants.dart';
+
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/providers/local_storage.dart';
-import 'package:payton/screens/home/home_screen.dart';
+
 import 'package:payton/providers/authen_provider.dart';
-import 'package:payton/screens/onboarding/signin.dart';
-import 'package:payton/screens/utility/receipt_page.dart';
-import 'package:payton/screens/utility/receipt_page_v2.dart';
-import 'package:payton/screens/utility/transaction_pin_drawer.dart';
+import 'package:payton/ui/screens/home/home_screen.dart';
+import 'package:payton/ui/screens/utility/receipt_page_v2.dart';
+import 'package:payton/ui/screens/utility/transaction_pin_drawer.dart';
+
 
 // New or updated models for SafeHaven purchase data
 // This defines the structure needed for the /safehaven/purchase/{type} endpoint
@@ -111,8 +113,7 @@ class TransactionSummaryPageV2 extends ConsumerStatefulWidget {
 class _TransactionSummaryPageV2State
     extends ConsumerState<TransactionSummaryPageV2> {
   // bool _isLoading = false; // This is not used as _isProcessingTransaction handles overall loading
-  bool _isProcessingPin =
-      false; // For pin entry processing - not directly used by this page's loading overlay
+  bool _isProcessingPin = false; // For pin entry processing - not directly used by this page's loading overlay
   bool _isProcessingTransaction = false;
 
   bool _validTransaction = false; // Use bool for validity, not String
@@ -372,6 +373,7 @@ class _TransactionSummaryPageV2State
         // Navigator.pop(context); // Pop any current dialog/modal if present
       }
     } catch (e) {
+      print(e);
       log('Error during payment request: $e'); // Log the actual error object
       showErrorPopup(context, "An unexpected error occurred during payment.");
     } finally {

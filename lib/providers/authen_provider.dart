@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:payton/constants/url_constants.dart';
+
 import 'package:payton/core/util/network_util.dart';
 import 'package:payton/models/response/api_response_model.dart';
 import 'package:payton/providers/local_storage.dart';
-import 'package:payton/providers/state_notifier_provider/bank_provider.dart';
-import 'package:payton/screens/home/home_screen.dart';
+import 'package:payton/providers/bank_provider.dart';
+import 'package:payton/ui/screens/home/home_screen.dart';
+
+import '../core/constants/url_constants.dart';
 
 class UserData {
   final String fullname;
@@ -294,8 +296,6 @@ class AuthProvider with ChangeNotifier {
 
   Future<dynamic> fetchUser(WidgetRef ref) async {
     final response = await HttpUtil(baseUrl).get("/user");
-
-    print(jsonDecode(response.body));
 
     final res = ApiResponseModel.fromJson(jsonDecode(response.body));
 
