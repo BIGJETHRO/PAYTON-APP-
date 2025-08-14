@@ -140,7 +140,7 @@ class _SafeHavenCheckoutState extends State<SafeHavenCheckout> {
       'clientId': dotenv.env["SAFEHAVEN_CLIENT_ID"],
       'referenceCode': transactionId,
       'customer': {
-        'firstName': widget.userData!.fullname ?? 'Reepay',
+        'firstName': widget.userData!.fullname ?? 'Payton',
         'lastName': widget.userData!.fullname ?? 'Technologies',
         'emailAddress': widget.email,
         'phoneNumber': widget.userData!.phone ?? '08162168044',
